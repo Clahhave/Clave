@@ -2,348 +2,1414 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLV (Clave) — Marketplace Musical</title>
-  <link rel="manifest" href="/manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CLV · Clave — Marketplace de Instrumentos Musicais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f6f8f5;
-      --card: #ffffff;
-      --ink: #162219;
-      --muted: #536458;
-      --sage: #2f5d46;
-      --sage-soft: #e6efe9;
-      --gold: #a88732;
-      --border: #d7e2da;
+      --bg: #f6f8f6;
+      --surface: #ffffff;
+      --surface-soft: #eef4ef;
+      --green-900: #14532d;
+      --green-800: #166534;
+      --green-700: #15803d;
+      --green-100: #dcfce7;
+      --yellow-500: #eab308;
+      --yellow-600: #ca8a04;
+      --yellow-100: #fef9c3;
+      --text-main: #111827;
+      --text-muted: #5b6470;
+      --border: #e2e8e4;
+      --danger: #dc2626;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-sm: 0 2px 10px rgba(20, 83, 45, 0.05);
+      --shadow-md: 0 10px 28px rgba(20, 83, 45, 0.08);
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
-      color: var(--ink);
-      padding-bottom: 84px;
+      color: var(--text-main);
+      padding-bottom: 88px;
+      -webkit-font-smoothing: antialiased;
     }
+
+    .icon {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+    }
+
+    /* Header */
     header {
-      position: sticky; top: 0; z-index: 10;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 18px; background: var(--card); border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-    .brand { font-weight: 700; letter-spacing: .2px; }
-    .pill {
-      font-size: 12px; padding: 6px 10px; border-radius: 999px;
-      background: var(--sage-soft); color: var(--sage); border: 1px solid var(--border);
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    main { max-width: 780px; margin: 18px auto; padding: 0 14px; display: grid; gap: 14px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: var(--yellow-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.22);
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.4px;
+      color: var(--green-900);
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: block;
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 999px;
+    }
+    .desktop-nav button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .desktop-nav button.active {
+      background: var(--surface);
+      color: var(--green-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-900);
+      background: var(--green-100);
+      padding: 7px 12px;
+      border-radius: 999px;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: none;
+    }
+    .btn {
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--green-900);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--green-800); transform: translateY(-1px); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--yellow-500), var(--yellow-600));
+      color: #1f2937;
+    }
+    .btn-gold:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--green-900);
+    }
+    .btn-soft:hover { background: var(--green-100); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .btn-danger-soft {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Main container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Antifraud Banner */
+    .trust-banner {
+      background: linear-gradient(135deg, var(--green-900) 0%, #1d6338 65%, #236e3f 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .trust-banner::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(254, 249, 195, 0.16);
+      border: 1px solid rgba(254, 249, 195, 0.35);
+      color: var(--yellow-100);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .trust-banner h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+    .trust-banner p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.86);
+      max-width: 620px;
+      line-height: 1.45;
+    }
+
+    /* Search & Filters */
+    .search-bar-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .search-input-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-input-box:focus-within {
+      border-color: var(--green-700);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+    .search-input-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text-main);
+    }
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--green-900);
+      border-color: var(--green-900);
+      color: #fff;
+    }
+
+    /* Grid de Instrumentos */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px; display: grid; gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    button {
-      border: 0; border-radius: 12px; padding: 11px 15px; font-weight: 600; cursor: pointer;
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
     }
-    .btn-primary { background: var(--sage); color: #fff; }
-    .btn-secondary { background: var(--sage-soft); color: var(--ink); }
-    .btn-gold { background: var(--gold); color: #fff; }
-    input, select, textarea {
-      width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid var(--border); font: inherit; background: #fff;
+    .card-media {
+      position: relative;
+      height: 215px;
+      background: var(--surface-soft);
+      overflow: hidden;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .hidden { display: none !important; }
-    .notice { font-size: 13px; color: var(--muted); }
-    .listing { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 6px; }
-    .listing img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; }
-    nav.bottom {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      background: var(--card); border-top: 1px solid var(--border);
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
-    nav.bottom button { background: transparent; border-radius: 0; color: var(--muted); padding: 12px 6px; }
-    nav.bottom button.active { color: var(--sage); box-shadow: inset 0 2px 0 var(--sage); }
-    dialog {
-      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
-      width: min(440px, 92vw); background: var(--card); color: var(--ink);
+    .badge-cat {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--green-900);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      text-transform: capitalize;
     }
-    dialog::backdrop { background: rgba(10, 18, 12, .45); }
-    pre {
-      margin: 0; padding: 12px; border-radius: 12px; background: var(--sage-soft);
-      font-size: 12px; overflow: auto;
+    .badge-sound {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--yellow-500);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    }
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+    .card-cond {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .price-box {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .price {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green-900);
+    }
+    .escrow-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--yellow-600);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .card-actions .btn-gold { flex: 1; }
+
+    /* Feed de Sonoridade */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-frame iframe, .video-frame video {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
+    }
+
+    /* Painéis e Formulários */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .panel-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green-900);
+      margin-bottom: 6px;
+    }
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fbfcfb;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-700);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .checkbox-ethics {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--yellow-100);
+      border: 1px solid #fde047;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #713f12;
+      margin-bottom: 16px;
+    }
+    .checkbox-ethics input { margin-top: 2px; width: auto; }
+
+    /* Sub-tabs do Acervo */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pin-badge {
+      background: var(--yellow-100);
+      border: 1px dashed var(--yellow-600);
+      color: #713f12;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 2px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .status-custodia { background: var(--yellow-100); color: #854d0e; }
+    .status-concluido { background: var(--green-100); color: var(--green-900); }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .bottom-nav button.active {
+      color: var(--green-900);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      border: none;
+      background: var(--surface-soft);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 78px;
+      right: 20px;
+      z-index: 80;
+      background: var(--green-900);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: none;
+      max-width: 360px;
+    }
+    #toast.error { background: var(--danger); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .user-pill { display: inline-block; }
+      .bottom-nav { display: none; }
+      body { padding-bottom: 32px; }
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="brand">CLV · Clave</div>
-    <div class="row">
-      <span id="auth-status" class="pill">Visitante</span>
-      <button id="btn-auth-open" class="btn-secondary" type="button">Entrar / Cadastrar</button>
+    <div class="header-inner">
+      <div class="brand" onclick="switchTab('explorar')">
+        <div class="brand-mark">CLV</div>
+        <div>
+          <span class="brand-name">Clave</span>
+          <span class="brand-sub">Custódia Escrow · 5%</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav">
+        <button id="dnav-explorar" class="active" onclick="switchTab('explorar')">
+          <span class="icon">storefront</span> Explorar
+        </button>
+        <button id="dnav-sonoridade" onclick="switchTab('sonoridade')">
+          <span class="icon">play_circle</span> Sonoridade
+        </button>
+        <button id="dnav-acervo" onclick="switchTab('acervo')">
+          <span class="icon">receipt_long</span> Pedidos & Acervo
+        </button>
+        <button id="dnav-criar" onclick="switchTab('criar')">
+          <span class="icon">add_circle</span> Anunciar
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span id="userEmailPill" class="user-pill">Visitante</span>
+        <button id="btnAuthHeader" class="btn btn-primary" onclick="openAuthModal()">Entrar</button>
+        <button id="btnLogoutHeader" class="btn btn-soft" style="display:none;" onclick="logout()" title="Sair">
+          <span class="icon">logout</span>
+        </button>
+      </div>
     </div>
   </header>
 
+  <div id="toast"></div>
+
   <main>
-    <section id="view-inicio" class="card">
-      <h2 style="margin:0">Vitrine &amp; CLV Pay</h2>
-      <p class="notice" style="margin:0">
-        Diga não a instrumentos roubados: a cultura não tem espaço para isso. Custódia Escrow com 5% da Clave e PIN de 4 dígitos.
-      </p>
-      <div class="row">
-        <button id="btn-test" class="btn-primary" type="button">Testar conexão</button>
-        <a class="pill" href="/clv-admin.html" style="text-decoration:none;padding:11px 14px;font-weight:600">Painel do Dono</a>
+    <!-- Banner Antifraude -->
+    <div class="trust-banner">
+      <div>
+        <div class="trust-badge">
+          <span class="icon" style="font-size:14px;">verified_user</span> Compra Protegida CLV Pay
+        </div>
+        <h1>Diga não a instrumentos roubados.</h1>
+        <p>Cultura não tem espaço para isso. Todo pagamento fica em custódia Escrow (taxa de 5%) e só é liberado ao vendedor mediante confirmação do <strong>PIN de 4 dígitos</strong> na entrega.</p>
       </div>
-      <pre id="diag-box">{ "status": "aguardando teste" }</pre>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="switchTab('criar')">
+          <span class="icon">add</span> Anunciar instrumento
+        </button>
+        <a href="clv-admin.html" class="btn" style="background:rgba(255,255,255,0.14); color:#fff; text-decoration:none;">
+          <span class="icon">admin_panel_settings</span> Painel Admin
+        </a>
+      </div>
+    </div>
+
+    <!-- ABA 1: EXPLORAR (VITRINE) -->
+    <section id="sec-explorar" class="section active">
+      <div class="search-bar-wrap">
+        <div class="search-input-box">
+          <span class="icon" style="color:var(--green-800);">search</span>
+          <input id="searchInput" type="text" placeholder="Buscar cavaquinho, violão 7 cordas, bandolim, luthier..." oninput="renderVitrine()" />
+        </div>
+        <button class="btn btn-soft" onclick="loadAnuncios()" title="Atualizar vitrine">
+          <span class="icon">refresh</span>
+        </button>
+      </div>
+
+      <div class="chips-row" id="categoryChips">
+        <button class="chip active" onclick="setCategory('todos', this)">Todos</button>
+        <button class="chip" onclick="setCategory('cavaquinho', this)">Cavaquinho</button>
+        <button class="chip" onclick="setCategory('violao', this)">Violão</button>
+        <button class="chip" onclick="setCategory('7 cordas', this)">7 Cordas</button>
+        <button class="chip" onclick="setCategory('bandolim', this)">Bandolim</button>
+        <button class="chip" onclick="setCategory('percussao', this)">Percussão</button>
+        <button class="chip" onclick="setCategory('outros', this)">Outros</button>
+      </div>
+
+      <div id="vitrineGrid" class="grid">
+        <div class="empty-state" style="grid-column: 1 / -1;">Carregando vitrine de instrumentos...</div>
+      </div>
     </section>
 
-    <section id="view-explorar" class="card hidden">
-      <h2 style="margin:0">Anúncios ativos</h2>
-      <div id="listings-feed" class="grid-2"></div>
+    <!-- ABA 2: FEED DE SONORIDADE -->
+    <section id="sec-sonoridade" class="section">
+      <div style="margin-bottom:18px;">
+        <h2 style="font-size:20px; font-weight:800; color:var(--green-900);">Feed de Sonoridade</h2>
+        <p style="font-size:13px; color:var(--text-muted);">Ouça o timbre real dos instrumentos em vídeo antes de reservar com Escrow.</p>
+      </div>
+      <div id="sonoridadeGrid" class="video-grid"></div>
     </section>
 
-    <section id="view-acervo" class="card hidden">
-      <h2 style="margin:0">Meu acervo e pedidos Escrow</h2>
-      <div id="my-summary" class="notice">Entre com sua conta para ver seu perfil em public.perfis e seus pedidos.</div>
-      <div id="my-orders"></div>
+    <!-- ABA 3: ACERVO & PAINEL DE PEDIDOS ESCROW -->
+    <section id="sec-acervo" class="section">
+      <div class="subtabs">
+        <button id="sub-pedidos" class="btn btn-primary" onclick="switchAcervoSub('pedidos')">
+          <span class="icon">lock</span> Pedidos em Custódia (Escrow)
+        </button>
+        <button id="sub-meus" class="btn btn-soft" onclick="switchAcervoSub('meus')">
+          <span class="icon">inventory_2</span> Meus Anúncios
+        </button>
+      </div>
+
+      <div id="acervoPedidosWrap"></div>
+      <div id="acervoMeusWrap" style="display:none;"></div>
     </section>
 
-    <section id="view-criar" class="card hidden">
-      <h2 style="margin:0">Publicar instrumento</h2>
-      <form id="form-anuncio" class="grid-2">
-        <input name="titulo" placeholder="Ex.: Violão 7 cordas Luthier" required />
-        <input name="categoria" placeholder="Ex.: Violão / Cavaquinho" required />
-        <input name="preco" type="number" step="0.01" min="1" placeholder="Preço (R$)" required />
-        <input name="serie" placeholder="Nº de série / Nota fiscal (anti-roubo)" required />
-        <input name="foto" type="file" accept="image/*" required style="grid-column:1/-1" />
-        <textarea name="descricao" rows="3" placeholder="Estado de conservação e sonoridade" style="grid-column:1/-1"></textarea>
-        <button class="btn-primary" type="submit" style="grid-column:1/-1">Publicar anúncio</button>
-      </form>
-      <div id="criar-feedback" class="notice"></div>
+    <!-- ABA 4: CRIAR ANÚNCIO -->
+    <section id="sec-criar" class="section">
+      <div class="panel-card">
+        <h2>Publicar instrumento</h2>
+        <p class="panel-subtitle">Adicione fotos nítidas e um vídeo curto tocando o instrumento para destacar a sonoridade.</p>
+
+        <form id="formAnuncio" onsubmit="publicarAnuncio(event)">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="titulo">Título do anúncio *</label>
+              <input id="titulo" type="text" required placeholder="Ex: Cavaquinho Luthier Cedro Rosa" />
+            </div>
+
+            <div class="form-group">
+              <label for="categoria">Categoria *</label>
+              <select id="categoria" required>
+                <option value="cavaquinho">Cavaquinho</option>
+                <option value="violao">Violão</option>
+                <option value="7 cordas">Violão 7 Cordas</option>
+                <option value="bandolim">Bandolim</option>
+                <option value="percussao">Percussão</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="condicao">Condição *</label>
+              <select id="condicao" required>
+                <option value="Novo">Novo</option>
+                <option value="Seminovo" selected>Seminovo</option>
+                <option value="Luthier / Vintage">Luthier / Vintage</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="preco">Preço (R$) *</label>
+              <input id="preco" type="number" step="0.01" min="10" required placeholder="2000.00" />
+            </div>
+
+            <div class="form-group">
+              <label for="fotoFile">Foto principal (.jpg / .png) *</label>
+              <input id="fotoFile" type="file" accept="image/jpeg,image/png,image/webp" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="videoUrl">Vídeo de sonoridade (opcional — link YouTube, Shorts ou MP4)</label>
+              <input id="videoUrl" type="url" placeholder="https://youtube.com/shorts/... ou link direto .mp4" />
+            </div>
+
+            <div class="form-group full">
+              <label for="descricao">Descrição e detalhes técnicos *</label>
+              <textarea id="descricao" required placeholder="Madeira do tampo/faixas, afinação, histórico do instrumento, se acompanha capa ou case..."></textarea>
+            </div>
+          </div>
+
+          <label class="checkbox-ethics">
+            <input id="checkEtica" type="checkbox" required />
+            <span>Declaro que este instrumento é de procedência lícita. Concordo com a regra da Clave: <strong>"Diga não a instrumentos roubados, cultura não tem espaço para isso."</strong></span>
+          </label>
+
+          <button id="btnPublicar" type="submit" class="btn btn-primary" style="width:100%; padding:14px; font-size:15px;">
+            <span class="icon">publish</span> Publicar anúncio na vitrine
+          </button>
+        </form>
+      </div>
     </section>
   </main>
 
-  <dialog id="auth-dialog">
-    <form id="auth-form" method="dialog" style="display:grid;gap:10px">
-      <div class="row" style="justify-content:space-between">
-        <strong id="auth-title">Entrar na Clave</strong>
-        <button type="button" id="btn-auth-close" class="btn-secondary">Fechar</button>
-      </div>
-      <input id="auth-nome" placeholder="Nome completo (apenas no cadastro)" class="hidden" />
-      <input id="auth-email" type="email" placeholder="E-mail" required />
-      <input id="auth-password" type="password" minlength="6" placeholder="Senha (mín. 6 caracteres)" required />
-      <button id="auth-submit" class="btn-primary" type="submit">Entrar</button>
-      <button id="auth-toggle" class="btn-secondary" type="button">Criar nova conta</button>
-      <button id="btn-logout" class="btn-secondary hidden" type="button">Sair da conta</button>
-      <div id="auth-msg" class="notice"></div>
-    </form>
-  </dialog>
-
-  <nav class="bottom">
-    <button data-tab="inicio" class="active" type="button">Início</button>
-    <button data-tab="explorar" type="button">Explorar</button>
-    <button data-tab="acervo" type="button">Acervo</button>
-    <button data-tab="criar" type="button">Criar</button>
+  <!-- Navegação Inferior Mobile -->
+  <nav class="bottom-nav">
+    <button id="bnav-explorar" class="active" onclick="switchTab('explorar')">
+      <span class="icon">storefront</span> Explorar
+    </button>
+    <button id="bnav-sonoridade" onclick="switchTab('sonoridade')">
+      <span class="icon">play_circle</span> Som
+    </button>
+    <button id="bnav-acervo" onclick="switchTab('acervo')">
+      <span class="icon">receipt_long</span> Pedidos
+    </button>
+    <button id="bnav-criar" onclick="switchTab('criar')">
+      <span class="icon">add_circle</span> Anunciar
+    </button>
   </nav>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  <!-- Modal Auth -->
+  <div id="modalAuth" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modalAuth')"><span class="icon">close</span></button>
+      <h2 style="color:var(--green-900); margin-bottom:6px;">Acessar CLV · Clave</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">Entre para publicar instrumentos, reservar com Escrow e ver seus PINs de entrega.</p>
 
+      <div class="form-group">
+        <label for="authEmail">E-mail</label>
+        <input id="authEmail" type="email" placeholder="seu@email.com" />
+      </div>
+      <div class="form-group">
+        <label for="authPass">Senha</label>
+        <input id="authPass" type="password" placeholder="••••••••" />
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="doLogin()">Entrar</button>
+        <button class="btn btn-soft" style="flex:1;" onclick="doSignup()">Criar conta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Vídeo de Sonoridade -->
+  <div id="modalVideo" class="modal-backdrop">
+    <div class="modal" style="max-width:640px;">
+      <button class="modal-close" onclick="closeVideoModal()"><span class="icon">close</span></button>
+      <h3 id="videoModalTitle" style="color:var(--green-900); margin-bottom:12px;">Sonoridade</h3>
+      <div id="videoModalBody" class="video-frame" style="border-radius:14px; overflow:hidden;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Denúncia Antifraude -->
+  <div id="modalDenuncia" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modalDenuncia')"><span class="icon">close</span></button>
+      <h3 style="color:var(--danger); margin-bottom:6px;">Denunciar anúncio suspeito</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Diga não a instrumentos roubados, cultura não tem espaço para isso. Informe o motivo da denúncia:</p>
+      <input type="hidden" id="denunciaAnuncioId" />
+      <div class="form-group">
+        <textarea id="denunciaMotivo" placeholder="Ex: Suspeita de instrumento roubado, fotos falsas ou golpe..."></textarea>
+      </div>
+      <button class="btn btn-danger-soft" style="width:100%;" onclick="enviarDenuncia()">Enviar denúncia</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO SUPABASE (COLE SUA ANON KEY DO PROJETO ydvcnsgmnsuezjxzmngv)
+    // =========================================================================
     const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
-    const BUCKET = 'anuncios-fotos';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_ANON_KEY = 'COLE_SUA_SUPABASE_ANON_KEY_AQUI';
+    const BUCKET_FOTOS = 'anuncios-fotos';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
-    let isSignUp = false;
+    let allAnuncios = [];
+    let activeCategory = 'todos';
 
-    const $ = (id) => document.getElementById(id);
-    const authDialog = $('auth-dialog');
+    // Utilidades
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isError ? 'error' : '';
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
 
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getFotoUrl(a) {
+      return a.foto_url || a.imagem_url || a.foto || 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=70';
+    }
+
+    function buildVideoEmbed(url) {
+      if (!url) return '';
+      const clean = url.trim();
+      const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe>`;
+      }
+      if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(clean)) {
+        return `<video src="${esc(clean)}" controls playsinline></video>`;
+      }
+      return `<div style="color:#fff; padding:20px; text-align:center;">
+        <p style="margin-bottom:10px; font-size:13px;">Vídeo externo disponível:</p>
+        <a href="${esc(clean)}" target="_blank" rel="noopener" class="btn btn-gold" style="text-decoration:none;">Abrir vídeo de sonoridade</a>
+      </div>`;
+    }
+
+    // Navegação
     function switchTab(tab) {
-      for (const name of ['inicio', 'explorar', 'acervo', 'criar']) {
-        $('view-' + name).classList.toggle('hidden', name !== tab);
-      }
-      document.querySelectorAll('nav.bottom button').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
+      ['explorar', 'sonoridade', 'acervo', 'criar'].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`dnav-${t}`)?.classList.toggle('active', t === tab);
+        document.getElementById(`bnav-${t}`)?.classList.toggle('active', t === tab);
       });
-      if (tab === 'explorar') loadListings();
-      if (tab === 'acervo') loadOrders();
+      if (tab === 'sonoridade') renderSonoridade();
+      if (tab === 'acervo') loadAcervo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openAuth(forceSignUp = false) {
-      isSignUp = forceSignUp;
-      $('auth-title').textContent = isSignUp ? 'Criar conta na Clave' : 'Entrar na Clave';
-      $('auth-nome').classList.toggle('hidden', !isSignUp);
-      $('auth-submit').textContent = isSignUp ? 'Cadastrar' : 'Entrar';
-      $('auth-toggle').textContent = isSignUp ? 'Já tenho conta' : 'Criar nova conta';
-      $('auth-msg').textContent = '';
-      authDialog.showModal();
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderVitrine();
     }
 
-    document.querySelectorAll('nav.bottom button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        if ((tab === 'criar' || tab === 'acervo') && !currentUser) {
-          openAuth(false);
-          return;
-        }
-        switchTab(tab);
-      });
-    });
-
-    $('btn-auth-open').addEventListener('click', () => openAuth(false));
-    $('btn-auth-close').addEventListener('click', () => authDialog.close());
-    $('auth-toggle').addEventListener('click', () => openAuth(!isSignUp));
-
-    $('auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = $('auth-email').value.trim();
-      const password = $('auth-password').value;
-      const nome = $('auth-nome').value.trim();
-      $('auth-msg').textContent = 'Processando...';
-
-      const res = isSignUp
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: `${window.location.origin}/`,
-              data: { nome_completo: nome || email.split('@')[0] }
-            }
-          })
-        : await supabase.auth.signInWithPassword({ email, password });
-
-      if (res.error) {
-        $('auth-msg').textContent = res.error.message;
-        return;
-      }
-      $('auth-msg').textContent = isSignUp
-        ? 'Cadastro enviado. Confirme o e-mail se necessário e entre.'
-        : 'Sessão iniciada.';
-      if (res.data.session) {
-        authDialog.close();
-        switchTab('criar');
-      }
-    });
-
-    $('btn-logout').addEventListener('click', async () => {
-      await supabase.auth.signOut();
-      authDialog.close();
-      switchTab('inicio');
-    });
-
-    async function syncSession(session) {
-      currentUser = session?.user ?? null;
-      $('auth-status').textContent = currentUser ? currentUser.email : 'Visitante';
-      $('btn-auth-open').textContent = currentUser ? 'Conta' : 'Entrar / Cadastrar';
-      $('btn-logout').classList.toggle('hidden', !currentUser);
+    function openAuthModal() { document.getElementById('modalAuth').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeVideoModal() {
+      document.getElementById('videoModalBody').innerHTML = '';
+      closeModal('modalVideo');
     }
 
-    supabase.auth.onAuthStateChange((_ev, session) => syncSession(session));
-    const { data: initial } = await supabase.auth.getSession();
-    await syncSession(initial.session);
+    function openVideoModal(title, url) {
+      document.getElementById('videoModalTitle').textContent = `Sonoridade · ${title}`;
+      document.getElementById('videoModalBody').innerHTML = buildVideoEmbed(url);
+      document.getElementById('modalVideo').classList.add('open');
+    }
 
-    $('btn-test').addEventListener('click', async () => {
-      const { error } = await supabase.from('anuncios').select('id').limit(1);
-      $('diag-box').textContent = JSON.stringify({
-        project: SUPABASE_URL,
-        bucket: BUCKET,
-        authenticated: Boolean(currentUser),
-        status: error ? 400 : 200,
-        error: error?.message ?? null
-      }, null, 2);
-    });
-
-    $('form-anuncio').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return openAuth(false);
-      const fd = new FormData(e.target);
-      const file = fd.get('foto');
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-      const path = `${currentUser.id}/${crypto.randomUUID()}.${ext}`;
-
-      $('criar-feedback').textContent = 'Enviando foto para anuncios-fotos...';
-      const up = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false });
-      if (up.error) {
-        $('criar-feedback').textContent = 'Erro no upload: ' + up.error.message;
+    function openDenunciaModal(anuncioId) {
+      if (!currentUser) {
+        showToast('Faça login para registrar uma denúncia.', true);
+        openAuthModal();
         return;
       }
-      const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
-      const preco = Number(fd.get('preco'));
-      const taxa = Number((preco * 0.05).toFixed(2));
+      document.getElementById('denunciaAnuncioId').value = anuncioId;
+      document.getElementById('denunciaMotivo').value = '';
+      document.getElementById('modalDenuncia').classList.add('open');
+    }
 
-      const ins = await supabase.from('anuncios').insert({
-        vendedor_id: currentUser.id,
-        titulo: fd.get('titulo'),
-        categoria: fd.get('categoria'),
-        preco,
-        taxa_escrow: taxa,
-        numero_serie: fd.get('serie'),
-        descricao: fd.get('descricao'),
-        foto_url: pub.publicUrl,
-        status: 'ativo'
-      });
+    // Autenticação
+    async function syncUser() {
+      const { data } = await sb.auth.getUser();
+      currentUser = data?.user || null;
+      const pill = document.getElementById('userEmailPill');
+      const btnAuth = document.getElementById('btnAuthHeader');
+      const btnOut = document.getElementById('btnLogoutHeader');
 
-      if (ins.error) {
-        $('criar-feedback').textContent = 'Erro ao salvar anúncio: ' + ins.error.message;
-        return;
+      if (currentUser) {
+        pill.textContent = currentUser.email;
+        btnAuth.style.display = 'none';
+        btnOut.style.display = 'inline-flex';
+      } else {
+        pill.textContent = 'Visitante';
+        btnAuth.style.display = 'inline-flex';
+        btnOut.style.display = 'none';
       }
-      e.target.reset();
-      $('criar-feedback').textContent = `Publicado! Taxa Escrow (5%): R$ ${taxa.toFixed(2)}.`;
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast(`Erro ao entrar: ${error.message}`, true);
+      closeModal('modalAuth');
+      await syncUser();
+      showToast('Login realizado com sucesso!');
+      loadAcervo();
+    }
+
+    async function doSignup() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return showToast(`Erro ao cadastrar: ${error.message}`, true);
+      closeModal('modalAuth');
+      showToast('Conta criada! Verifique seu e-mail para confirmar.');
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      await syncUser();
+      showToast('Sessão encerrada.');
       switchTab('explorar');
-    });
+    }
 
-    async function loadListings() {
-      const { data, error } = await supabase.from('anuncios').select('*').order('created_at', { ascending: false }).limit(20);
+    // Vitrine
+    async function loadAnuncios() {
+      const grid = document.getElementById('vitrineGrid');
+      const { data, error } = await sb
+        .from('anuncios')
+        .select('*')
+        .order('created_at', { ascending: false });
+
       if (error) {
-        $('listings-feed').innerHTML = `<div class="notice">${error.message}</div>`;
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Erro ao carregar anúncios: ${esc(error.message)}</div>`;
         return;
       }
-      $('listings-feed').innerHTML = (data || []).map((item) => `
-        <div class="listing">
-          ${item.foto_url ? `<img src="${item.foto_url}" alt="${item.titulo}" />` : ''}
-          <strong>${item.titulo}</strong>
-          <div class="notice">R$ ${Number(item.preco).toFixed(2)} · Escrow 5% + PIN 4 dígitos</div>
-          <button class="btn-gold" data-buy="${item.id}" data-price="${item.preco}" type="button">Reservar com Escrow</button>
-        </div>
-      `).join('') || '<div class="notice">Nenhum anúncio publicado ainda.</div>';
+      allAnuncios = (data || []).filter(a => (a.status || 'ativo') !== 'removido');
+      renderVitrine();
+      renderSonoridade();
+    }
 
-      document.querySelectorAll('[data-buy]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          if (!currentUser) return openAuth(false);
-          const pin = String(Math.floor(1000 + Math.random() * 9000));
-          const valor = Number(btn.dataset.price);
-          const { error: err } = await supabase.from('pedidos_escrow').insert({
-            anuncio_id: btn.dataset.buy,
-            comprador_id: currentUser.id,
-            valor_total: valor,
-            taxa_chave: Number((valor * 0.05).toFixed(2)),
-            pin_entrega: pin,
-            status: 'em_custodia'
-          });
-          alert(err ? err.message : `Pedido em custódia! PIN de entrega: ${pin}`);
-        });
+    function renderVitrine() {
+      const grid = document.getElementById('vitrineGrid');
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+      const filtrados = allAnuncios.filter(a => {
+        const cat = (a.categoria || '').toLowerCase();
+        const matchCat = activeCategory === 'todos' || cat.includes(activeCategory);
+        const matchText = !q ||
+          (a.titulo || '').toLowerCase().includes(q) ||
+          (a.descricao || '').toLowerCase().includes(q) ||
+          cat.includes(q);
+        return matchCat && matchText;
       });
+
+      if (!filtrados.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+          <span class="icon" style="font-size:36px; color:var(--green-800); margin-bottom:8px;">music_note</span>
+          <p>Nenhum instrumento encontrado para este filtro.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtrados.map(a => {
+        const foto = getFotoUrl(a);
+        const taxa = Number(a.preco || 0) * 0.05;
+        const temVideo = Boolean(a.video_url);
+        return `
+          <article class="card">
+            <div class="card-media">
+              <img src="${esc(foto)}" alt="${esc(a.titulo)}" loading="lazy" />
+              <span class="badge-cat">${esc(a.categoria || 'Instrumento')}</span>
+              ${temVideo ? `<button class="badge-sound" onclick="openVideoModal('${esc(a.titulo)}', '${esc(a.video_url)}')">
+                <span class="icon" style="font-size:15px;">play_arrow</span> Ouvir som
+              </button>` : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h3 class="card-title">${esc(a.titulo || 'Instrumento')}</h3>
+                <span class="card-cond">${esc(a.condicao || 'Seminovo')}</span>
+              </div>
+              <p class="card-desc">${esc(a.descricao || 'Instrumento disponível com garantia de custódia CLV Pay.')}</p>
+              <div class="price-box">
+                <span class="price">${formatBRL(a.preco)}</span>
+                <span class="escrow-hint"><span class="icon" style="font-size:14px;">shield</span> Escrow ${formatBRL(taxa)}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-gold" onclick="reservarEscrow('${a.id}')">
+                  <span class="icon" style="font-size:17px;">lock</span> Reservar com Escrow
+                </button>
+                <button class="btn btn-outline" style="padding:10px 12px;" title="Denunciar suspeita de roubo/fraude" onclick="openDenunciaModal('${a.id}')">
+                  <span class="icon" style="font-size:17px; color:var(--text-muted);">flag</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
-    async function loadOrders() {
-      if (!currentUser) return;
-      const { data: perfil } = await supabase.from('perfis').select('*').eq('id', currentUser.id).single();
-      $('my-summary').textContent = perfil
-        ? `Perfil: ${perfil.nome_completo || currentUser.email} (${perfil.id})`
-        : `Usuário autenticado: ${currentUser.id}`;
+    function renderSonoridade() {
+      const wrap = document.getElementById('sonoridadeGrid');
+      const comVideo = allAnuncios.filter(a => a.video_url && a.video_url.trim().length > 5);
 
-      const { data: pedidos } = await supabase.from('pedidos_escrow').select('*').eq('comprador_id', currentUser.id);
-      $('my-orders').innerHTML = (pedidos || []).map((p) => `
-        <div class="listing">
-          <strong>Pedido #${p.id.slice(0, 8)}</strong>
-          <div class="notice">Status: ${p.status} · PIN: ${p.pin_entrega} · Total: R$ ${Number(p.valor_total).toFixed(2)}</div>
-        </div>
-      `).join('') || '<div class="notice">Sem pedidos em custódia.</div>';
+      if (!comVideo.length) {
+        wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+          <span class="icon" style="font-size:38px; color:var(--yellow-600); margin-bottom:8px;">graphic_eq</span>
+          <p style="margin-bottom:12px;">Ainda não há vídeos de sonoridade publicados.</p>
+          <button class="btn btn-primary" onclick="switchTab('criar')">Publicar primeiro vídeo</button>
+        </div>`;
+        return;
+      }
+
+      wrap.innerHTML = comVideo.map(a => `
+        <article class="video-card">
+          <div class="video-frame">${buildVideoEmbed(a.video_url)}</div>
+          <div style="padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <h3 style="font-size:16px; font-weight:700;">${esc(a.titulo)}</h3>
+              <strong style="color:var(--green-900);">${formatBRL(a.preco)}</strong>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">${esc(a.descricao || '')}</p>
+            <button class="btn btn-gold" style="width:100%;" onclick="reservarEscrow('${a.id}')">
+              <span class="icon" style="font-size:17px;">lock</span> Reservar com Escrow
+            </button>
+          </div>
+        </article>
+      `).join('');
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+    // Publicar Anúncio
+    async function publicarAnuncio(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast('Faça login para publicar um instrumento.', true);
+        openAuthModal();
+        return;
+      }
+
+      const btn = document.getElementById('btnPublicar');
+      btn.disabled = true;
+      btn.textContent = 'Publicando...';
+
+      try {
+        const file = document.getElementById('fotoFile').files[0];
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
+
+        const { error: upErr } = await sb.storage.from(BUCKET_FOTOS).upload(filePath, file);
+        if (upErr) throw upErr;
+
+        const { data: pubData } = sb.storage.from(BUCKET_FOTOS).getPublicUrl(filePath);
+        const fotoUrl = pubData.publicUrl;
+
+        const payload = {
+          titulo: document.getElementById('titulo').value.trim(),
+          categoria: document.getElementById('categoria').value,
+          condicao: document.getElementById('condicao').value,
+          preco: Number(document.getElementById('preco').value),
+          descricao: document.getElementById('descricao').value.trim(),
+          video_url: document.getElementById('videoUrl').value.trim() || null,
+          foto_url: fotoUrl,
+          vendedor_id: currentUser.id,
+          owner_id: currentUser.id,
+          status: 'ativo'
+        };
+
+        const { error: insErr } = await sb.from('anuncios').insert([payload]);
+        if (insErr) throw insErr;
+
+        document.getElementById('formAnuncio').reset();
+        showToast('Instrumento publicado com sucesso!');
+        await loadAnuncios();
+        switchTab('explorar');
+      } catch (err) {
+        showToast(`Erro ao publicar: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="icon">publish</span> Publicar anúncio na vitrine';
+      }
     }
+
+    // Reservar com Escrow (5% + PIN 4 dígitos)
+    async function reservarEscrow(anuncioId) {
+      if (!currentUser) {
+        showToast('Faça login para reservar com custódia Escrow.', true);
+        openAuthModal();
+        return;
+      }
+
+      const anuncio = allAnuncios.find(a => String(a.id) === String(anuncioId));
+      if (!anuncio) return;
+
+      const valor = Number(anuncio.preco || 0);
+      const taxa = Number((valor * 0.05).toFixed(2));
+      const liquido = Number((valor - taxa).toFixed(2));
+      const pin = String(Math.floor(1000 + Math.random() * 9000));
+
+      const { error } = await sb.from('pedidos_escrow').insert([{
+        anuncio_id: anuncio.id,
+        comprador_id: currentUser.id,
+        vendedor_id: anuncio.vendedor_id || anuncio.owner_id || currentUser.id,
+        valor_total: valor,
+        valor_instrumento: valor,
+        taxa_chave: taxa,
+        taxa_escrow: taxa,
+        valor_liquido: liquido,
+        pin_entrega: pin,
+        status: 'em_escrow'
+      }]);
+
+      if (error) {
+        showToast(`Erro na reserva Escrow: ${error.message}`, true);
+        return;
+      }
+
+      showToast(`Pedido em custódia! Seu PIN de entrega é: ${pin}`);
+      switchTab('acervo');
+    }
+
+    // Painel Acervo (Pedidos + Meus Anúncios)
+    function switchAcervoSub(sub) {
+      document.getElementById('acervoPedidosWrap').style.display = sub === 'pedidos' ? 'block' : 'none';
+      document.getElementById('acervoMeusWrap').style.display = sub === 'meus' ? 'block' : 'none';
+      document.getElementById('sub-pedidos').className = sub === 'pedidos' ? 'btn btn-primary' : 'btn btn-soft';
+      document.getElementById('sub-meus').className = sub === 'meus' ? 'btn btn-primary' : 'btn btn-soft';
+    }
+
+    async function loadAcervo() {
+      const pedidosWrap = document.getElementById('acervoPedidosWrap');
+      const meusWrap = document.getElementById('acervoMeusWrap');
+
+      if (!currentUser) {
+        const msg = `<div class="empty-state">
+          <p style="margin-bottom:12px;">Faça login para acompanhar seus pedidos Escrow, PINs e anúncios.</p>
+          <button class="btn btn-primary" onclick="openAuthModal()">Entrar na conta</button>
+        </div>`;
+        pedidosWrap.innerHTML = msg;
+        meusWrap.innerHTML = msg;
+        return;
+      }
+
+      // 1. Pedidos Escrow
+      const { data: pedidos, error: pedErr } = await sb
+        .from('pedidos_escrow')
+        .select('*')
+        .or(`comprador_id.eq.${currentUser.id},vendedor_id.eq.${currentUser.id}`)
+        .order('created_at', { ascending: false });
+
+      if (pedErr) {
+        pedidosWrap.innerHTML = `<div class="empty-state">Erro ao carregar pedidos: ${esc(pedErr.message)}</div>`;
+      } else if (!pedidos || !pedidos.length) {
+        pedidosWrap.innerHTML = `<div class="empty-state">Você ainda não possui pedidos em custódia Escrow.</div>`;
+      } else {
+        pedidosWrap.innerHTML = pedidos.map(p => {
+          const anuncio = allAnuncios.find(a => String(a.id) === String(p.anuncio_id));
+          const titulo = anuncio ? anuncio.titulo : `Instrumento #${String(p.anuncio_id || '').slice(0, 6)}`;
+          const isConcluido = p.status === 'concluido';
+          const pin = p.pin_entrega || p.pin_retirada || '----';
+          const valor = p.valor_total || p.valor_instrumento || 0;
+          const taxa = p.taxa_chave || p.taxa_escrow || (valor * 0.05);
+
+          return `
+            <div class="order-card">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                  <strong>${esc(titulo)}</strong>
+                  <span class="status-pill ${isConcluido ? 'status-concluido' : 'status-custodia'}">
+                    ${isConcluido ? 'Entregue & Liberado' : 'Em Custódia Escrow'}
+                  </span>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted);">
+                  Valor: <strong>${formatBRL(valor)}</strong> · Taxa Clave (5%): ${formatBRL(taxa)}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div>
+                  <span style="font-size:10px; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;">PIN de Entrega</span>
+                  <span class="pin-badge">${esc(pin)}</span>
+                </div>
+                ${!isConcluido ? `<button class="btn btn-primary" onclick="confirmarEntrega('${p.id}', '${esc(pin)}')">
+                  <span class="icon" style="font-size:17px;">check_circle</span> Validar PIN
+                </button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Meus Anúncios
+      const meus = allAnuncios.filter(a => a.vendedor_id === currentUser.id || a.owner_id === currentUser.id);
+      if (!meus.length) {
+        meusWrap.innerHTML = `<div class="empty-state">Você ainda não publicou instrumentos.</div>`;
+      } else {
+        meusWrap.innerHTML = `<div class="grid">${meus.map(a => `
+          <article class="card">
+            <div class="card-media" style="height:160px;">
+              <img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" />
+              <span class="badge-cat">${esc(a.categoria || 'Instrumento')}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${esc(a.titulo)}</h3>
+              <strong style="color:var(--green-900); margin:8px 0 12px;">${formatBRL(a.preco)}</strong>
+              <button class="btn btn-danger-soft" onclick="removerAnuncio('${a.id}')">
+                <span class="icon" style="font-size:17px;">delete</span> Remover anúncio
+              </button>
+            </div>
+          </article>
+        `).join('')}</div>`;
+      }
+    }
+
+    async function confirmarEntrega(pedidoId, pinCorreto) {
+      const digitado = prompt('Digite o PIN de 4 dígitos fornecido pelo comprador na entrega:');
+      if (!digitado) return;
+      if (digitado.trim() !== String(pinCorreto).trim()) {
+        return showToast('PIN incorreto! Pagamento mantido em custódia.', true);
+      }
+      const { error } = await sb
+        .from('pedidos_escrow')
+        .update({ status: 'concluido' })
+        .eq('id', pedidoId);
+
+      if (error) return showToast(`Erro ao liberar pedido: ${error.message}`, true);
+      showToast('PIN validado! Entrega confirmada e pagamento liberado.');
+      loadAcervo();
+    }
+
+    async function removerAnuncio(id) {
+      if (!confirm('Deseja remover este anúncio da vitrine?')) return;
+      const { error } = await sb.from('anuncios').delete().eq('id', id);
+      if (error) return showToast(`Erro ao remover: ${error.message}`, true);
+      showToast('Anúncio removido.');
+      await loadAnuncios();
+      loadAcervo();
+    }
+
+    async function enviarDenuncia() {
+      const anuncio_id = document.getElementById('denunciaAnuncioId').value;
+      const motivo = document.getElementById('denunciaMotivo').value.trim();
+      if (!motivo) return showToast('Descreva o motivo da denúncia.', true);
+
+      const { error } = await sb.from('denuncias').insert([{
+        anuncio_id,
+        denunciante_id: currentUser.id,
+        motivo
+      }]);
+
+      if (error) return showToast(`Erro ao denunciar: ${error.message}`, true);
+      closeModal('modalDenuncia');
+      showToast('Denúncia registrada. Obrigado por proteger a comunidade!');
+    }
+
+    // Inicialização
+    (async function init() {
+      await syncUser();
+      await loadAnuncios();
+      sb.auth.onAuthStateChange(async () => {
+        await syncUser();
+      });
+    })();
   </script>
 </body>
 </html>
