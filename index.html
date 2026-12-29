@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#134E3A" />
+  <title>CLV (Clave) — Marketplace Musical</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F9F7;
+      --surface: #FFFFFF;
+      --surface-alt: #EEF3EF;
+      --gold-soft: #F7F5EE;
+      --border: #DCE3DE;
+      --primary: #134E3A;
+      --primary-2: #1F6E52;
+      --gold: #C59B27;
+      --text: #1F2924;
+      --muted: #52615A;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      touch-action: manipulation;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--primary);
+      border: 1px solid rgba(197, 155, 39, 0.35);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav button {
+      border: 0; background: transparent; color: var(--muted);
+      font-weight: 600; font-size: 12px; padding: 8px 4px; cursor: pointer;
+    }
+    .nav button.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      const fallbackConfig = {
+        url: "https://ydvcnsgmnsuezjxzmngv.supabase.co",
+        anonKey: "sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU",
+        bucket: "anuncios-fotos",
+        offlinePage: "/offline.html",
+        source: "fallback-local"
+      };
+      const prev = window.CLV_SUPABASE_CONFIG || {};
+      window.CLV_SUPABASE_CONFIG = {
+        url: prev.url || fallbackConfig.url,
+        anonKey: prev.anonKey || fallbackConfig.anonKey,
+        bucket: prev.bucket || fallbackConfig.bucket,
+        offlinePage: prev.offlinePage || fallbackConfig.offlinePage,
+        source: prev.url && prev.anonKey ? "runtime-override" : fallbackConfig.source
+      };
+      window.clvGetSupabaseConfig = function () {
+        try {
+          const cfg = window.CLV_SUPABASE_CONFIG || fallbackConfig;
+          return (cfg.url && cfg.anonKey) ? cfg : fallbackConfig;
+        } catch (_e) {
+          return fallbackConfig;
+        }
+      };
+    })();
+  </script>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>CLV · Clave</span>
+    </div>
+    <span class="pill" id="clv-status-pill">Supabase: verificando</span>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1 style="margin:0 0 6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;">Vitrine &amp; CLV Pay</h1>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">
+        Diga não a instrumentos roubados: a cultura não tem espaço para isso. Custódia Escrow com 5% da Clave e PIN de 4 dígitos.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btn-test-db" type="button">Testar conexão</button>
+        <a class="btn" href="/clv-admin.html">Painel do Dono</a>
+      </div>
+      <pre id="clv-diag" style="margin:12px 0 0;padding:12px;border-radius:12px;background:var(--surface-alt);font-size:12px;overflow:auto;"></pre>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Navegação principal">
+    <button class="active" type="button">Início</button>
+    <button type="button">Explorar</button>
+    <button type="button">Acervo</button>
+    <button type="button">Criar</button>
+  </nav>
+
+  <script>
+    (async function () {
+      const cfg = window.clvGetSupabaseConfig();
+      const pill = document.getElementById("clv-status-pill");
+      const diag = document.getElementById("clv-diag");
+
+      async function pingSupabase() {
+        try {
+          const res = await fetch(`${cfg.url}/rest/v1/anuncios?select=id&limit=1`, {
+            headers: { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}` }
+          });
+          const ok = res.ok;
+          pill.textContent = ok ? "Supabase: online" : `Supabase: HTTP ${res.status}`;
+          diag.textContent = JSON.stringify({ project: cfg.url, bucket: cfg.bucket, status: res.status, source: cfg.source }, null, 2);
+        } catch (err) {
+          pill.textContent = "Supabase: fallback local";
+          diag.textContent = JSON.stringify({ project: cfg.url, offlinePage: cfg.offlinePage, error: String(err) }, null, 2);
+        }
+      }
+
+      document.getElementById("btn-test-db").addEventListener("click", pingSupabase);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+      }
+      pingSupabase();
+    })();
+  </script>
+</body>
+</html>
