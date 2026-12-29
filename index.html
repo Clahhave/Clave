@@ -2,185 +2,348 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#134E3A" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CLV (Clave) — Marketplace Musical</title>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F9F7;
-      --surface: #FFFFFF;
-      --surface-alt: #EEF3EF;
-      --gold-soft: #F7F5EE;
-      --border: #DCE3DE;
-      --primary: #134E3A;
-      --primary-2: #1F6E52;
-      --gold: #C59B27;
-      --text: #1F2924;
-      --muted: #52615A;
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --ink: #162219;
+      --muted: #536458;
+      --sage: #2f5d46;
+      --sage-soft: #e6efe9;
+      --gold: #a88732;
+      --border: #d7e2da;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
-      touch-action: manipulation;
+      color: var(--ink);
+      padding-bottom: 84px;
     }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+    header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; background: var(--card); border-bottom: 1px solid var(--border);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      color: var(--primary);
-    }
+    .brand { font-weight: 700; letter-spacing: .2px; }
     .pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--gold-soft);
-      color: var(--primary);
-      border: 1px solid rgba(197, 155, 39, 0.35);
+      font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      background: var(--sage-soft); color: var(--sage); border: 1px solid var(--border);
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+    main { max-width: 780px; margin: 18px auto; padding: 0 14px; display: grid; gap: 14px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; display: grid; gap: 12px;
     }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      border: 0; border-radius: 12px; padding: 11px 15px; font-weight: 600; cursor: pointer;
     }
-    .btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
-    .nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    .btn-primary { background: var(--sage); color: #fff; }
+    .btn-secondary { background: var(--sage-soft); color: var(--ink); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font: inherit; background: #fff;
     }
-    .nav button {
-      border: 0; background: transparent; color: var(--muted);
-      font-weight: 600; font-size: 12px; padding: 8px 4px; cursor: pointer;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .hidden { display: none !important; }
+    .notice { font-size: 13px; color: var(--muted); }
+    .listing { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 6px; }
+    .listing img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--card); border-top: 1px solid var(--border);
     }
-    .nav button.active { color: var(--primary); }
+    nav.bottom button { background: transparent; border-radius: 0; color: var(--muted); padding: 12px 6px; }
+    nav.bottom button.active { color: var(--sage); box-shadow: inset 0 2px 0 var(--sage); }
+    dialog {
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      width: min(440px, 92vw); background: var(--card); color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(10, 18, 12, .45); }
+    pre {
+      margin: 0; padding: 12px; border-radius: 12px; background: var(--sage-soft);
+      font-size: 12px; overflow: auto;
+    }
   </style>
 </head>
 <body>
-  <script>
-    (function () {
-      const fallbackConfig = {
-        url: "https://ydvcnsgmnsuezjxzmngv.supabase.co",
-        anonKey: "sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU",
-        bucket: "anuncios-fotos",
-        offlinePage: "/offline.html",
-        source: "fallback-local"
-      };
-      const prev = window.CLV_SUPABASE_CONFIG || {};
-      window.CLV_SUPABASE_CONFIG = {
-        url: prev.url || fallbackConfig.url,
-        anonKey: prev.anonKey || fallbackConfig.anonKey,
-        bucket: prev.bucket || fallbackConfig.bucket,
-        offlinePage: prev.offlinePage || fallbackConfig.offlinePage,
-        source: prev.url && prev.anonKey ? "runtime-override" : fallbackConfig.source
-      };
-      window.clvGetSupabaseConfig = function () {
-        try {
-          const cfg = window.CLV_SUPABASE_CONFIG || fallbackConfig;
-          return (cfg.url && cfg.anonKey) ? cfg : fallbackConfig;
-        } catch (_e) {
-          return fallbackConfig;
-        }
-      };
-    })();
-  </script>
-
-  <header class="topbar">
-    <div class="brand">
-      <span>CLV · Clave</span>
+  <header>
+    <div class="brand">CLV · Clave</div>
+    <div class="row">
+      <span id="auth-status" class="pill">Visitante</span>
+      <button id="btn-auth-open" class="btn-secondary" type="button">Entrar / Cadastrar</button>
     </div>
-    <span class="pill" id="clv-status-pill">Supabase: verificando</span>
   </header>
 
-  <main class="wrap">
-    <section class="card">
-      <h1 style="margin:0 0 6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;">Vitrine &amp; CLV Pay</h1>
-      <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">
+  <main>
+    <section id="view-inicio" class="card">
+      <h2 style="margin:0">Vitrine &amp; CLV Pay</h2>
+      <p class="notice" style="margin:0">
         Diga não a instrumentos roubados: a cultura não tem espaço para isso. Custódia Escrow com 5% da Clave e PIN de 4 dígitos.
       </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-primary" id="btn-test-db" type="button">Testar conexão</button>
-        <a class="btn" href="/clv-admin.html">Painel do Dono</a>
+      <div class="row">
+        <button id="btn-test" class="btn-primary" type="button">Testar conexão</button>
+        <a class="pill" href="/clv-admin.html" style="text-decoration:none;padding:11px 14px;font-weight:600">Painel do Dono</a>
       </div>
-      <pre id="clv-diag" style="margin:12px 0 0;padding:12px;border-radius:12px;background:var(--surface-alt);font-size:12px;overflow:auto;"></pre>
+      <pre id="diag-box">{ "status": "aguardando teste" }</pre>
+    </section>
+
+    <section id="view-explorar" class="card hidden">
+      <h2 style="margin:0">Anúncios ativos</h2>
+      <div id="listings-feed" class="grid-2"></div>
+    </section>
+
+    <section id="view-acervo" class="card hidden">
+      <h2 style="margin:0">Meu acervo e pedidos Escrow</h2>
+      <div id="my-summary" class="notice">Entre com sua conta para ver seu perfil em public.perfis e seus pedidos.</div>
+      <div id="my-orders"></div>
+    </section>
+
+    <section id="view-criar" class="card hidden">
+      <h2 style="margin:0">Publicar instrumento</h2>
+      <form id="form-anuncio" class="grid-2">
+        <input name="titulo" placeholder="Ex.: Violão 7 cordas Luthier" required />
+        <input name="categoria" placeholder="Ex.: Violão / Cavaquinho" required />
+        <input name="preco" type="number" step="0.01" min="1" placeholder="Preço (R$)" required />
+        <input name="serie" placeholder="Nº de série / Nota fiscal (anti-roubo)" required />
+        <input name="foto" type="file" accept="image/*" required style="grid-column:1/-1" />
+        <textarea name="descricao" rows="3" placeholder="Estado de conservação e sonoridade" style="grid-column:1/-1"></textarea>
+        <button class="btn-primary" type="submit" style="grid-column:1/-1">Publicar anúncio</button>
+      </form>
+      <div id="criar-feedback" class="notice"></div>
     </section>
   </main>
 
-  <nav class="nav" aria-label="Navegação principal">
-    <button class="active" type="button">Início</button>
-    <button type="button">Explorar</button>
-    <button type="button">Acervo</button>
-    <button type="button">Criar</button>
+  <dialog id="auth-dialog">
+    <form id="auth-form" method="dialog" style="display:grid;gap:10px">
+      <div class="row" style="justify-content:space-between">
+        <strong id="auth-title">Entrar na Clave</strong>
+        <button type="button" id="btn-auth-close" class="btn-secondary">Fechar</button>
+      </div>
+      <input id="auth-nome" placeholder="Nome completo (apenas no cadastro)" class="hidden" />
+      <input id="auth-email" type="email" placeholder="E-mail" required />
+      <input id="auth-password" type="password" minlength="6" placeholder="Senha (mín. 6 caracteres)" required />
+      <button id="auth-submit" class="btn-primary" type="submit">Entrar</button>
+      <button id="auth-toggle" class="btn-secondary" type="button">Criar nova conta</button>
+      <button id="btn-logout" class="btn-secondary hidden" type="button">Sair da conta</button>
+      <div id="auth-msg" class="notice"></div>
+    </form>
+  </dialog>
+
+  <nav class="bottom">
+    <button data-tab="inicio" class="active" type="button">Início</button>
+    <button data-tab="explorar" type="button">Explorar</button>
+    <button data-tab="acervo" type="button">Acervo</button>
+    <button data-tab="criar" type="button">Criar</button>
   </nav>
 
-  <script>
-    (async function () {
-      const cfg = window.clvGetSupabaseConfig();
-      const pill = document.getElementById("clv-status-pill");
-      const diag = document.getElementById("clv-diag");
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-      async function pingSupabase() {
-        try {
-          const res = await fetch(`${cfg.url}/rest/v1/anuncios?select=id&limit=1`, {
-            headers: { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}` }
-          });
-          const ok = res.ok;
-          pill.textContent = ok ? "Supabase: online" : `Supabase: HTTP ${res.status}`;
-          diag.textContent = JSON.stringify({ project: cfg.url, bucket: cfg.bucket, status: res.status, source: cfg.source }, null, 2);
-        } catch (err) {
-          pill.textContent = "Supabase: fallback local";
-          diag.textContent = JSON.stringify({ project: cfg.url, offlinePage: cfg.offlinePage, error: String(err) }, null, 2);
+    const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
+    const BUCKET = 'anuncios-fotos';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let isSignUp = false;
+
+    const $ = (id) => document.getElementById(id);
+    const authDialog = $('auth-dialog');
+
+    function switchTab(tab) {
+      for (const name of ['inicio', 'explorar', 'acervo', 'criar']) {
+        $('view-' + name).classList.toggle('hidden', name !== tab);
+      }
+      document.querySelectorAll('nav.bottom button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'explorar') loadListings();
+      if (tab === 'acervo') loadOrders();
+    }
+
+    function openAuth(forceSignUp = false) {
+      isSignUp = forceSignUp;
+      $('auth-title').textContent = isSignUp ? 'Criar conta na Clave' : 'Entrar na Clave';
+      $('auth-nome').classList.toggle('hidden', !isSignUp);
+      $('auth-submit').textContent = isSignUp ? 'Cadastrar' : 'Entrar';
+      $('auth-toggle').textContent = isSignUp ? 'Já tenho conta' : 'Criar nova conta';
+      $('auth-msg').textContent = '';
+      authDialog.showModal();
+    }
+
+    document.querySelectorAll('nav.bottom button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        if ((tab === 'criar' || tab === 'acervo') && !currentUser) {
+          openAuth(false);
+          return;
         }
-      }
+        switchTab(tab);
+      });
+    });
 
-      document.getElementById("btn-test-db").addEventListener("click", pingSupabase);
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    $('btn-auth-open').addEventListener('click', () => openAuth(false));
+    $('btn-auth-close').addEventListener('click', () => authDialog.close());
+    $('auth-toggle').addEventListener('click', () => openAuth(!isSignUp));
+
+    $('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('auth-email').value.trim();
+      const password = $('auth-password').value;
+      const nome = $('auth-nome').value.trim();
+      $('auth-msg').textContent = 'Processando...';
+
+      const res = isSignUp
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: `${window.location.origin}/`,
+              data: { nome_completo: nome || email.split('@')[0] }
+            }
+          })
+        : await supabase.auth.signInWithPassword({ email, password });
+
+      if (res.error) {
+        $('auth-msg').textContent = res.error.message;
+        return;
       }
-      pingSupabase();
-    })();
+      $('auth-msg').textContent = isSignUp
+        ? 'Cadastro enviado. Confirme o e-mail se necessário e entre.'
+        : 'Sessão iniciada.';
+      if (res.data.session) {
+        authDialog.close();
+        switchTab('criar');
+      }
+    });
+
+    $('btn-logout').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      authDialog.close();
+      switchTab('inicio');
+    });
+
+    async function syncSession(session) {
+      currentUser = session?.user ?? null;
+      $('auth-status').textContent = currentUser ? currentUser.email : 'Visitante';
+      $('btn-auth-open').textContent = currentUser ? 'Conta' : 'Entrar / Cadastrar';
+      $('btn-logout').classList.toggle('hidden', !currentUser);
+    }
+
+    supabase.auth.onAuthStateChange((_ev, session) => syncSession(session));
+    const { data: initial } = await supabase.auth.getSession();
+    await syncSession(initial.session);
+
+    $('btn-test').addEventListener('click', async () => {
+      const { error } = await supabase.from('anuncios').select('id').limit(1);
+      $('diag-box').textContent = JSON.stringify({
+        project: SUPABASE_URL,
+        bucket: BUCKET,
+        authenticated: Boolean(currentUser),
+        status: error ? 400 : 200,
+        error: error?.message ?? null
+      }, null, 2);
+    });
+
+    $('form-anuncio').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return openAuth(false);
+      const fd = new FormData(e.target);
+      const file = fd.get('foto');
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = `${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+
+      $('criar-feedback').textContent = 'Enviando foto para anuncios-fotos...';
+      const up = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false });
+      if (up.error) {
+        $('criar-feedback').textContent = 'Erro no upload: ' + up.error.message;
+        return;
+      }
+      const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
+      const preco = Number(fd.get('preco'));
+      const taxa = Number((preco * 0.05).toFixed(2));
+
+      const ins = await supabase.from('anuncios').insert({
+        vendedor_id: currentUser.id,
+        titulo: fd.get('titulo'),
+        categoria: fd.get('categoria'),
+        preco,
+        taxa_escrow: taxa,
+        numero_serie: fd.get('serie'),
+        descricao: fd.get('descricao'),
+        foto_url: pub.publicUrl,
+        status: 'ativo'
+      });
+
+      if (ins.error) {
+        $('criar-feedback').textContent = 'Erro ao salvar anúncio: ' + ins.error.message;
+        return;
+      }
+      e.target.reset();
+      $('criar-feedback').textContent = `Publicado! Taxa Escrow (5%): R$ ${taxa.toFixed(2)}.`;
+      switchTab('explorar');
+    });
+
+    async function loadListings() {
+      const { data, error } = await supabase.from('anuncios').select('*').order('created_at', { ascending: false }).limit(20);
+      if (error) {
+        $('listings-feed').innerHTML = `<div class="notice">${error.message}</div>`;
+        return;
+      }
+      $('listings-feed').innerHTML = (data || []).map((item) => `
+        <div class="listing">
+          ${item.foto_url ? `<img src="${item.foto_url}" alt="${item.titulo}" />` : ''}
+          <strong>${item.titulo}</strong>
+          <div class="notice">R$ ${Number(item.preco).toFixed(2)} · Escrow 5% + PIN 4 dígitos</div>
+          <button class="btn-gold" data-buy="${item.id}" data-price="${item.preco}" type="button">Reservar com Escrow</button>
+        </div>
+      `).join('') || '<div class="notice">Nenhum anúncio publicado ainda.</div>';
+
+      document.querySelectorAll('[data-buy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!currentUser) return openAuth(false);
+          const pin = String(Math.floor(1000 + Math.random() * 9000));
+          const valor = Number(btn.dataset.price);
+          const { error: err } = await supabase.from('pedidos_escrow').insert({
+            anuncio_id: btn.dataset.buy,
+            comprador_id: currentUser.id,
+            valor_total: valor,
+            taxa_chave: Number((valor * 0.05).toFixed(2)),
+            pin_entrega: pin,
+            status: 'em_custodia'
+          });
+          alert(err ? err.message : `Pedido em custódia! PIN de entrega: ${pin}`);
+        });
+      });
+    }
+
+    async function loadOrders() {
+      if (!currentUser) return;
+      const { data: perfil } = await supabase.from('perfis').select('*').eq('id', currentUser.id).single();
+      $('my-summary').textContent = perfil
+        ? `Perfil: ${perfil.nome_completo || currentUser.email} (${perfil.id})`
+        : `Usuário autenticado: ${currentUser.id}`;
+
+      const { data: pedidos } = await supabase.from('pedidos_escrow').select('*').eq('comprador_id', currentUser.id);
+      $('my-orders').innerHTML = (pedidos || []).map((p) => `
+        <div class="listing">
+          <strong>Pedido #${p.id.slice(0, 8)}</strong>
+          <div class="notice">Status: ${p.status} · PIN: ${p.pin_entrega} · Total: R$ ${Number(p.valor_total).toFixed(2)}</div>
+        </div>
+      `).join('') || '<div class="notice">Sem pedidos em custódia.</div>';
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+    }
   </script>
 </body>
 </html>
