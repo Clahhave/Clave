@@ -2,55 +2,716 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLV · Painel do Dono</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CLV · Clave — Painel Administrativo Restrito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#f6f8f5; --card:#fff; --ink:#162219; --sage:#2f5d46; --border:#d7e2da; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding:20px; }
-    .wrap { max-width:720px; margin:0 auto; display:grid; gap:14px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
-    button, a.btn { background:var(--sage); color:#fff; border:0; border-radius:10px; padding:10px 14px; font-weight:600; text-decoration:none; cursor:pointer; }
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-hover: #f1f6f3;
+      --green-950: #092917;
+      --green-900: #14532d;
+      --green-800: #166534;
+      --green-700: #15803d;
+      --green-100: #dcfce7;
+      --green-50: #f0fdf4;
+      --yellow-500: #eab308;
+      --yellow-400: #facc15;
+      --yellow-100: #fef9c3;
+      --yellow-50: #fefce8;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+      --border: #e5ece8;
+      --border-strong: #d1ddd6;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --sidebar-w: 256px;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 14px 34px rgba(12, 53, 29, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+
+    /* Gate de Acesso Restrito */
+    #adminGate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(250, 204, 21, 0.16), transparent 45%),
+        var(--green-950);
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 30px 26px;
+      box-shadow: var(--shadow-md);
+    }
+    .gate-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      color: var(--green-900); background: var(--yellow-100);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+    }
+
+    /* App Shell */
+    #adminApp { display: none; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 45;
+      display: none; flex-direction: column; padding: 18px 14px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px;
+    }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, var(--green-950), var(--green-700));
+      color: var(--yellow-400); display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px;
+    }
+    .brand-name { font-weight: 800; font-size: 16px; color: var(--green-950); display: block; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .nav-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--muted); padding: 12px 10px 6px;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .side-nav button {
+      width: 100%; border: none; background: transparent; color: var(--text-sec);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.14s;
+    }
+    .side-nav-left { display: flex; align-items: center; gap: 10px; }
+    .side-nav button:hover { background: var(--surface-hover); color: var(--green-900); }
+    .side-nav button.active {
+      background: var(--green-50); color: var(--green-900);
+      box-shadow: inset 3px 0 0 var(--green-700);
+    }
+    .nav-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--surface-hover); color: var(--green-900);
+    }
+    .nav-badge.alert { background: #fee2e2; color: var(--danger); }
+
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 35;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-title { font-size: 16px; font-weight: 800; color: var(--green-950); display: flex; align-items: center; gap: 8px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    main { max-width: 1200px; width: 100%; margin: 0 auto; padding: 22px 20px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none; font-family: inherit; font-weight: 600; font-size: 12.5px;
+      padding: 8px 14px; border-radius: var(--radius-md); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; white-space: nowrap; transition: all 0.14s;
+    }
+    .btn-primary { background: var(--green-900); color: #fff; }
+    .btn-primary:hover { background: var(--green-800); }
+    .btn-gold { background: var(--yellow-400); color: var(--green-950); font-weight: 700; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.15); }
+    .btn-icon { width: 34px; height: 34px; padding: 0; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    label { font-size: 12px; font-weight: 600; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong); font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    input:focus { border-color: var(--green-700); box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1); }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-xs);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-ico {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--green-50); color: var(--green-800);
+    }
+    .kpi-ico.yellow { background: var(--yellow-50); color: #a16207; }
+    .kpi-ico.red { background: var(--danger-soft); color: var(--danger); }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .kpi-lbl { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+    /* Panels & Tables */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .panel-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .panel-header h2 { font-size: 15.5px; font-weight: 800; color: var(--green-950); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--muted); background: #fafcfb; padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .status-pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+    }
+    .st-yellow { background: var(--yellow-100); color: #854d0e; }
+    .st-green { background: var(--green-100); color: var(--green-900); }
+    .st-red { background: #fee2e2; color: var(--danger); }
+    .pin-tag {
+      font-family: monospace; font-weight: 800; font-size: 13.5px; letter-spacing: 1.5px;
+      background: var(--yellow-50); border: 1px dashed var(--yellow-500); color: #713f12;
+      padding: 3px 8px; border-radius: 6px;
+    }
+    .card-list { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .item-card {
+      border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: #fcfdfc;
+    }
+    .item-card.danger { border-color: rgba(220, 38, 38, 0.25); background: #fffafa; }
+    .dev-pre {
+      background: #0b120e; color: #86efac; padding: 16px; border-radius: 12px;
+      font-family: monospace; font-size: 12px; line-height: 1.6; overflow-x: auto;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+    .empty-state { text-align: center; padding: 44px 16px; color: var(--muted); font-size: 13px; }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav button {
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 10px; font-weight: 600; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--green-900); font-weight: 800; }
+
+    #toast {
+      position: fixed; top: 70px; right: 16px; z-index: 90;
+      background: var(--green-950); color: #fff; padding: 11px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; border-left: 4px solid var(--yellow-400); display: none;
+    }
+    #toast.error { background: var(--danger); border-left-color: #fecaca; }
+
+    @media (min-width: 900px) {
+      .sidebar { display: flex; }
+      .main-wrap { margin-left: var(--sidebar-w); padding-bottom: 32px; }
+      .bottom-nav { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-      <strong>CLV · Painel do Dono</strong>
-      <a class="btn" href="/">Voltar ao app</a>
-    </div>
-    <div class="card">
-      <div id="status">Verificando sessão...</div>
-      <div id="metrics" style="margin-top:12px"></div>
-      <button id="btn-refresh" style="margin-top:12px">Atualizar métricas</button>
+
+  <div id="toast"></div>
+
+  <!-- ============================================================
+       TELA DE BLOQUEIO (SEGREGADA DO AMBIENTE DO USUÁRIO)
+       ============================================================ -->
+  <div id="adminGate">
+    <div class="gate-card">
+      <div class="gate-badge"><i data-lucide="lock" style="width:13px;height:13px;"></i> Acesso Restrito · Admin</div>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+        <div class="brand-mark">CLV</div>
+        <div>
+          <h1 style="font-size:20px; font-weight:900; color:var(--green-950);">CLV · Clave Admin</h1>
+          <p style="font-size:12.5px; color:var(--muted);">Ambiente exclusivo de gestão e faturamento.</p>
+        </div>
+      </div>
+
+      <div id="gateError" style="display:none; background:#fef2f2; color:var(--danger); font-size:12.5px; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:14px;"></div>
+
+      <div class="form-group"><label>E-mail do Administrador</label><input id="adminEmail" type="email" placeholder="seu@email.com" /></div>
+      <div class="form-group"><label>Senha</label><input id="adminPass" type="password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="doAdminLogin()">Entrar no Painel Admin</button>
     </div>
   </div>
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-    const supabase = createClient(
-      'https://ydvcnsgmnsuezjxzmngv.supabase.co',
-      'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU'
-    );
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      window.location.href = '/';
-    } else {
-      document.getElementById('status').textContent = `Autenticado como: ${session.user.email}`;
+  <!-- ============================================================
+       PAINEL ADMINISTRATIVO COMPLETO
+       ============================================================ -->
+  <div id="adminApp">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CLV</div>
+        <div>
+          <span class="brand-name">Clave Admin</span>
+          <span class="brand-sub">Controle Executivo</span>
+        </div>
+      </div>
+
+      <span class="nav-label">Financeiro & Operação</span>
+      <nav class="side-nav">
+        <button id="snav-financeiro" class="active" onclick="switchTab('financeiro')">
+          <span class="side-nav-left"><i data-lucide="trending-up"></i> Faturamento & Escrow</span>
+          <span class="nav-badge" id="bPedidos">0</span>
+        </button>
+        <button id="snav-feedbacks" onclick="switchTab('feedbacks')">
+          <span class="side-nav-left"><i data-lucide="message-square-warning"></i> Feedbacks & Reclamações</span>
+          <span class="nav-badge alert" id="bFeedbacks">0</span>
+        </button>
+        <button id="snav-denuncias" onclick="switchTab('denuncias')">
+          <span class="side-nav-left"><i data-lucide="shield-alert"></i> Denúncias Antifraude</span>
+          <span class="nav-badge alert" id="bDenuncias">0</span>
+        </button>
+        <button id="snav-anuncios" onclick="switchTab('anuncios')">
+          <span class="side-nav-left"><i data-lucide="guitar"></i> Anúncios & Ofertas</span>
+          <span class="nav-badge" id="bAnuncios">0</span>
+        </button>
+      </nav>
+
+      <span class="nav-label">Sistema</span>
+      <nav class="side-nav">
+        <button id="snav-dev" onclick="switchTab('dev')">
+          <span class="side-nav-left"><i data-lucide="terminal"></i> Dev & Diagnóstico</span>
+        </button>
+      </nav>
+
+      <div style="margin-top:auto; padding-top:14px; border-top:1px solid var(--border); font-size:11.5px; color:var(--muted);">
+        <strong id="loggedAdminEmail" style="color:var(--green-900); display:block; margin-bottom:8px; overflow:hidden; text-overflow:ellipsis;"></strong>
+        <button class="btn btn-outline" style="width:100%;" onclick="logoutAdmin()">
+          <i data-lucide="log-out" style="width:14px;height:14px;"></i> Sair do Admin
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-title">
+          <i data-lucide="sliders-horizontal" style="color:var(--green-800);"></i>
+          <span id="pageTitle">Faturamento & Custódia Escrow</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-icon" onclick="loadAll()" title="Atualizar tudo"><i data-lucide="refresh-cw"></i></button>
+          <button class="btn btn-outline" onclick="logoutAdmin()">Sair</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- KPIs Executivos -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-lbl">Volume Transacionado (GMV)</span><div class="kpi-ico"><i data-lucide="wallet"></i></div></div>
+            <div class="kpi-val" id="kpiGmv">R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-lbl">Receita Líquida Clave (5%)</span><div class="kpi-ico yellow"><i data-lucide="trending-up"></i></div></div>
+            <div class="kpi-val" id="kpiReceita" style="color:var(--green-900);">R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-lbl">Em Custódia (PIN Pendente)</span><div class="kpi-ico"><i data-lucide="lock"></i></div></div>
+            <div class="kpi-val" id="kpiCustodia">R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-lbl">Reclamações / Denúncias</span><div class="kpi-ico red"><i data-lucide="alert-triangle"></i></div></div>
+            <div class="kpi-val" id="kpiAlertas" style="color:var(--danger);">0</div>
+          </div>
+        </div>
+
+        <!-- ABA 1: FATURAMENTO & ESCROW -->
+        <section id="sec-financeiro" class="section active">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Pedidos Escrow & Fluxo Financeiro</h2>
+              <span id="kpiTicket" style="font-size:12.5px; font-weight:700; color:var(--green-900);">Ticket Médio: R$ 0,00</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Instrumento</th><th>Valor</th><th>Taxa 5%</th><th>PIN</th><th>Status</th><th style="text-align:right;">Ações</th></tr>
+                </thead>
+                <tbody id="tbodyPedidos"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 2: FEEDBACKS & RECLAMAÇÕES -->
+        <section id="sec-feedbacks" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Feedbacks & Reclamações de Usuários</h2>
+            </div>
+            <div id="feedbacksWrap" class="card-list"></div>
+          </div>
+        </section>
+
+        <!-- ABA 3: DENÚNCIAS ANTIFRAUDE -->
+        <section id="sec-denuncias" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Fila Antifraude · Instrumentos Suspeitos</h2>
+            </div>
+            <div id="denunciasWrap" class="card-list"></div>
+          </div>
+        </section>
+
+        <!-- ABA 4: ANÚNCIOS & OFERTAS -->
+        <section id="sec-anuncios" class="section">
+          <div class="panel">
+            <div class="panel-header"><h2>Moderação de Anúncios Ativos</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Instrumento</th><th>Cidade / GPS</th><th>Preço</th><th style="text-align:right;">Ação</th></tr></thead>
+                <tbody id="tbodyAnuncios"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>Últimas Ofertas / Negociações</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Anúncio</th><th>Proposta</th><th>Mensagem</th><th>Status</th></tr></thead>
+                <tbody id="tbodyOfertas"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 5: DEV & DIAGNÓSTICO -->
+        <section id="sec-dev" class="section">
+          <div class="panel" style="padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h2 style="font-size:16px; font-weight:800; color:var(--green-950);">Ambiente do Desenvolvedor · Saúde do Banco</h2>
+                <p style="font-size:12.5px; color:var(--muted);">Teste latência, permissões RLS e Storage sem expor ferramentas técnicas aos usuários.</p>
+              </div>
+              <button class="btn btn-gold" onclick="runHealthCheck()"><i data-lucide="activity" style="width:15px;height:15px;"></i> Rodar Diagnóstico</button>
+            </div>
+            <pre id="devHealthBox" class="dev-pre">Clique em "Rodar Diagnóstico" para verificar tabelas e Storage...</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav">
+      <button id="bnav-financeiro" class="active" onclick="switchTab('financeiro')"><i data-lucide="trending-up"></i>Caixa</button>
+      <button id="bnav-feedbacks" onclick="switchTab('feedbacks')"><i data-lucide="message-square-warning"></i>SAC</button>
+      <button id="bnav-denuncias" onclick="switchTab('denuncias')"><i data-lucide="shield-alert"></i>Fraude</button>
+      <button id="bnav-anuncios" onclick="switchTab('anuncios')"><i data-lucide="guitar"></i>Vitrine</button>
+      <button id="bnav-dev" onclick="switchTab('dev')"><i data-lucide="terminal"></i>Dev</button>
+    </nav>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
+    const BUCKET_FOTOS = 'anuncios-fotos';
+
+    // LISTA DE E-MAILS AUTORIZADOS NO PAINEL ADMIN
+    const ADMIN_EMAILS = ['diascamiloch@gmail.com'];
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let pedidos = [], anuncios = [], denuncias = [], feedbacks = [], ofertas = [];
+
+    const TITLES = {
+      financeiro: 'Faturamento & Custódia Escrow',
+      feedbacks: 'Feedbacks & Reclamações',
+      denuncias: 'Denúncias Antifraude',
+      anuncios: 'Moderação de Anúncios & Ofertas',
+      dev: 'Ambiente do Desenvolvedor'
+    };
+
+    function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.className = isErr ? 'error' : ''; el.style.display = 'block';
+      clearTimeout(window._t); window._t = setTimeout(() => { el.style.display = 'none'; }, 3800);
     }
 
-    async function loadMetrics() {
-      const { data: pedidos } = await supabase.from('pedidos_escrow').select('valor_total, taxa_chave');
-      const gmv = (pedidos || []).reduce((acc, p) => acc + Number(p.valor_total || 0), 0);
-      const receita = (pedidos || []).reduce((acc, p) => acc + Number(p.taxa_chave || 0), 0);
-      document.getElementById('metrics').innerHTML = `
-        <p><strong>Pedidos em custódia:</strong> ${(pedidos || []).length}</p>
-        <p><strong>GMV:</strong> R$ ${gmv.toFixed(2)}</p>
-        <p><strong>Receita Clave (5%):</strong> R$ ${receita.toFixed(2)}</p>
-      `;
+    function isAuthorizedAdmin(user) {
+      if (!user || !user.email) return false;
+      return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
     }
 
-    document.getElementById('btn-refresh').addEventListener('click', loadMetrics);
-    loadMetrics();
+    async function checkAdminSession() {
+      const { data } = await sb.auth.getUser();
+      const user = data?.user;
+      if (user && isAuthorizedAdmin(user)) {
+        document.getElementById('adminGate').style.display = 'none';
+        document.getElementById('adminApp').style.display = 'flex';
+        document.getElementById('loggedAdminEmail').textContent = user.email;
+        await loadAll();
+      } else {
+        document.getElementById('adminGate').style.display = 'flex';
+        document.getElementById('adminApp').style.display = 'none';
+        if (user && !isAuthorizedAdmin(user)) {
+          const err = document.getElementById('gateError');
+          err.textContent = `Acesso negado: o e-mail ${user.email} não tem permissão de administrador.`;
+          err.style.display = 'block';
+        }
+      }
+      refreshIcons();
+    }
+
+    async function doAdminLogin() {
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPass').value;
+      const errBox = document.getElementById('gateError');
+      errBox.style.display = 'none';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { errBox.textContent = `Erro: ${error.message}`; errBox.style.display = 'block'; return; }
+      if (!isAuthorizedAdmin(data.user)) {
+        await sb.auth.signOut();
+        errBox.textContent = 'Esta conta não possui privilégios de administrador.';
+        errBox.style.display = 'block';
+        return;
+      }
+      await checkAdminSession();
+    }
+
+    async function logoutAdmin() {
+      await sb.auth.signOut();
+      checkAdminSession();
+    }
+
+    function switchTab(tab) {
+      ['financeiro', 'feedbacks', 'denuncias', 'anuncios', 'dev'].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`snav-${t}`)?.classList.toggle('active', t === tab);
+        document.getElementById(`bnav-${t}`)?.classList.toggle('active', t === tab);
+      });
+      document.getElementById('pageTitle').textContent = TITLES[tab];
+      refreshIcons();
+    }
+
+    async function loadAll() {
+      const [pRes, aRes, dRes, fRes, oRes] = await Promise.all([
+        sb.from('pedidos_escrow').select('*').order('created_at', { ascending: false }),
+        sb.from('anuncios').select('*').order('created_at', { ascending: false }),
+        sb.from('denuncias').select('*').order('created_at', { ascending: false }),
+        sb.from('feedbacks').select('*').order('created_at', { ascending: false }),
+        sb.from('ofertas').select('*').order('created_at', { ascending: false })
+      ]);
+
+      pedidos = pRes.data || [];
+      anuncios = aRes.data || [];
+      denuncias = dRes.data || [];
+      feedbacks = fRes.data || [];
+      ofertas = oRes.data || [];
+
+      renderKPIs();
+      renderPedidos();
+      renderFeedbacks();
+      renderDenuncias();
+      renderAnuncios();
+      renderOfertas();
+      refreshIcons();
+    }
+
+    function renderKPIs() {
+      let gmv = 0, receita = 0, custodia = 0, validos = 0;
+      pedidos.forEach(p => {
+        if (p.status === 'cancelado') return;
+        const val = Number(p.valor_total || p.valor_instrumento || 0);
+        const taxa = Number(p.taxa_chave || p.taxa_escrow || (val * 0.05));
+        gmv += val; receita += taxa; validos++;
+        if (p.status !== 'concluido') custodia += val;
+      });
+      const abertosFb = feedbacks.filter(f => f.status !== 'resolvido').length;
+
+      document.getElementById('kpiGmv').textContent = brl(gmv);
+      document.getElementById('kpiReceita').textContent = brl(receita);
+      document.getElementById('kpiCustodia').textContent = brl(custodia);
+      document.getElementById('kpiAlertas').textContent = denuncias.length + abertosFb;
+      document.getElementById('kpiTicket').textContent = `Ticket Médio: ${brl(validos ? gmv / validos : 0)}`;
+
+      document.getElementById('bPedidos').textContent = pedidos.length;
+      document.getElementById('bFeedbacks').textContent = abertosFb;
+      document.getElementById('bDenuncias').textContent = denuncias.length;
+      document.getElementById('bAnuncios').textContent = anuncios.length;
+    }
+
+    function renderPedidos() {
+      const tb = document.getElementById('tbodyPedidos');
+      if (!pedidos.length) { tb.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum pedido registrado.</td></tr>`; return; }
+      tb.innerHTML = pedidos.map(p => {
+        const a = anuncios.find(x => String(x.id) === String(p.anuncio_id));
+        const val = Number(p.valor_total || p.valor_instrumento || 0);
+        const taxa = Number(p.taxa_chave || p.taxa_escrow || (val * 0.05));
+        const st = p.status || 'em_escrow';
+        const pill = st === 'concluido' ? '<span class="status-pill st-green">Liberado</span>' :
+                     st === 'cancelado' ? '<span class="status-pill st-red">Estornado</span>' :
+                     '<span class="status-pill st-yellow">Em Custódia</span>';
+        return `
+          <tr>
+            <td><strong>${esc(a ? a.titulo : '#' + String(p.anuncio_id || '').slice(0, 6))}</strong></td>
+            <td><strong>${brl(val)}</strong></td>
+            <td style="color:var(--green-800); font-weight:700;">${brl(taxa)}</td>
+            <td><span class="pin-tag">${esc(p.pin_entrega || p.pin_retirada || '----')}</span></td>
+            <td>${pill}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              ${st !== 'concluido' ? `<button class="btn btn-primary" onclick="atualizarPedido('${p.id}','concluido')">Liberar</button>` : ''}
+              ${st !== 'cancelado' && st !== 'concluido' ? `<button class="btn btn-danger-soft" onclick="atualizarPedido('${p.id}','cancelado')">Estornar</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFeedbacks() {
+      const wrap = document.getElementById('feedbacksWrap');
+      if (!feedbacks.length) { wrap.innerHTML = `<div class="empty-state">Nenhum feedback ou reclamação registrado.</div>`; return; }
+      wrap.innerHTML = feedbacks.map(f => {
+        const isRec = (f.tipo || '').toLowerCase() === 'reclamacao';
+        const done = f.status === 'resolvido';
+        return `
+          <div class="item-card ${isRec && !done ? 'danger' : ''}">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                <span class="status-pill ${isRec ? 'st-red' : 'st-yellow'}">${isRec ? 'Reclamação' : 'Feedback'}</span>
+                <strong>${esc(f.assunto)}</strong>
+                ${done ? '<span class="status-pill st-green">Resolvido</span>' : ''}
+              </div>
+              <p style="font-size:13px; color:var(--text-sec); margin-bottom:4px;">${esc(f.mensagem)}</p>
+              <span style="font-size:11.5px; color:var(--muted);">Usuário: ${esc(f.email_usuario || f.usuario_id || 'Anônimo')}</span>
+            </div>
+            ${!done ? `<button class="btn btn-primary" onclick="resolverFeedback('${f.id}')">Marcar resolvido</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDenuncias() {
+      const wrap = document.getElementById('denunciasWrap');
+      if (!denuncias.length) { wrap.innerHTML = `<div class="empty-state">Nenhuma denúncia pendente.</div>`; return; }
+      wrap.innerHTML = denuncias.map(d => {
+        const a = anuncios.find(x => String(x.id) === String(d.anuncio_id));
+        return `
+          <div class="item-card danger">
+            <div>
+              <strong>${esc(a ? a.titulo : 'Anúncio #' + String(d.anuncio_id || '').slice(0, 6))}</strong>
+              <p style="font-size:13px; color:var(--text-sec); margin-top:4px;">Motivo: ${esc(d.motivo)}</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              ${a ? `<button class="btn btn-danger-soft" onclick="removerAnuncio('${a.id}')">Derrubar anúncio</button>` : ''}
+              <button class="btn btn-outline" onclick="arquivarDenuncia('${d.id}')">Arquivar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAnuncios() {
+      const tb = document.getElementById('tbodyAnuncios');
+      if (!anuncios.length) { tb.innerHTML = `<tr><td colspan="4" class="empty-state">Nenhum anúncio ativo.</td></tr>`; return; }
+      tb.innerHTML = anuncios.map(a => `
+        <tr>
+          <td><strong>${esc(a.titulo)}</strong> <span style="font-size:11.5px; color:var(--muted);">(${esc(a.categoria)})</span></td>
+          <td>${esc(a.cidade || (a.latitude ? 'GPS ativo' : '—'))}</td>
+          <td><strong>${brl(a.preco)}</strong></td>
+          <td style="text-align:right;"><button class="btn btn-danger-soft" onclick="removerAnuncio('${a.id}')">Remover</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderOfertas() {
+      const tb = document.getElementById('tbodyOfertas');
+      if (!ofertas.length) { tb.innerHTML = `<tr><td colspan="4" class="empty-state">Nenhuma oferta registrada.</td></tr>`; return; }
+      tb.innerHTML = ofertas.map(o => {
+        const a = anuncios.find(x => String(x.id) === String(o.anuncio_id));
+        return `
+          <tr>
+            <td><strong>${esc(a ? a.titulo : '#' + String(o.anuncio_id || '').slice(0, 6))}</strong></td>
+            <td><strong style="color:var(--green-900);">${brl(o.valor_oferta)}</strong></td>
+            <td>${esc(o.mensagem || '—')}</td>
+            <td><span class="status-pill st-yellow">${esc(o.status || 'pendente')}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function atualizarPedido(id, status) {
+      const { error } = await sb.from('pedidos_escrow').update({ status }).eq('id', id);
+      if (error) return showToast(`Erro: ${error.message}`, true);
+      showToast(`Pedido atualizado para ${status}.`); loadAll();
+    }
+    async function resolverFeedback(id) {
+      const { error } = await sb.from('feedbacks').update({ status: 'resolvido' }).eq('id', id);
+      if (error) return showToast(`Erro: ${error.message}`, true);
+      showToast('Marcado como resolvido.'); loadAll();
+    }
+    async function removerAnuncio(id) {
+      const { error } = await sb.from('anuncios').delete().eq('id', id);
+      if (error) return showToast(`Erro: ${error.message}`, true);
+      showToast('Anúncio removido da vitrine.'); loadAll();
+    }
+    async function arquivarDenuncia(id) {
+      const { error } = await sb.from('denuncias').delete().eq('id', id);
+      if (error) return showToast(`Erro: ${error.message}`, true);
+      showToast('Denúncia arquivada.'); loadAll();
+    }
+
+    async function runHealthCheck() {
+      const box = document.getElementById('devHealthBox');
+      box.textContent = 'Executando diagnóstico...';
+      const tables = ['anuncios', 'pedidos_escrow', 'denuncias', 'feedbacks', 'ofertas'];
+      const out = [];
+      for (const t of tables) {
+        const t0 = performance.now();
+        const { count, error } = await sb.from(t).select('*', { count: 'exact', head: true });
+        const ms = Math.round(performance.now() - t0);
+        out.push(error ? `❌ ${t}: ERRO (${error.message}) [${ms}ms]` : `✅ ${t}: OK (${count ?? 0} registros) [${ms}ms]`);
+      }
+      const { error: bErr } = await sb.storage.from(BUCKET_FOTOS).list('', { limit: 1 });
+      out.push(bErr ? `❌ storage/${BUCKET_FOTOS}: ${bErr.message}` : `✅ storage/${BUCKET_FOTOS}: OK`);
+      box.textContent = out.join('\n');
+    }
+
+    checkAdminSession();
   </script>
 </body>
 </html>
