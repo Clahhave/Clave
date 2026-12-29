@@ -267,7 +267,7 @@
     }
 
     /* ============================================================
-       VIEW 3: APP CLV · CLAVE COMPLETO + GEO + MERCADO MUSICAL
+       VIEW 3: APP CLV · CLAVE (VISÃO CLIENTE LIMPA)
        ============================================================ */
     #view-app {
       background-color: var(--bg);
@@ -339,7 +339,6 @@
     .btn-outline { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
     .btn-outline:hover { background: var(--surface-subtle); }
     .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.15); }
-    .btn-dev { background: #0f172a; color: var(--yellow-400); font-size: 12px; font-weight: 700; }
     .btn-icon { width: 36px; height: 36px; padding: 0; }
 
     /* App Main */
@@ -400,12 +399,8 @@
       box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.1);
     }
     .search-field {
-      flex: 1;
-      min-width: 220px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 10px;
+      flex: 1; min-width: 220px;
+      display: flex; align-items: center; gap: 10px; padding: 6px 10px;
     }
     .search-field input {
       border: none; outline: none; background: transparent; width: 100%;
@@ -417,9 +412,7 @@
       display: none; align-items: center; justify-content: center;
     }
     .search-divider { width: 1px; height: 28px; background: var(--border); display: none; }
-    .geo-controls {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    }
+    .geo-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .geo-btn {
       border: 1px solid var(--green-100); background: var(--green-50); color: var(--green-900);
       font-family: inherit; font-size: 12.5px; font-weight: 700;
@@ -598,52 +591,6 @@
     }
     .detail-hero-img { width: 100%; height: 260px; object-fit: cover; border-radius: var(--radius-lg); margin-bottom: 14px; }
 
-    /* ============================================================
-       AMBIENTE DO DESENVOLVEDOR (DEV CONSOLE DRAWER)
-       ============================================================ */
-    .dev-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw);
-      background: #0b120e; color: #e2e8f0; z-index: 100;
-      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
-      transform: translateX(100%); transition: transform 0.22s ease;
-      display: flex; flex-direction: column; font-family: 'Inter', monospace;
-    }
-    .dev-drawer.open { transform: translateX(0); }
-    .dev-head {
-      padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .dev-tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      padding: 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .dev-tab {
-      border: none; background: rgba(255, 255, 255, 0.06); color: #94a3b8;
-      font-size: 11px; font-weight: 700; padding: 7px 6px; border-radius: 7px; cursor: pointer;
-    }
-    .dev-tab.active { background: var(--green-800); color: var(--yellow-400); }
-    .dev-body { flex: 1; overflow-y: auto; padding: 14px; font-size: 12px; }
-    .dev-panel { display: none; }
-    .dev-panel.active { display: block; }
-    .dev-log-item {
-      padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04);
-      border-left: 3px solid var(--green-700); margin-bottom: 8px; word-break: break-word;
-    }
-    .dev-log-item.err { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
-    .dev-log-item.warn { border-left-color: var(--yellow-400); }
-    .dev-pre {
-      background: #060a08; padding: 12px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.08); overflow-x: auto;
-      font-family: monospace; font-size: 11px; line-height: 1.5; color: #86efac;
-    }
-    .dev-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .dev-btn {
-      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06);
-      color: #fff; font-size: 11.5px; font-weight: 600; padding: 9px 10px;
-      border-radius: 8px; cursor: pointer; text-align: left;
-    }
-    .dev-btn:hover { background: rgba(250, 204, 21, 0.14); border-color: var(--yellow-400); }
-
     #toast {
       position: fixed; top: 70px; right: 16px; z-index: 95;
       background: var(--green-950); color: #fff; padding: 11px 16px;
@@ -684,12 +631,7 @@
         <div class="lp-logo-box">CLV</div>
         <span>Clave</span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button class="btn btn-dev" style="padding:8px 11px; border-radius:999px;" onclick="toggleDevDrawer()" title="Ambiente do Desenvolvedor">
-          <i data-lucide="terminal" style="width:14px;height:14px;"></i> Dev
-        </button>
-        <button class="lp-pill-cta" onclick="goToLogin()">Comece já</button>
-      </div>
+      <button class="lp-pill-cta" onclick="goToLogin()">Comece já</button>
     </header>
 
     <section class="lp-hero">
@@ -794,7 +736,7 @@
         </div>
         <div class="faq-item">
           <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Como a Clave combate instrumentos roubados?<i data-lucide="chevron-down"></i></button>
-          <div class="faq-a">Anunciantes informam procedência e número de série opcional, além de haver botão de denúncia direto para moderação no Painel Admin.</div>
+          <div class="faq-a">Anunciantes informam procedência e número de série opcional, além de haver botão de denúncia direto para nossa equipe de moderação.</div>
         </div>
       </div>
       <div class="lp-footer">
@@ -827,7 +769,7 @@
   </div>
 
   <!-- ============================================================
-       TELA 3: APLICATIVO COMPLETO (V4/V5 RESTAURADO + GEO + MUSICAL)
+       TELA 3: APLICATIVO CLIENTE (SEM ADMIN / SEM DEV)
        ============================================================ -->
   <div id="view-app" class="view">
     <aside class="mc-rail">
@@ -844,13 +786,9 @@
       <button id="rnav-criar" class="rail-btn" onclick="switchTab('criar')">
         <span class="rail-ico-wrap"><i data-lucide="plus-circle"></i></span><span>Anunciar</span>
       </button>
-      <div class="rail-divider"></div>
-      <a href="clv-admin.html" class="rail-btn" title="Painel Admin">
-        <span class="rail-ico-wrap"><i data-lucide="sliders-horizontal"></i></span><span>Admin</span>
-      </a>
       <div class="rail-bottom">
-        <button class="rail-btn" onclick="toggleDevDrawer()" title="Ambiente do Desenvolvedor (Ctrl+Shift+D)">
-          <span class="rail-ico-wrap" style="background:#0f172a;color:var(--yellow-400);"><i data-lucide="terminal"></i></span><span>Dev</span>
+        <button class="rail-btn" onclick="openFeedbackModal()" title="Enviar Feedback ou Reclamação">
+          <span class="rail-ico-wrap"><i data-lucide="message-square-plus"></i></span><span>Suporte</span>
         </button>
       </div>
     </aside>
@@ -858,14 +796,14 @@
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-left">
-          <div class="lp-logo-box" style="width:30px;height:30px;font-size:11px;cursor:pointer;" onclick="showView('landing')" title="Ver Landing Page">CLV</div>
+          <div class="lp-logo-box" style="width:30px;height:30px;font-size:11px;cursor:pointer;" onclick="showView('landing')" title="Página inicial">CLV</div>
           <span class="page-title" id="topbarTitle">Vitrine Musical</span>
         </div>
 
         <div class="topbar-right">
           <div class="user-badge"><i data-lucide="user-check" style="width:14px;height:14px;"></i><span id="userEmailText">Usuário</span></div>
-          <button class="btn btn-dev" onclick="toggleDevDrawer()" title="Abrir Console Dev (Ctrl+Shift+D)">
-            <i data-lucide="terminal" style="width:14px;height:14px;"></i> Dev
+          <button class="btn btn-outline" onclick="openFeedbackModal()" title="Feedback ou Reclamação">
+            <i data-lucide="message-square-plus" style="width:15px;height:15px;color:var(--green-800);"></i> Feedback
           </button>
           <button class="btn btn-gold" onclick="switchTab('criar')">
             <i data-lucide="plus" style="width:15px;height:15px;"></i> Anunciar
@@ -913,7 +851,6 @@
 
         <!-- ABA 1: VITRINE -->
         <section id="sec-explorar" class="section active">
-          <!-- Barra de Busca Refinada + Geolocalização por Raio -->
           <div class="search-shell">
             <div class="search-field">
               <i data-lucide="search" style="color:var(--green-800); width:19px; height:19px;"></i>
@@ -1088,7 +1025,7 @@
     </nav>
   </div>
 
-  <!-- MODAIS DO APP -->
+  <!-- MODAIS DO CLIENTE -->
   <div id="modalDetail" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
     <div class="modal modal-lg">
       <button class="modal-close" onclick="closeDetailModal()"><i data-lucide="x"></i></button>
@@ -1111,6 +1048,31 @@
         <textarea id="ofertaMsg" placeholder="Ex: Consigo testar pessoalmente hoje e fechar via Escrow..."></textarea>
       </div>
       <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="enviarOferta()">Enviar proposta com Escrow</button>
+    </div>
+  </div>
+
+  <!-- Modal Feedback & Reclamação (vai direto para clv-admin.html) -->
+  <div id="modalFeedback" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalFeedback')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modalFeedback')"><i data-lucide="x"></i></button>
+      <h3 style="color:var(--green-950); margin-bottom:4px;">Fale com a Clave</h3>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Envie um feedback, sugestão ou registre uma reclamação para nossa equipe.</p>
+      <div class="form-group">
+        <label>Tipo de mensagem</label>
+        <select id="fbTipo">
+          <option value="feedback">Feedback / Sugestão</option>
+          <option value="reclamacao">Reclamação / Problema</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Assunto *</label>
+        <input id="fbAssunto" type="text" placeholder="Ex: Dúvida sobre entrega Escrow ou melhoria no app" />
+      </div>
+      <div class="form-group">
+        <label>Mensagem *</label>
+        <textarea id="fbMensagem" placeholder="Conte os detalhes para que possamos ajudar..."></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="enviarFeedback()">Enviar para a equipe</button>
     </div>
   </div>
 
@@ -1157,78 +1119,6 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       AMBIENTE DO DESENVOLVEDOR (DEV CONSOLE)
-       ============================================================ -->
-  <aside id="devDrawer" class="dev-drawer">
-    <div class="dev-head">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <i data-lucide="terminal" style="color:var(--yellow-400);"></i>
-        <strong style="font-size:13.5px;">CLV Dev Console · Live Inspector</strong>
-      </div>
-      <button class="btn-icon" style="background:rgba(255,255,255,0.1);border:none;color:#fff;border-radius:8px;cursor:pointer;" onclick="toggleDevDrawer()">
-        <i data-lucide="x" style="width:16px;height:16px;"></i>
-      </button>
-    </div>
-
-    <div class="dev-tabs">
-      <button id="dtab-logs" class="dev-tab active" onclick="switchDevTab('logs')">Logs (<span id="devLogCount">0</span>)</button>
-      <button id="dtab-health" class="dev-tab" onclick="switchDevTab('health')">Banco/RLS</button>
-      <button id="dtab-sim" class="dev-tab" onclick="switchDevTab('sim')">Simulador</button>
-      <button id="dtab-state" class="dev-tab" onclick="switchDevTab('state')">Estado JSON</button>
-    </div>
-
-    <div class="dev-body">
-      <!-- Logs -->
-      <div id="dpanel-logs" class="dev-panel active">
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-          <span style="color:#94a3b8;">Eventos em tempo real</span>
-          <button class="dev-btn" style="padding:4px 8px;" onclick="clearDevLogs()">Limpar</button>
-        </div>
-        <div id="devLogsList"></div>
-      </div>
-
-      <!-- Health Check -->
-      <div id="dpanel-health" class="dev-panel">
-        <button class="btn btn-gold" style="width:100%; margin-bottom:12px;" onclick="runHealthCheck()">
-          <i data-lucide="activity" style="width:15px;height:15px;"></i> Executar Diagnóstico Completo
-        </button>
-        <div id="devHealthResults" class="dev-pre">Clique acima para testar tabelas e Storage...</div>
-      </div>
-
-      <!-- Simulador -->
-      <div id="dpanel-sim" class="dev-panel">
-        <p style="color:#94a3b8; margin-bottom:8px;">Navegação rápida (sem deslogar)</p>
-        <div class="dev-action-grid">
-          <button class="dev-btn" onclick="showView('landing')">Ver Landing Page</button>
-          <button class="dev-btn" onclick="showView('login')">Ver Tela Login</button>
-          <button class="dev-btn" onclick="showView('app'); loadAnuncios();">Forçar App (Vitrine)</button>
-          <button class="dev-btn" onclick="window.open('clv-admin.html','_blank')">Abrir clv-admin.html</button>
-        </div>
-
-        <p style="color:#94a3b8; margin-bottom:8px;">Simular GPS (testar busca por raio)</p>
-        <div class="dev-action-grid">
-          <button class="dev-btn" onclick="simularGPS(-19.9317, -44.0536, 'Contagem, MG')">📍 Contagem, MG</button>
-          <button class="dev-btn" onclick="simularGPS(-19.9167, -43.9345, 'Belo Horizonte, MG')">📍 Belo Horizonte</button>
-          <button class="dev-btn" onclick="simularGPS(-23.5505, -46.6333, 'São Paulo, SP')">📍 São Paulo, SP</button>
-          <button class="dev-btn" onclick="simularGPS(-22.9068, -43.1729, 'Rio de Janeiro, RJ')">📍 Rio de Janeiro</button>
-        </div>
-
-        <p style="color:#94a3b8; margin-bottom:8px;">Utilitários</p>
-        <div class="dev-action-grid">
-          <button class="dev-btn" onclick="localStorage.clear(); favIds.clear(); updateKPIs(); renderVitrine(); devLog('Cache localStorage limpo','warn')">Limpar localStorage</button>
-          <button class="dev-btn" onclick="userCoords=null; document.getElementById('btnGeoLocate').classList.remove('active'); document.getElementById('geoBtnLabel').textContent='Perto de mim'; renderVitrine(); devLog('GPS resetado','warn')">Resetar GPS</button>
-        </div>
-      </div>
-
-      <!-- State JSON -->
-      <div id="dpanel-state" class="dev-panel">
-        <button class="dev-btn" style="width:100%; margin-bottom:10px; text-align:center;" onclick="renderDevState()">Atualizar Snapshot JSON</button>
-        <pre id="devStateJson" class="dev-pre"></pre>
-      </div>
-    </div>
-  </aside>
-
   <script>
     const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
@@ -1238,9 +1128,8 @@
     let currentUser = null;
     let allAnuncios = [];
     let activeCategory = 'todos';
-    let userCoords = null; // { lat, lng, label }
+    let userCoords = null;
     let favIds = new Set(JSON.parse(localStorage.getItem('clv_favs') || '[]'));
-    let devLogs = [];
 
     const TAB_TITLES = {
       explorar: 'Vitrine Musical',
@@ -1249,78 +1138,6 @@
       criar: 'Anunciar Instrumento'
     };
 
-    // ================= DEV CONSOLE =================
-    function devLog(msg, level = 'info', meta = null) {
-      const time = new Date().toLocaleTimeString('pt-BR');
-      devLogs.unshift({ time, msg, level, meta });
-      if (devLogs.length > 80) devLogs.pop();
-      document.getElementById('devLogCount').textContent = devLogs.length;
-      const list = document.getElementById('devLogsList');
-      if (list) {
-        list.innerHTML = devLogs.map(l => `
-          <div class="dev-log-item ${l.level}">
-            <div style="font-size:10px; color:#94a3b8; margin-bottom:2px;">[${l.time}] ${l.level.toUpperCase()}</div>
-            <div>${esc(l.msg)}</div>
-            ${l.meta ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:3px;">${esc(JSON.stringify(l.meta))}</div>` : ''}
-          </div>
-        `).join('');
-      }
-    }
-    function clearDevLogs() { devLogs = []; devLog('Logs limpos pelo desenvolvedor', 'warn'); }
-    function toggleDevDrawer() {
-      const el = document.getElementById('devDrawer');
-      el.classList.toggle('open');
-      if (el.classList.contains('open')) renderDevState();
-      refreshIcons();
-    }
-    function switchDevTab(tab) {
-      ['logs', 'health', 'sim', 'state'].forEach(t => {
-        document.getElementById(`dtab-${t}`).classList.toggle('active', t === tab);
-        document.getElementById(`dpanel-${t}`).classList.toggle('active', t === tab);
-      });
-      if (tab === 'state') renderDevState();
-    }
-    function renderDevState() {
-      document.getElementById('devStateJson').textContent = JSON.stringify({
-        user: currentUser ? { id: currentUser.id, email: currentUser.email } : null,
-        gps: userCoords,
-        radius_km: document.getElementById('radiusSelect')?.value,
-        category: activeCategory,
-        anuncios_carregados: allAnuncios.length,
-        favoritos: [...favIds]
-      }, null, 2);
-    }
-    async function runHealthCheck() {
-      const box = document.getElementById('devHealthResults');
-      box.textContent = 'Testando conexões com Supabase...';
-      const checks = ['anuncios', 'pedidos_escrow', 'denuncias', 'ofertas'];
-      const report = [];
-      for (const tbl of checks) {
-        const t0 = performance.now();
-        const { count, error } = await sb.from(tbl).select('*', { count: 'exact', head: true });
-        const ms = Math.round(performance.now() - t0);
-        report.push(error ? `❌ ${tbl}: ERRO (${error.message}) [${ms}ms]` : `✅ ${tbl}: OK (${count ?? 0} registros) [${ms}ms]`);
-      }
-      const { data: buckets, error: bErr } = await sb.storage.from(BUCKET_FOTOS).list('', { limit: 1 });
-      report.push(bErr ? `❌ storage/${BUCKET_FOTOS}: ${bErr.message}` : `✅ storage/${BUCKET_FOTOS}: OK`);
-      box.textContent = report.join('\n');
-      devLog('Health Check executado', 'info', { tabelas: checks.length });
-    }
-    function simularGPS(lat, lng, label) {
-      userCoords = { lat, lng, label };
-      document.getElementById('btnGeoLocate').classList.add('active');
-      document.getElementById('geoBtnLabel').textContent = label;
-      devLog(`GPS simulado: ${label}`, 'warn', { lat, lng });
-      showToast(`Localização simulada: ${label}`);
-      renderVitrine();
-      renderDevState();
-    }
-    window.addEventListener('keydown', e => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') { e.preventDefault(); toggleDevDrawer(); }
-    });
-    window.addEventListener('error', e => devLog(`JS Error: ${e.message}`, 'err'));
-
-    // ================= UTILIDADES =================
     function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
@@ -1335,7 +1152,6 @@
       window._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
     }
 
-    // Fórmula de Haversine (distância em km)
     function calcDistKm(lat1, lon1, lat2, lon2) {
       if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
       const R = 6371;
@@ -1363,14 +1179,12 @@
           userCoords = { lat, lng, label };
           document.getElementById('btnGeoLocate').classList.add('active');
           document.getElementById('geoBtnLabel').textContent = label;
-          devLog('GPS real capturado', 'info', userCoords);
           showToast(`Busca por raio ativa em: ${label}`);
           renderVitrine();
         },
-        err => {
+        () => {
           document.getElementById('geoBtnLabel').textContent = 'Perto de mim';
-          devLog(`Erro GPS: ${err.message}`, 'err');
-          showToast('Permissão de GPS negada. Você pode simular pelo Console Dev.', true);
+          showToast('Permissão de GPS negada pelo navegador.', true);
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -1393,9 +1207,8 @@
             if (city) document.getElementById('cidadeInput').value = st ? `${city}, ${st}` : city;
           } catch (_) {}
           document.getElementById('btnGeoFormLabel').textContent = 'Localização capturada ✓';
-          devLog('Localização do anúncio capturada', 'info', { lat, lng });
         },
-        err => {
+        () => {
           document.getElementById('btnGeoFormLabel').textContent = 'Usar minha localização GPS';
           showToast('Não foi possível obter GPS. Digite a cidade manualmente.', true);
         }
@@ -1411,11 +1224,9 @@
       return `<div style="color:#fff;padding:20px;text-align:center;"><a href="${esc(clean)}" target="_blank" class="btn btn-gold">Abrir vídeo</a></div>`;
     }
 
-    // ================= NAVEGAÇÃO =================
     function showView(name) {
       ['landing', 'login', 'app'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('active', v === name));
       window.scrollTo({ top: 0, behavior: 'instant' });
-      devLog(`View alterada para: ${name}`);
       refreshIcons();
     }
 
@@ -1443,16 +1254,14 @@
       refreshIcons();
     }
 
-    // ================= AUTH =================
     async function doLogin() {
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPass').value;
       if (!email || !password) return showToast('Preencha e-mail e senha.', true);
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { devLog(`Login falhou: ${error.message}`, 'err'); return showToast(`Erro: ${error.message}`, true); }
+      if (error) return showToast(`Erro: ${error.message}`, true);
       currentUser = data.user;
       document.getElementById('userEmailText').textContent = currentUser.email;
-      devLog(`Login OK: ${currentUser.email}`);
       showToast('Bem-vindo ao CLV · Clave!');
       showView('app');
       loadAnuncios();
@@ -1470,12 +1279,10 @@
     async function logout() {
       await sb.auth.signOut();
       currentUser = null;
-      devLog('Usuário desconectado', 'warn');
       showToast('Sessão encerrada.');
       showView('landing');
     }
 
-    // ================= VITRINE & TERMÔMETRO DE PREÇO =================
     function onSearchInput() {
       const val = document.getElementById('searchInput').value;
       document.getElementById('btnClearSearch').style.display = val ? 'flex' : 'none';
@@ -1511,16 +1318,12 @@
     }
 
     async function loadAnuncios() {
-      const t0 = performance.now();
       const { data, error } = await sb.from('anuncios').select('*').order('created_at', { ascending: false });
-      const ms = Math.round(performance.now() - t0);
       if (error) {
-        devLog(`Erro loadAnuncios: ${error.message}`, 'err');
         document.getElementById('vitrineGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Erro: ${esc(error.message)}</div>`;
         return;
       }
       allAnuncios = (data || []).filter(a => (a.status || 'ativo') !== 'removido');
-      devLog(`Anúncios carregados: ${allAnuncios.length} (${ms}ms)`);
       renderVitrine();
       renderSonoridade();
     }
@@ -1637,7 +1440,6 @@
       `).join('');
     }
 
-    // ================= MODAIS & AÇÕES =================
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function closeVideoModal() { document.getElementById('videoModalBody').innerHTML = ''; closeModal('modalVideo'); }
     function closeDetailModal() { document.getElementById('detailModalContent').innerHTML = ''; closeModal('modalDetail'); }
@@ -1695,10 +1497,34 @@
       const mensagem = document.getElementById('ofertaMsg').value.trim();
       if (!valor_oferta || valor_oferta < 10) return showToast('Informe um valor válido.', true);
       const { error } = await sb.from('ofertas').insert([{ anuncio_id, comprador_id: currentUser.id, valor_oferta, mensagem }]);
-      if (error) { devLog(`Erro oferta: ${error.message}`, 'err'); return showToast(`Erro: ${error.message}`, true); }
+      if (error) return showToast(`Erro: ${error.message}`, true);
       closeModal('modalOferta');
-      devLog(`Oferta enviada: ${brl(valor_oferta)}`, 'info', { anuncio_id });
       showToast(`Proposta de ${brl(valor_oferta)} enviada ao vendedor!`);
+    }
+
+    function openFeedbackModal() {
+      document.getElementById('fbAssunto').value = '';
+      document.getElementById('fbMensagem').value = '';
+      document.getElementById('modalFeedback').classList.add('open');
+    }
+
+    async function enviarFeedback() {
+      const tipo = document.getElementById('fbTipo').value;
+      const assunto = document.getElementById('fbAssunto').value.trim();
+      const mensagem = document.getElementById('fbMensagem').value.trim();
+      if (!assunto || !mensagem) return showToast('Preencha assunto e mensagem.', true);
+
+      const { error } = await sb.from('feedbacks').insert([{
+        usuario_id: currentUser.id,
+        email_usuario: currentUser.email,
+        tipo,
+        assunto,
+        mensagem,
+        status: 'aberto'
+      }]);
+      if (error) return showToast(`Erro ao enviar: ${error.message}`, true);
+      closeModal('modalFeedback');
+      showToast('Mensagem enviada com sucesso! Obrigado pelo contato.');
     }
 
     function toggleFav(id, ev) {
@@ -1760,12 +1586,10 @@
 
         document.getElementById('formAnuncio').reset();
         document.getElementById('photoPreviewWrap').style.display = 'none';
-        devLog('Novo anúncio publicado com sucesso');
         showToast('Instrumento publicado!');
         await loadAnuncios();
         switchTab('explorar');
       } catch (err) {
-        devLog(`Erro publicar: ${err.message}`, 'err');
         showToast(`Erro: ${err.message}`, true);
       } finally {
         btn.disabled = false;
@@ -1788,8 +1612,7 @@
         valor_liquido: Number((val - taxa).toFixed(2)),
         pin_entrega: pin, status: 'em_escrow'
       }]);
-      if (error) { devLog(`Erro Escrow: ${error.message}`, 'err'); return showToast(`Erro: ${error.message}`, true); }
-      devLog(`Reserva Escrow criada · PIN ${pin}`, 'info', { anuncio_id: a.id, val });
+      if (error) return showToast(`Erro: ${error.message}`, true);
       showToast(`Pedido em custódia! PIN: ${pin}`);
       switchTab('acervo');
     }
@@ -1864,7 +1687,6 @@
       const { error } = await sb.from('pedidos_escrow').update({ status: 'concluido' }).eq('id', id);
       if (error) return showToast(`Erro: ${error.message}`, true);
       closeModal('modalPin');
-      devLog(`PIN validado · Pedido ${id} concluído`);
       showToast('PIN validado! Pagamento liberado.');
       loadAcervo();
     }
@@ -1889,11 +1711,9 @@
       const { error } = await sb.from('denuncias').insert([{ anuncio_id, denunciante_id: currentUser.id, motivo }]);
       if (error) return showToast(`Erro: ${error.message}`, true);
       closeModal('modalDenuncia');
-      devLog('Denúncia registrada', 'warn', { anuncio_id });
       showToast('Denúncia registrada!');
     }
 
-    devLog('CLV · Clave V7 inicializado');
     refreshIcons();
   </script>
 </body>
