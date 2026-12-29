@@ -735,3 +735,678 @@
       <div>
         <div class="trust-badge">
           <span class="icon" style="font-size:14px;">verified_user</span> Compra Protegida CLV Pay
+        </div>
+        <h1>Diga não a instrumentos roubados.</h1>
+        <p>Cultura não tem espaço para isso. Todo pagamento fica em custódia Escrow (taxa de 5%) e só é liberado ao vendedor mediante confirmação do <strong>PIN de 4 dígitos</strong> na entrega.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="switchTab('criar')">
+          <span class="icon">add</span> Anunciar instrumento
+        </button>
+        <a href="clv-admin.html" class="btn" style="background:rgba(255,255,255,0.14); color:#fff; text-decoration:none;">
+          <span class="icon">admin_panel_settings</span> Painel Admin
+        </a>
+      </div>
+    </div>
+
+    <!-- ABA 1: EXPLORAR (VITRINE) -->
+    <section id="sec-explorar" class="section active">
+      <div class="search-bar-wrap">
+        <div class="search-input-box">
+          <span class="icon" style="color:var(--green-800);">search</span>
+          <input id="searchInput" type="text" placeholder="Buscar cavaquinho, violão 7 cordas, bandolim, luthier..." oninput="renderVitrine()" />
+        </div>
+        <button class="btn btn-soft" onclick="loadAnuncios()" title="Atualizar vitrine">
+          <span class="icon">refresh</span>
+        </button>
+      </div>
+
+      <div class="chips-row" id="categoryChips">
+        <button class="chip active" onclick="setCategory('todos', this)">Todos</button>
+        <button class="chip" onclick="setCategory('cavaquinho', this)">Cavaquinho</button>
+        <button class="chip" onclick="setCategory('violao', this)">Violão</button>
+        <button class="chip" onclick="setCategory('7 cordas', this)">7 Cordas</button>
+        <button class="chip" onclick="setCategory('bandolim', this)">Bandolim</button>
+        <button class="chip" onclick="setCategory('percussao', this)">Percussão</button>
+        <button class="chip" onclick="setCategory('outros', this)">Outros</button>
+      </div>
+
+      <div id="vitrineGrid" class="grid">
+        <div class="empty-state" style="grid-column: 1 / -1;">Carregando vitrine de instrumentos...</div>
+      </div>
+    </section>
+
+    <!-- ABA 2: FEED DE SONORIDADE -->
+    <section id="sec-sonoridade" class="section">
+      <div style="margin-bottom:18px;">
+        <h2 style="font-size:20px; font-weight:800; color:var(--green-900);">Feed de Sonoridade</h2>
+        <p style="font-size:13px; color:var(--text-muted);">Ouça o timbre real dos instrumentos em vídeo antes de reservar com Escrow.</p>
+      </div>
+      <div id="sonoridadeGrid" class="video-grid"></div>
+    </section>
+
+    <!-- ABA 3: ACERVO & PAINEL DE PEDIDOS ESCROW -->
+    <section id="sec-acervo" class="section">
+      <div class="subtabs">
+        <button id="sub-pedidos" class="btn btn-primary" onclick="switchAcervoSub('pedidos')">
+          <span class="icon">lock</span> Pedidos em Custódia (Escrow)
+        </button>
+        <button id="sub-meus" class="btn btn-soft" onclick="switchAcervoSub('meus')">
+          <span class="icon">inventory_2</span> Meus Anúncios
+        </button>
+      </div>
+
+      <div id="acervoPedidosWrap"></div>
+      <div id="acervoMeusWrap" style="display:none;"></div>
+    </section>
+
+    <!-- ABA 4: CRIAR ANÚNCIO -->
+    <section id="sec-criar" class="section">
+      <div class="panel-card">
+        <h2>Publicar instrumento</h2>
+        <p class="panel-subtitle">Adicione fotos nítidas e um vídeo curto tocando o instrumento para destacar a sonoridade.</p>
+
+        <form id="formAnuncio" onsubmit="publicarAnuncio(event)">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="titulo">Título do anúncio *</label>
+              <input id="titulo" type="text" required placeholder="Ex: Cavaquinho Luthier Cedro Rosa" />
+            </div>
+
+            <div class="form-group">
+              <label for="categoria">Categoria *</label>
+              <select id="categoria" required>
+                <option value="cavaquinho">Cavaquinho</option>
+                <option value="violao">Violão</option>
+                <option value="7 cordas">Violão 7 Cordas</option>
+                <option value="bandolim">Bandolim</option>
+                <option value="percussao">Percussão</option>
+                <option value="outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="condicao">Condição *</label>
+              <select id="condicao" required>
+                <option value="Novo">Novo</option>
+                <option value="Seminovo" selected>Seminovo</option>
+                <option value="Luthier / Vintage">Luthier / Vintage</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="preco">Preço (R$) *</label>
+              <input id="preco" type="number" step="0.01" min="10" required placeholder="2000.00" />
+            </div>
+
+            <div class="form-group">
+              <label for="fotoFile">Foto principal (.jpg / .png) *</label>
+              <input id="fotoFile" type="file" accept="image/jpeg,image/png,image/webp" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="videoUrl">Vídeo de sonoridade (opcional — link YouTube, Shorts ou MP4)</label>
+              <input id="videoUrl" type="url" placeholder="https://youtube.com/shorts/... ou link direto .mp4" />
+            </div>
+
+            <div class="form-group full">
+              <label for="descricao">Descrição e detalhes técnicos *</label>
+              <textarea id="descricao" required placeholder="Madeira do tampo/faixas, afinação, histórico do instrumento, se acompanha capa ou case..."></textarea>
+            </div>
+          </div>
+
+          <label class="checkbox-ethics">
+            <input id="checkEtica" type="checkbox" required />
+            <span>Declaro que este instrumento é de procedência lícita. Concordo com a regra da Clave: <strong>"Diga não a instrumentos roubados, cultura não tem espaço para isso."</strong></span>
+          </label>
+
+          <button id="btnPublicar" type="submit" class="btn btn-primary" style="width:100%; padding:14px; font-size:15px;">
+            <span class="icon">publish</span> Publicar anúncio na vitrine
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navegação Inferior Mobile -->
+  <nav class="bottom-nav">
+    <button id="bnav-explorar" class="active" onclick="switchTab('explorar')">
+      <span class="icon">storefront</span> Explorar
+    </button>
+    <button id="bnav-sonoridade" onclick="switchTab('sonoridade')">
+      <span class="icon">play_circle</span> Som
+    </button>
+    <button id="bnav-acervo" onclick="switchTab('acervo')">
+      <span class="icon">receipt_long</span> Pedidos
+    </button>
+    <button id="bnav-criar" onclick="switchTab('criar')">
+      <span class="icon">add_circle</span> Anunciar
+    </button>
+  </nav>
+
+  <!-- Modal Auth -->
+  <div id="modalAuth" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modalAuth')"><span class="icon">close</span></button>
+      <h2 style="color:var(--green-900); margin-bottom:6px;">Acessar CLV · Clave</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">Entre para publicar instrumentos, reservar com Escrow e ver seus PINs de entrega.</p>
+
+      <div class="form-group">
+        <label for="authEmail">E-mail</label>
+        <input id="authEmail" type="email" placeholder="seu@email.com" />
+      </div>
+      <div class="form-group">
+        <label for="authPass">Senha</label>
+        <input id="authPass" type="password" placeholder="••••••••" />
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="doLogin()">Entrar</button>
+        <button class="btn btn-soft" style="flex:1;" onclick="doSignup()">Criar conta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Vídeo de Sonoridade -->
+  <div id="modalVideo" class="modal-backdrop">
+    <div class="modal" style="max-width:640px;">
+      <button class="modal-close" onclick="closeVideoModal()"><span class="icon">close</span></button>
+      <h3 id="videoModalTitle" style="color:var(--green-900); margin-bottom:12px;">Sonoridade</h3>
+      <div id="videoModalBody" class="video-frame" style="border-radius:14px; overflow:hidden;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Denúncia Antifraude -->
+  <div id="modalDenuncia" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modalDenuncia')"><span class="icon">close</span></button>
+      <h3 style="color:var(--danger); margin-bottom:6px;">Denunciar anúncio suspeito</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Diga não a instrumentos roubados, cultura não tem espaço para isso. Informe o motivo da denúncia:</p>
+      <input type="hidden" id="denunciaAnuncioId" />
+      <div class="form-group">
+        <textarea id="denunciaMotivo" placeholder="Ex: Suspeita de instrumento roubado, fotos falsas ou golpe..."></textarea>
+      </div>
+      <button class="btn btn-danger-soft" style="width:100%;" onclick="enviarDenuncia()">Enviar denúncia</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
+    const BUCKET_FOTOS = 'anuncios-fotos';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let allAnuncios = [];
+    let activeCategory = 'todos';
+
+    // Utilidades
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isError ? 'error' : '';
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getFotoUrl(a) {
+      return a.foto_url || a.imagem_url || a.foto || 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=70';
+    }
+
+    function buildVideoEmbed(url) {
+      if (!url) return '';
+      const clean = url.trim();
+      const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe>`;
+      }
+      if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(clean)) {
+        return `<video src="${esc(clean)}" controls playsinline></video>`;
+      }
+      return `<div style="color:#fff; padding:20px; text-align:center;">
+        <p style="margin-bottom:10px; font-size:13px;">Vídeo externo disponível:</p>
+        <a href="${esc(clean)}" target="_blank" rel="noopener" class="btn btn-gold" style="text-decoration:none;">Abrir vídeo de sonoridade</a>
+      </div>`;
+    }
+
+    // Navegação
+    function switchTab(tab) {
+      ['explorar', 'sonoridade', 'acervo', 'criar'].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`dnav-${t}`)?.classList.toggle('active', t === tab);
+        document.getElementById(`bnav-${t}`)?.classList.toggle('active', t === tab);
+      });
+      if (tab === 'sonoridade') renderSonoridade();
+      if (tab === 'acervo') loadAcervo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderVitrine();
+    }
+
+    function openAuthModal() { document.getElementById('modalAuth').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeVideoModal() {
+      document.getElementById('videoModalBody').innerHTML = '';
+      closeModal('modalVideo');
+    }
+
+    function openVideoModal(title, url) {
+      document.getElementById('videoModalTitle').textContent = `Sonoridade · ${title}`;
+      document.getElementById('videoModalBody').innerHTML = buildVideoEmbed(url);
+      document.getElementById('modalVideo').classList.add('open');
+    }
+
+    function openDenunciaModal(anuncioId) {
+      if (!currentUser) {
+        showToast('Faça login para registrar uma denúncia.', true);
+        openAuthModal();
+        return;
+      }
+      document.getElementById('denunciaAnuncioId').value = anuncioId;
+      document.getElementById('denunciaMotivo').value = '';
+      document.getElementById('modalDenuncia').classList.add('open');
+    }
+
+    // Autenticação
+    async function syncUser() {
+      const { data } = await sb.auth.getUser();
+      currentUser = data?.user || null;
+      const pill = document.getElementById('userEmailPill');
+      const btnAuth = document.getElementById('btnAuthHeader');
+      const btnOut = document.getElementById('btnLogoutHeader');
+
+      if (currentUser) {
+        pill.textContent = currentUser.email;
+        btnAuth.style.display = 'none';
+        btnOut.style.display = 'inline-flex';
+      } else {
+        pill.textContent = 'Visitante';
+        btnAuth.style.display = 'inline-flex';
+        btnOut.style.display = 'none';
+      }
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast(`Erro ao entrar: ${error.message}`, true);
+      closeModal('modalAuth');
+      await syncUser();
+      showToast('Login realizado com sucesso!');
+      loadAcervo();
+    }
+
+    async function doSignup() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return showToast(`Erro ao cadastrar: ${error.message}`, true);
+      closeModal('modalAuth');
+      showToast('Conta criada! Verifique seu e-mail para confirmar.');
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      await syncUser();
+      showToast('Sessão encerrada.');
+      switchTab('explorar');
+    }
+
+    // Vitrine
+    async function loadAnuncios() {
+      const grid = document.getElementById('vitrineGrid');
+      const { data, error } = await sb
+        .from('anuncios')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Erro ao carregar anúncios: ${esc(error.message)}</div>`;
+        return;
+      }
+      allAnuncios = (data || []).filter(a => (a.status || 'ativo') !== 'removido');
+      renderVitrine();
+      renderSonoridade();
+    }
+
+    function renderVitrine() {
+      const grid = document.getElementById('vitrineGrid');
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+      const filtrados = allAnuncios.filter(a => {
+        const cat = (a.categoria || '').toLowerCase();
+        const matchCat = activeCategory === 'todos' || cat.includes(activeCategory);
+        const matchText = !q ||
+          (a.titulo || '').toLowerCase().includes(q) ||
+          (a.descricao || '').toLowerCase().includes(q) ||
+          cat.includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtrados.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+          <span class="icon" style="font-size:36px; color:var(--green-800); margin-bottom:8px;">music_note</span>
+          <p>Nenhum instrumento encontrado para este filtro.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtrados.map(a => {
+        const foto = getFotoUrl(a);
+        const taxa = Number(a.preco || 0) * 0.05;
+        const temVideo = Boolean(a.video_url);
+        return `
+          <article class="card">
+            <div class="card-media">
+              <img src="${esc(foto)}" alt="${esc(a.titulo)}" loading="lazy" />
+              <span class="badge-cat">${esc(a.categoria || 'Instrumento')}</span>
+              ${temVideo ? `<button class="badge-sound" onclick="openVideoModal('${esc(a.titulo)}', '${esc(a.video_url)}')">
+                <span class="icon" style="font-size:15px;">play_arrow</span> Ouvir som
+              </button>` : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h3 class="card-title">${esc(a.titulo || 'Instrumento')}</h3>
+                <span class="card-cond">${esc(a.condicao || 'Seminovo')}</span>
+              </div>
+              <p class="card-desc">${esc(a.descricao || 'Instrumento disponível com garantia de custódia CLV Pay.')}</p>
+              <div class="price-box">
+                <span class="price">${formatBRL(a.preco)}</span>
+                <span class="escrow-hint"><span class="icon" style="font-size:14px;">shield</span> Escrow ${formatBRL(taxa)}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-gold" onclick="reservarEscrow('${a.id}')">
+                  <span class="icon" style="font-size:17px;">lock</span> Reservar com Escrow
+                </button>
+                <button class="btn btn-outline" style="padding:10px 12px;" title="Denunciar suspeita de roubo/fraude" onclick="openDenunciaModal('${a.id}')">
+                  <span class="icon" style="font-size:17px; color:var(--text-muted);">flag</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderSonoridade() {
+      const wrap = document.getElementById('sonoridadeGrid');
+      const comVideo = allAnuncios.filter(a => a.video_url && a.video_url.trim().length > 5);
+
+      if (!comVideo.length) {
+        wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+          <span class="icon" style="font-size:38px; color:var(--yellow-600); margin-bottom:8px;">graphic_eq</span>
+          <p style="margin-bottom:12px;">Ainda não há vídeos de sonoridade publicados.</p>
+          <button class="btn btn-primary" onclick="switchTab('criar')">Publicar primeiro vídeo</button>
+        </div>`;
+        return;
+      }
+
+      wrap.innerHTML = comVideo.map(a => `
+        <article class="video-card">
+          <div class="video-frame">${buildVideoEmbed(a.video_url)}</div>
+          <div style="padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <h3 style="font-size:16px; font-weight:700;">${esc(a.titulo)}</h3>
+              <strong style="color:var(--green-900);">${formatBRL(a.preco)}</strong>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">${esc(a.descricao || '')}</p>
+            <button class="btn btn-gold" style="width:100%;" onclick="reservarEscrow('${a.id}')">
+              <span class="icon" style="font-size:17px;">lock</span> Reservar com Escrow
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Publicar Anúncio
+    async function publicarAnuncio(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast('Faça login para publicar um instrumento.', true);
+        openAuthModal();
+        return;
+      }
+
+      const btn = document.getElementById('btnPublicar');
+      btn.disabled = true;
+      btn.textContent = 'Publicando...';
+
+      try {
+        const file = document.getElementById('fotoFile').files[0];
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
+
+        const { error: upErr } = await sb.storage.from(BUCKET_FOTOS).upload(filePath, file);
+        if (upErr) throw upErr;
+
+        const { data: pubData } = sb.storage.from(BUCKET_FOTOS).getPublicUrl(filePath);
+        const fotoUrl = pubData.publicUrl;
+
+        const payload = {
+          titulo: document.getElementById('titulo').value.trim(),
+          categoria: document.getElementById('categoria').value,
+          condicao: document.getElementById('condicao').value,
+          preco: Number(document.getElementById('preco').value),
+          descricao: document.getElementById('descricao').value.trim(),
+          video_url: document.getElementById('videoUrl').value.trim() || null,
+          foto_url: fotoUrl,
+          vendedor_id: currentUser.id,
+          owner_id: currentUser.id,
+          status: 'ativo'
+        };
+
+        const { error: insErr } = await sb.from('anuncios').insert([payload]);
+        if (insErr) throw insErr;
+
+        document.getElementById('formAnuncio').reset();
+        showToast('Instrumento publicado com sucesso!');
+        await loadAnuncios();
+        switchTab('explorar');
+      } catch (err) {
+        showToast(`Erro ao publicar: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="icon">publish</span> Publicar anúncio na vitrine';
+      }
+    }
+
+    // Reservar com Escrow (5% + PIN 4 dígitos)
+    async function reservarEscrow(anuncioId) {
+      if (!currentUser) {
+        showToast('Faça login para reservar com custódia Escrow.', true);
+        openAuthModal();
+        return;
+      }
+
+      const anuncio = allAnuncios.find(a => String(a.id) === String(anuncioId));
+      if (!anuncio) return;
+
+      const valor = Number(anuncio.preco || 0);
+      const taxa = Number((valor * 0.05).toFixed(2));
+      const liquido = Number((valor - taxa).toFixed(2));
+      const pin = String(Math.floor(1000 + Math.random() * 9000));
+
+      const { error } = await sb.from('pedidos_escrow').insert([{
+        anuncio_id: anuncio.id,
+        comprador_id: currentUser.id,
+        vendedor_id: anuncio.vendedor_id || anuncio.owner_id || currentUser.id,
+        valor_total: valor,
+        valor_instrumento: valor,
+        taxa_chave: taxa,
+        taxa_escrow: taxa,
+        valor_liquido: liquido,
+        pin_entrega: pin,
+        status: 'em_escrow'
+      }]);
+
+      if (error) {
+        showToast(`Erro na reserva Escrow: ${error.message}`, true);
+        return;
+      }
+
+      showToast(`Pedido em custódia! Seu PIN de entrega é: ${pin}`);
+      switchTab('acervo');
+    }
+
+    // Painel Acervo (Pedidos + Meus Anúncios)
+    function switchAcervoSub(sub) {
+      document.getElementById('acervoPedidosWrap').style.display = sub === 'pedidos' ? 'block' : 'none';
+      document.getElementById('acervoMeusWrap').style.display = sub === 'meus' ? 'block' : 'none';
+      document.getElementById('sub-pedidos').className = sub === 'pedidos' ? 'btn btn-primary' : 'btn btn-soft';
+      document.getElementById('sub-meus').className = sub === 'meus' ? 'btn btn-primary' : 'btn btn-soft';
+    }
+
+    async function loadAcervo() {
+      const pedidosWrap = document.getElementById('acervoPedidosWrap');
+      const meusWrap = document.getElementById('acervoMeusWrap');
+
+      if (!currentUser) {
+        const msg = `<div class="empty-state">
+          <p style="margin-bottom:12px;">Faça login para acompanhar seus pedidos Escrow, PINs e anúncios.</p>
+          <button class="btn btn-primary" onclick="openAuthModal()">Entrar na conta</button>
+        </div>`;
+        pedidosWrap.innerHTML = msg;
+        meusWrap.innerHTML = msg;
+        return;
+      }
+
+      // 1. Pedidos Escrow
+      const { data: pedidos, error: pedErr } = await sb
+        .from('pedidos_escrow')
+        .select('*')
+        .or(`comprador_id.eq.${currentUser.id},vendedor_id.eq.${currentUser.id}`)
+        .order('created_at', { ascending: false });
+
+      if (pedErr) {
+        pedidosWrap.innerHTML = `<div class="empty-state">Erro ao carregar pedidos: ${esc(pedErr.message)}</div>`;
+      } else if (!pedidos || !pedidos.length) {
+        pedidosWrap.innerHTML = `<div class="empty-state">Você ainda não possui pedidos em custódia Escrow.</div>`;
+      } else {
+        pedidosWrap.innerHTML = pedidos.map(p => {
+          const anuncio = allAnuncios.find(a => String(a.id) === String(p.anuncio_id));
+          const titulo = anuncio ? anuncio.titulo : `Instrumento #${String(p.anuncio_id || '').slice(0, 6)}`;
+          const isConcluido = p.status === 'concluido';
+          const pin = p.pin_entrega || p.pin_retirada || '----';
+          const valor = p.valor_total || p.valor_instrumento || 0;
+          const taxa = p.taxa_chave || p.taxa_escrow || (valor * 0.05);
+
+          return `
+            <div class="order-card">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                  <strong>${esc(titulo)}</strong>
+                  <span class="status-pill ${isConcluido ? 'status-concluido' : 'status-custodia'}">
+                    ${isConcluido ? 'Entregue & Liberado' : 'Em Custódia Escrow'}
+                  </span>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted);">
+                  Valor: <strong>${formatBRL(valor)}</strong> · Taxa Clave (5%): ${formatBRL(taxa)}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div>
+                  <span style="font-size:10px; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;">PIN de Entrega</span>
+                  <span class="pin-badge">${esc(pin)}</span>
+                </div>
+                ${!isConcluido ? `<button class="btn btn-primary" onclick="confirmarEntrega('${p.id}', '${esc(pin)}')">
+                  <span class="icon" style="font-size:17px;">check_circle</span> Validar PIN
+                </button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Meus Anúncios
+      const meus = allAnuncios.filter(a => a.vendedor_id === currentUser.id || a.owner_id === currentUser.id);
+      if (!meus.length) {
+        meusWrap.innerHTML = `<div class="empty-state">Você ainda não publicou instrumentos.</div>`;
+      } else {
+        meusWrap.innerHTML = `<div class="grid">${meus.map(a => `
+          <article class="card">
+            <div class="card-media" style="height:160px;">
+              <img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" />
+              <span class="badge-cat">${esc(a.categoria || 'Instrumento')}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${esc(a.titulo)}</h3>
+              <strong style="color:var(--green-900); margin:8px 0 12px;">${formatBRL(a.preco)}</strong>
+              <button class="btn btn-danger-soft" onclick="removerAnuncio('${a.id}')">
+                <span class="icon" style="font-size:17px;">delete</span> Remover anúncio
+              </button>
+            </div>
+          </article>
+        `).join('')}</div>`;
+      }
+    }
+
+    async function confirmarEntrega(pedidoId, pinCorreto) {
+      const digitado = prompt('Digite o PIN de 4 dígitos fornecido pelo comprador na entrega:');
+      if (!digitado) return;
+      if (digitado.trim() !== String(pinCorreto).trim()) {
+        return showToast('PIN incorreto! Pagamento mantido em custódia.', true);
+      }
+      const { error } = await sb
+        .from('pedidos_escrow')
+        .update({ status: 'concluido' })
+        .eq('id', pedidoId);
+
+      if (error) return showToast(`Erro ao liberar pedido: ${error.message}`, true);
+      showToast('PIN validado! Entrega confirmada e pagamento liberado.');
+      loadAcervo();
+    }
+
+    async function removerAnuncio(id) {
+      if (!confirm('Deseja remover este anúncio da vitrine?')) return;
+      const { error } = await sb.from('anuncios').delete().eq('id', id);
+      if (error) return showToast(`Erro ao remover: ${error.message}`, true);
+      showToast('Anúncio removido.');
+      await loadAnuncios();
+      loadAcervo();
+    }
+
+    async function enviarDenuncia() {
+      const anuncio_id = document.getElementById('denunciaAnuncioId').value;
+      const motivo = document.getElementById('denunciaMotivo').value.trim();
+      if (!motivo) return showToast('Descreva o motivo da denúncia.', true);
+
+      const { error } = await sb.from('denuncias').insert([{
+        anuncio_id,
+        denunciante_id: currentUser.id,
+        motivo
+      }]);
+
+      if (error) return showToast(`Erro ao denunciar: ${error.message}`, true);
+      closeModal('modalDenuncia');
+      showToast('Denúncia registrada. Obrigado por proteger a comunidade!');
+    }
+
+    // Inicialização
+    (async function init() {
+      await syncUser();
+      await loadAnuncios();
+      sb.auth.onAuthStateChange(async () => {
+        await syncUser();
+      });
+    })();
+  </script>
+</body>
+</html>
