@@ -74,15 +74,8 @@ def make_rounded_mockup(screen: Image.Image, target_w: int, target_h: int, radiu
 
 
 def generate_icons(icon_src: Image.Image) -> None:
-    bg1024 = Image.new("RGBA", (1024, 1024), (14, 77, 44, 255))
-    inner = icon_src.resize((900, 900), Image.Resampling.LANCZOS)
-    bg1024.alpha_composite(inner, (62, 62))
-    bg1024.convert("RGB").save(OUT_DIR / "app-store-icon-1024x1024.png", "PNG")
-
-    bg512 = Image.new("RGBA", (512, 512), (14, 77, 44, 255))
-    inner512 = icon_src.resize((452, 452), Image.Resampling.LANCZOS)
-    bg512.alpha_composite(inner512, (30, 30))
-    bg512.convert("RGB").save(OUT_DIR / "play-store-icon-512x512.png", "PNG")
+    icon_src.resize((1024, 1024), Image.Resampling.LANCZOS).convert("RGB").save(OUT_DIR / "app-store-icon-1024x1024.png", "PNG")
+    icon_src.resize((512, 512), Image.Resampling.LANCZOS).convert("RGB").save(OUT_DIR / "play-store-icon-512x512.png", "PNG")
 
 
 def generate_feature_graphic(icon_src: Image.Image, home_screen: Image.Image | None) -> None:

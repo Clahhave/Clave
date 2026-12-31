@@ -10,7 +10,7 @@ fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 const filesToCopy = ['index.html', 'manifest.json', 'offline.html', 'service-worker.js', 'store-config.js', 'privacidade.html', 'termos.html', 'suporte.html'];
-const dirsToCopy = ['styles', 'vendor', 'icons', 'scripts'];
+const dirsToCopy = ['styles', 'vendor', 'icons', 'scripts', 'assets'];
 
 for (const file of filesToCopy) {
   const src = path.join(rootDir, file);

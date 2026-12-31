@@ -32,15 +32,29 @@
 </head>
 <body>
 
+  <!-- Splash Screen Animada de Abertura estilo iFood (1.2s na abertura do app) -->
+  <div id="claveSplash" class="clave-splash" aria-hidden="true">
+    <div class="splash-stage">
+      <div class="splash-wave"></div>
+      <div class="splash-wave splash-wave-2"></div>
+      <div class="splash-emblem">
+        <img src="./assets/brand/clave-logo.webp" alt="Clave" />
+      </div>
+      <div class="splash-title">clave<span>.</span></div>
+      <div class="splash-tagline">O som real perto de você</div>
+      <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+    </div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- Smart App Banner estilo iFood (visível até instalar no celular) -->
   <div id="installStrip" class="install-strip">
     <div class="install-strip-inner">
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        <div class="brand-badge" style="width:32px;height:32px;font-size:11px;flex-shrink:0;">CLV</div>
+        <div class="brand-mark" style="width:32px;height:32px;"><img src="./assets/brand/clave-logo.webp" alt="Clave" /></div>
         <div style="min-width:0;">
-          <strong style="display:block;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">App CLV · Clave</strong>
+          <strong style="display:block;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">App Clave</strong>
           <span id="installStripSub" style="display:block;font-size:11px;opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Baixe para usar em tela cheia</span>
         </div>
       </div>
@@ -59,11 +73,11 @@
     <!-- ============================================================
          TOP BAR ESTILO IFOOD MOBILE + WEB
          ============================================================ -->
-    <header class="app-topbar">
+    <header id="appTopbar" class="app-topbar">
       <div class="topbar-inner">
-        <button type="button" class="brand-chip" onclick="switchTab('inicio')" aria-label="CLV Clave Início">
-          <div class="brand-badge">CLV</div>
-          <span class="brand-wordmark">Clave</span>
+        <button type="button" class="brand-chip" onclick="switchTab('inicio')" aria-label="Clave Início">
+          <div class="brand-mark"><img src="./assets/brand/clave-logo.webp" alt="Clave" /></div>
+          <span class="brand-wordmark">clave<span class="brand-wordmark-dot">.</span></span>
         </button>
 
         <nav class="desktop-nav" aria-label="Navegação desktop">
@@ -86,7 +100,7 @@
         </button>
 
         <div class="topbar-right">
-          <button id="btnTopInstall" type="button" class="topbar-install-btn hidden" onclick="triggerInstallApp()" title="Baixar App CLV Clave">
+          <button id="btnTopInstall" type="button" class="topbar-install-btn hidden" onclick="triggerInstallApp()" title="Baixar App Clave">
             <i data-lucide="download" style="width:14px;height:14px;"></i>
             <span>Baixar</span>
           </button>
@@ -100,50 +114,63 @@
     </header>
 
     <main class="app-container">
-      <h1 class="sr-only">CLV · Clave — App de Instrumentos Musicais estilo iFood</h1>
+      <h1 class="sr-only">Clave — App de Instrumentos Musicais com Vídeo de Sonoridade e Entrega Protegida PIN</h1>
 
       <!-- ============================================================
-           TELA 1: INÍCIO (HOME IDÊNTICA À CADÊNCIA DO APP IFOOD)
+           TELA 1: INÍCIO (HOME COM INTERAÇÃO ESTILO IFOOD ATUAL)
            ============================================================ -->
       <section id="screen-inicio" class="tab-screen active">
-        <!-- Grade de Categorias 4x2 estilo iFood -->
+        <!-- Saudação contextual + barra de busca rápida na Home mobile -->
+        <div class="home-hero-search">
+          <div class="home-greeting">
+            <span id="homeGreetingText">O que vamos tocar hoje?</span>
+            <button type="button" style="border:none;background:none;color:var(--brand);font-size:12px;font-weight:700;cursor:pointer;" onclick="openCouponsModal()">Cupons 🎟️</button>
+          </div>
+          <button type="button" class="home-search-btn" onclick="switchTab('buscar'); setTimeout(()=>document.getElementById('searchInput')?.focus(), 60);">
+            <i data-lucide="search" style="width:17px;height:17px;color:var(--brand);"></i>
+            <span>Buscar cavaquinho, violão ou luthier...</span>
+            <span class="home-search-btn-tag">GPS</span>
+          </button>
+        </div>
+
+        <!-- Grade de Categorias 4x2 com ilustrações 3D estilo iFood atual -->
         <div class="ifood-cat-grid" id="homeCatGrid" aria-label="Categorias">
           <button type="button" class="ifood-cat-btn active" data-cat="todos" onclick="setHomeCategory('todos', this)">
-            <span class="ifood-cat-box t-green"><i data-lucide="layout-grid"></i></span>
+            <span class="ifood-cat-box t-green"><img class="cat-3d-img" src="./assets/cats/todos.webp" alt="Todos" /></span>
             <span class="ifood-cat-name">Todos</span>
           </button>
           <button type="button" class="ifood-cat-btn" data-cat="cavaquinho" onclick="setHomeCategory('cavaquinho', this)">
-            <span class="ifood-cat-box t-gold"><i data-lucide="music"></i></span>
+            <span class="ifood-cat-box t-gold"><img class="cat-3d-img" src="./assets/cats/cavaquinho.webp" alt="Cavaquinho" /></span>
             <span class="ifood-cat-name">Cavaquinho</span>
           </button>
           <button type="button" class="ifood-cat-btn" data-cat="violao" onclick="setHomeCategory('violao', this)">
-            <span class="ifood-cat-box t-green"><i data-lucide="guitar"></i></span>
+            <span class="ifood-cat-box t-green"><img class="cat-3d-img" src="./assets/cats/violao.webp" alt="Violão" /></span>
             <span class="ifood-cat-name">Violão</span>
           </button>
           <button type="button" class="ifood-cat-btn" data-cat="7 cordas" onclick="setHomeCategory('7 cordas', this)">
-            <span class="ifood-cat-box t-amber"><i data-lucide="music-2"></i></span>
+            <span class="ifood-cat-box t-amber"><img class="cat-3d-img" src="./assets/cats/7cordas.webp" alt="7 Cordas" /></span>
             <span class="ifood-cat-name">7 Cordas</span>
           </button>
           <button type="button" class="ifood-cat-btn" data-cat="bandolim" onclick="setHomeCategory('bandolim', this)">
-            <span class="ifood-cat-box t-teal"><i data-lucide="sparkles"></i></span>
+            <span class="ifood-cat-box t-teal"><img class="cat-3d-img" src="./assets/cats/bandolim.webp" alt="Bandolim" /></span>
             <span class="ifood-cat-name">Bandolim</span>
           </button>
           <button type="button" class="ifood-cat-btn" data-cat="percussao" onclick="setHomeCategory('percussao', this)">
-            <span class="ifood-cat-box t-gold"><i data-lucide="drum"></i></span>
+            <span class="ifood-cat-box t-gold"><img class="cat-3d-img" src="./assets/cats/percussao.webp" alt="Percussão" /></span>
             <span class="ifood-cat-name">Percussão</span>
           </button>
           <button type="button" class="ifood-cat-btn" data-cat="video" onclick="switchTab('sonoridade')">
-            <span class="ifood-cat-box t-teal"><i data-lucide="play-circle"></i></span>
+            <span class="ifood-cat-box t-teal"><img class="cat-3d-img" src="./assets/cats/sonoridade.webp" alt="Com Som" /></span>
             <span class="ifood-cat-name">Com Som</span>
           </button>
           <button type="button" class="ifood-cat-btn" data-cat="outros" onclick="setHomeCategory('outros', this)">
-            <span class="ifood-cat-box"><i data-lucide="sliders-horizontal"></i></span>
+            <span class="ifood-cat-box"><img class="cat-3d-img" src="./assets/cats/outros.webp" alt="Outros" /></span>
             <span class="ifood-cat-name">Outros</span>
           </button>
         </div>
 
         <!-- Carrossel de Banners estilo iFood -->
-        <div class="banners-scroll" aria-label="Destaques">
+        <div id="homeBannersScroll" class="banners-scroll" aria-label="Destaques">
           <button type="button" class="ifood-banner b-emerald" onclick="openHowItWorksModal()">
             <div>
               <div class="ifood-banner-tag"><i data-lucide="shield-check" style="width:12px;height:12px;color:var(--gold-bright);"></i> CLV Pay · 5%</div>
@@ -173,12 +200,18 @@
 
           <button type="button" class="ifood-banner b-dark" onclick="openCreateListingModal()">
             <div>
-              <div class="ifood-banner-tag" style="color:var(--gold-bright);"><i data-lucide="store" style="width:12px;height:12px;"></i> Parceiro Clave</div>
-              <div class="ifood-banner-title">Abra sua loja ou anuncie grátis</div>
-              <div class="ifood-banner-sub">Aceite pedidos, gerencie entregas e receba 95% no ato do PIN.</div>
+              <div class="ifood-banner-tag" style="color:var(--gold-bright);"><i data-lucide="store" style="width:12px;height:12px;"></i> Venda em 30s</div>
+              <div class="ifood-banner-title">Anuncie grátis ou abra sua loja</div>
+              <div class="ifood-banner-sub">Sem app separado: publique agora e receba 95% no ato do PIN.</div>
             </div>
             <span class="ifood-banner-wm"><i data-lucide="store"></i></span>
           </button>
+        </div>
+        <div id="bannerDots" class="banner-dots" aria-hidden="true">
+          <span class="banner-dot active"></span>
+          <span class="banner-dot"></span>
+          <span class="banner-dot"></span>
+          <span class="banner-dot"></span>
         </div>
 
         <!-- Clube CLV (equivalente ao Clube iFood) -->
@@ -540,7 +573,7 @@
     </div>
 
     <!-- ============================================================
-         BOTTOM TAB BAR MOBILE (5 ABAS PADRÃO IFOOD)
+         BOTTOM TAB BAR MOBILE (5 ABAS + BOTÃO CENTRAL "+ VENDER")
          ============================================================ -->
     <nav class="bottom-nav" aria-label="Navegação inferior">
       <button id="bnav-inicio" type="button" class="bnav-item active" onclick="switchTab('inicio')">
@@ -549,8 +582,9 @@
       <button id="bnav-buscar" type="button" class="bnav-item" onclick="switchTab('buscar')">
         <i data-lucide="search"></i><span>Buscar</span>
       </button>
-      <button id="bnav-sonoridade" type="button" class="bnav-item" onclick="switchTab('sonoridade')">
-        <i data-lucide="audio-lines"></i><span>Som</span>
+      <button id="bnav-vender" type="button" class="bnav-sell" onclick="openCreateListingModal()" aria-label="Anunciar instrumento grátis">
+        <span class="bnav-sell-fab"><i data-lucide="plus" style="width:24px;height:24px;stroke-width:2.6;"></i></span>
+        <span>Vender</span>
       </button>
       <button id="bnav-pedidos" type="button" class="bnav-item" onclick="switchTab('pedidos')">
         <i data-lucide="receipt-text"></i><span>Pedidos</span>
@@ -807,7 +841,7 @@
       <div class="sheet-grabber"></div>
       <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalAuth')"><i data-lucide="x"></i></button>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-        <div class="brand-badge">CLV</div>
+        <div class="brand-mark" style="width:40px;height:40px;"><img src="./assets/brand/clave-logo.webp" alt="Clave" /></div>
         <div>
           <h3 style="font-size:18px;font-weight:800;">Acessar Clave</h3>
           <p style="font-size:12px;color:var(--muted);">Compre com Escrow 5%, acompanhe pedidos e venda grátis.</p>
@@ -823,7 +857,7 @@
       </form>
 
       <form id="resetPassForm" novalidate style="display:none;" onsubmit="saveNewPassword(event)">
-        <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px;">Defina uma nova senha para sua conta CLV · Clave.</p>
+        <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px;">Defina uma nova senha para sua conta Clave.</p>
         <div class="form-group"><label for="newAuthPass">Nova senha (mín. 6 caracteres)</label><input id="newAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
         <div class="form-group"><label for="confirmAuthPass">Confirmar nova senha</label><input id="confirmAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
         <button id="btnSaveNewPass" type="submit" class="btn btn-primary" style="width:100%;margin-bottom:8px;">Salvar nova senha</button>
@@ -838,9 +872,9 @@
       <div class="sheet-grabber"></div>
       <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalInstall')"><i data-lucide="x"></i></button>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-right:34px;">
-        <div class="brand-badge" style="width:44px;height:44px;font-size:14px;">CLV</div>
+        <div class="brand-mark" style="width:46px;height:46px;border-radius:13px;"><img src="./assets/brand/clave-logo.webp" alt="Clave" /></div>
         <div>
-          <h3 style="font-size:18px;font-weight:800;">Baixar App CLV · Clave</h3>
+          <h3 style="font-size:18px;font-weight:800;">Baixar App Clave</h3>
           <p id="installModalSubtitle" style="font-size:12.5px;color:var(--muted);">Ícone na tela inicial e abertura em tela cheia.</p>
         </div>
       </div>
@@ -2882,6 +2916,7 @@
     });
 
     async function initApp() {
+      initLaunchExperience();
       deferredInstallPrompt = window.__clvDeferredPrompt || null;
       updateLocationUI();
       renderProfile();
