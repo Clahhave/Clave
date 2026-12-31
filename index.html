@@ -2,12 +2,16 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <title>CLV · Clave — Marketplace Musical com Custódia Escrow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -558,6 +562,13 @@
     .status-pill { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
     .status-custodia { background: var(--yellow-100); color: #854d0e; }
     .status-concluido { background: var(--green-100); color: var(--green-900); }
+    .status-cancelado { background: #fee2e2; color: var(--danger); }
+    .status-neutro { background: var(--surface-subtle); color: var(--text-sec); }
+    .geo-hint-bar {
+      background: var(--yellow-50); border: 1px solid var(--yellow-100); border-radius: var(--radius-md);
+      padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; color: #713f12;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
 
     /* Bottom Nav Mobile */
     .bottom-nav {
@@ -761,10 +772,12 @@
           <p style="font-size:12.5px; color:var(--muted);">Entre para acessar a vitrine, GPS, sonoridade e Escrow.</p>
         </div>
       </div>
-      <div class="form-group"><label for="authEmail">E-mail</label><input id="authEmail" type="email" placeholder="seu@email.com" /></div>
-      <div class="form-group"><label for="authPass">Senha</label><input id="authPass" type="password" placeholder="••••••••" /></div>
-      <button class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:10px;" onclick="doLogin()">Entrar no aplicativo</button>
-      <button class="btn btn-outline" style="width:100%; padding:12px;" onclick="doSignup()">Criar nova conta</button>
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <div class="form-group"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="seu@email.com" /></div>
+        <div class="form-group"><label for="authPass">Senha</label><input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••" /></div>
+        <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:10px;">Entrar no aplicativo</button>
+        <button id="btnSignupSubmit" type="button" class="btn btn-outline" style="width:100%; padding:12px;" onclick="doSignup()">Criar nova conta</button>
+      </form>
     </div>
   </div>
 
@@ -864,15 +877,17 @@
                 <span id="geoBtnLabel">Perto de mim</span>
               </button>
               <select id="radiusSelect" class="radius-select" onchange="renderVitrine()" title="Raio de busca">
-                <option value="all">Todo Brasil</option>
+                <option value="all" selected>Todo Brasil</option>
                 <option value="5">Até 5 km</option>
                 <option value="15">Até 15 km</option>
                 <option value="30">Até 30 km</option>
-                <option value="50" selected>Até 50 km</option>
+                <option value="50">Até 50 km</option>
                 <option value="100">Até 100 km</option>
               </select>
             </div>
           </div>
+
+          <div id="geoHintBar" class="geo-hint-bar" style="display:none;"></div>
 
           <div class="subbar-row">
             <div class="chips-row" id="categoryChips">
@@ -917,9 +932,11 @@
         <section id="sec-acervo" class="section">
           <div class="subtabs">
             <button id="sub-pedidos" class="btn btn-primary" onclick="switchAcervoSub('pedidos')"><i data-lucide="lock" style="width:15px;height:15px;"></i> Pedidos Escrow</button>
+            <button id="sub-ofertas" class="btn btn-outline" onclick="switchAcervoSub('ofertas')"><i data-lucide="handshake" style="width:15px;height:15px;"></i> Ofertas</button>
             <button id="sub-meus" class="btn btn-outline" onclick="switchAcervoSub('meus')"><i data-lucide="package" style="width:15px;height:15px;"></i> Meus Anúncios</button>
           </div>
           <div id="acervoPedidosWrap"></div>
+          <div id="acervoOfertasWrap" style="display:none;"></div>
           <div id="acervoMeusWrap" style="display:none;"></div>
         </section>
 
@@ -1026,25 +1043,25 @@
   </div>
 
   <!-- MODAIS DO CLIENTE -->
-  <div id="modalDetail" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+  <div id="modalDetail" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeDetailModal()">
     <div class="modal modal-lg">
-      <button class="modal-close" onclick="closeDetailModal()"><i data-lucide="x"></i></button>
+      <button class="modal-close" aria-label="Fechar" onclick="closeDetailModal()"><i data-lucide="x"></i></button>
       <div id="detailModalContent"></div>
     </div>
   </div>
 
-  <div id="modalOferta" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalOferta')">
+  <div id="modalOferta" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalOferta')">
     <div class="modal">
-      <button class="modal-close" onclick="closeModal('modalOferta')"><i data-lucide="x"></i></button>
+      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalOferta')"><i data-lucide="x"></i></button>
       <h3 style="color:var(--green-950); margin-bottom:4px;">Fazer oferta direta</h3>
       <p id="ofertaSubtitle" style="font-size:12.5px; color:var(--muted); margin-bottom:14px;"></p>
       <input type="hidden" id="ofertaAnuncioId" />
       <div class="form-group">
-        <label>Sua proposta (R$)</label>
-        <input id="ofertaValor" type="number" step="0.01" placeholder="1800.00" />
+        <label for="ofertaValor">Sua proposta (R$)</label>
+        <input id="ofertaValor" type="number" step="0.01" min="10" placeholder="1800.00" />
       </div>
       <div class="form-group">
-        <label>Mensagem ao vendedor (opcional)</label>
+        <label for="ofertaMsg">Mensagem ao vendedor (opcional)</label>
         <textarea id="ofertaMsg" placeholder="Ex: Consigo testar pessoalmente hoje e fechar via Escrow..."></textarea>
       </div>
       <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="enviarOferta()">Enviar proposta com Escrow</button>
@@ -1052,44 +1069,48 @@
   </div>
 
   <!-- Modal Feedback & Reclamação (vai direto para clv-admin.html) -->
-  <div id="modalFeedback" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalFeedback')">
+  <div id="modalFeedback" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalFeedback')">
     <div class="modal">
-      <button class="modal-close" onclick="closeModal('modalFeedback')"><i data-lucide="x"></i></button>
+      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalFeedback')"><i data-lucide="x"></i></button>
       <h3 style="color:var(--green-950); margin-bottom:4px;">Fale com a Clave</h3>
       <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Envie um feedback, sugestão ou registre uma reclamação para nossa equipe.</p>
       <div class="form-group">
-        <label>Tipo de mensagem</label>
+        <label for="fbTipo">Tipo de mensagem</label>
         <select id="fbTipo">
           <option value="feedback">Feedback / Sugestão</option>
           <option value="reclamacao">Reclamação / Problema</option>
         </select>
       </div>
       <div class="form-group">
-        <label>Assunto *</label>
+        <label for="fbAssunto">Assunto *</label>
         <input id="fbAssunto" type="text" placeholder="Ex: Dúvida sobre entrega Escrow ou melhoria no app" />
       </div>
       <div class="form-group">
-        <label>Mensagem *</label>
+        <label for="fbMensagem">Mensagem *</label>
         <textarea id="fbMensagem" placeholder="Conte os detalhes para que possamos ajudar..."></textarea>
       </div>
       <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="enviarFeedback()">Enviar para a equipe</button>
     </div>
   </div>
 
-  <div id="modalPin" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalPin')">
+  <div id="modalPin" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalPin')">
     <div class="modal">
-      <button class="modal-close" onclick="closeModal('modalPin')"><i data-lucide="x"></i></button>
+      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalPin')"><i data-lucide="x"></i></button>
       <h3 style="color:var(--green-950); margin-bottom:6px;">Validar PIN de entrega</h3>
-      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Digite o PIN de 4 dígitos fornecido pelo comprador na entrega.</p>
-      <input type="hidden" id="pinPedidoId" /><input type="hidden" id="pinEsperado" />
-      <div class="form-group"><input id="pinInput" type="text" maxlength="4" placeholder="0000" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:6px;" /></div>
-      <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="executarValidacaoPin()">Confirmar e liberar Escrow</button>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Digite o PIN de 4 dígitos fornecido pelo comprador na entrega. A validação é feita diretamente no servidor.</p>
+      <form onsubmit="executarValidacaoPin(event)">
+        <input type="hidden" id="pinPedidoId" />
+        <div class="form-group">
+          <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required placeholder="0000" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:6px;" />
+        </div>
+        <button id="btnValidarPin" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Confirmar e liberar Escrow</button>
+      </form>
     </div>
   </div>
 
-  <div id="modalDelete" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalDelete')">
+  <div id="modalDelete" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalDelete')">
     <div class="modal">
-      <button class="modal-close" onclick="closeModal('modalDelete')"><i data-lucide="x"></i></button>
+      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalDelete')"><i data-lucide="x"></i></button>
       <h3 style="color:var(--danger); margin-bottom:6px;">Remover anúncio?</h3>
       <p style="font-size:12.5px; color:var(--muted); margin-bottom:16px;">O instrumento será retirado imediatamente da vitrine.</p>
       <input type="hidden" id="deleteAnuncioId" />
@@ -1100,17 +1121,17 @@
     </div>
   </div>
 
-  <div id="modalVideo" class="modal-backdrop" onclick="if(event.target===this) closeVideoModal()">
+  <div id="modalVideo" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeVideoModal()">
     <div class="modal modal-lg">
-      <button class="modal-close" onclick="closeVideoModal()"><i data-lucide="x"></i></button>
+      <button class="modal-close" aria-label="Fechar" onclick="closeVideoModal()"><i data-lucide="x"></i></button>
       <h3 id="videoModalTitle" style="color:var(--green-950); margin-bottom:12px;">Sonoridade</h3>
       <div id="videoModalBody" class="video-frame" style="border-radius:12px; overflow:hidden;"></div>
     </div>
   </div>
 
-  <div id="modalDenuncia" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalDenuncia')">
+  <div id="modalDenuncia" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalDenuncia')">
     <div class="modal">
-      <button class="modal-close" onclick="closeModal('modalDenuncia')"><i data-lucide="x"></i></button>
+      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalDenuncia')"><i data-lucide="x"></i></button>
       <h3 style="color:var(--danger); margin-bottom:6px;">Denunciar anúncio</h3>
       <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Diga não a instrumentos roubados, cultura não tem espaço para isso.</p>
       <input type="hidden" id="denunciaAnuncioId" />
@@ -1123,13 +1144,22 @@
     const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
     const BUCKET_FOTOS = 'anuncios-fotos';
+    const DEFAULT_FOTO_URL = 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=75';
+    const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let allAnuncios = [];
     let activeCategory = 'todos';
     let userCoords = null;
-    let favIds = new Set(JSON.parse(localStorage.getItem('clv_favs') || '[]'));
+    let currentPreviewUrl = null;
+    let favIds = new Set();
+    try {
+      favIds = new Set(JSON.parse(localStorage.getItem('clv_favs') || '[]'));
+    } catch (_) {
+      favIds = new Set();
+    }
 
     const TAB_TITLES = {
       explorar: 'Vitrine Musical',
@@ -1139,9 +1169,40 @@
     };
 
     function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
-    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-    function getFotoUrl(a) { return a.foto_url || a.imagem_url || a.foto || 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=75'; }
+
+    function safeHttpUrl(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      try {
+        const u = new URL(raw.trim());
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getFotoUrl(a) {
+      return safeHttpUrl(a?.foto_url || a?.imagem_url || a?.foto) || DEFAULT_FOTO_URL;
+    }
+
+    function isListingOwner(a) {
+      if (!currentUser || !a) return false;
+      return a.vendedor_id === currentUser.id || a.owner_id === currentUser.id;
+    }
+
+    function isMissingRpcError(err) {
+      if (!err) return false;
+      const msg = String(err.message || '');
+      return err.code === 'PGRST202' || err.code === '42883' || msg.includes('Could not find the function');
+    }
+
+    function requireUser() {
+      if (currentUser && currentUser.id) return true;
+      showToast('Sua sessão expirou. Faça login novamente.', true);
+      showView('login');
+      return false;
+    }
 
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
@@ -1149,7 +1210,7 @@
       el.className = isError ? 'error' : '';
       el.style.display = 'block';
       clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, 4500);
     }
 
     function calcDistKm(lat1, lon1, lat2, lon2) {
@@ -1172,13 +1233,17 @@
           let label = 'GPS Ativo';
           try {
             const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-            const geo = await res.json();
-            const city = geo.address?.city || geo.address?.town || geo.address?.municipality || '';
-            if (city) label = city;
+            if (res.ok) {
+              const geo = await res.json();
+              const city = geo.address?.city || geo.address?.town || geo.address?.municipality || '';
+              if (city) label = city;
+            }
           } catch (_) {}
           userCoords = { lat, lng, label };
           document.getElementById('btnGeoLocate').classList.add('active');
           document.getElementById('geoBtnLabel').textContent = label;
+          const radiusEl = document.getElementById('radiusSelect');
+          if (radiusEl.value === 'all') radiusEl.value = '50';
           showToast(`Busca por raio ativa em: ${label}`);
           renderVitrine();
         },
@@ -1201,27 +1266,30 @@
           document.getElementById('formLng').value = lng;
           try {
             const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-            const geo = await res.json();
-            const city = geo.address?.city || geo.address?.town || geo.address?.municipality || '';
-            const st = geo.address?.state || '';
-            if (city) document.getElementById('cidadeInput').value = st ? `${city}, ${st}` : city;
+            if (res.ok) {
+              const geo = await res.json();
+              const city = geo.address?.city || geo.address?.town || geo.address?.municipality || '';
+              const st = geo.address?.state || '';
+              if (city) document.getElementById('cidadeInput').value = st ? `${city}, ${st}` : city;
+            }
           } catch (_) {}
           document.getElementById('btnGeoFormLabel').textContent = 'Localização capturada ✓';
         },
         () => {
           document.getElementById('btnGeoFormLabel').textContent = 'Usar minha localização GPS';
           showToast('Não foi possível obter GPS. Digite a cidade manualmente.', true);
-        }
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
       );
     }
 
     function buildVideoEmbed(url) {
-      if (!url) return '';
-      const clean = url.trim();
+      const clean = safeHttpUrl(url);
+      if (!clean) return '<div style="color:#cbd5e1;padding:20px;text-align:center;font-size:13px;">URL de vídeo inválida.</div>';
       const yt = clean.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe>`;
+      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
       if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(clean)) return `<video src="${esc(clean)}" controls playsinline></video>`;
-      return `<div style="color:#fff;padding:20px;text-align:center;"><a href="${esc(clean)}" target="_blank" class="btn btn-gold">Abrir vídeo</a></div>`;
+      return `<div style="color:#fff;padding:20px;text-align:center;"><a href="${esc(clean)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Abrir vídeo</a></div>`;
     }
 
     function showView(name) {
@@ -1230,13 +1298,17 @@
       refreshIcons();
     }
 
+    function enterAppWithUser(user) {
+      currentUser = user;
+      document.getElementById('userEmailText').textContent = currentUser.email || 'Usuário';
+      showView('app');
+      loadAnuncios();
+    }
+
     async function goToLogin() {
       const { data } = await sb.auth.getUser();
       if (data?.user) {
-        currentUser = data.user;
-        document.getElementById('userEmailText').textContent = currentUser.email;
-        showView('app');
-        loadAnuncios();
+        enterAppWithUser(data.user);
       } else {
         showView('login');
       }
@@ -1254,26 +1326,41 @@
       refreshIcons();
     }
 
-    async function doLogin() {
+    async function doLogin(e) {
+      if (e) e.preventDefault();
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPass').value;
       if (!email || !password) return showToast('Preencha e-mail e senha.', true);
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showToast(`Erro: ${error.message}`, true);
-      currentUser = data.user;
-      document.getElementById('userEmailText').textContent = currentUser.email;
-      showToast('Bem-vindo ao CLV · Clave!');
-      showView('app');
-      loadAnuncios();
+      const btn = document.getElementById('btnLoginSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showToast(`Erro: ${error.message}`, true);
+        showToast('Bem-vindo ao CLV · Clave!');
+        enterAppWithUser(data.user);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no aplicativo';
+      }
     }
 
     async function doSignup() {
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPass').value;
       if (!email || !password) return showToast('Preencha e-mail e senha.', true);
-      const { error } = await sb.auth.signUp({ email, password });
-      if (error) return showToast(`Erro: ${error.message}`, true);
-      showToast('Conta criada! Verifique seu e-mail para confirmar.');
+      if (password.length < 6) return showToast('A senha deve ter pelo menos 6 caracteres.', true);
+      const btn = document.getElementById('btnSignupSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Criando conta...';
+      try {
+        const { error } = await sb.auth.signUp({ email, password });
+        if (error) return showToast(`Erro: ${error.message}`, true);
+        showToast('Conta criada! Verifique seu e-mail para confirmar.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Criar nova conta';
+      }
     }
 
     async function logout() {
@@ -1302,7 +1389,7 @@
 
     function updateKPIs(proximosCount = null) {
       document.getElementById('kpiAnuncios').textContent = allAnuncios.length;
-      document.getElementById('kpiVideos').textContent = allAnuncios.filter(a => a.video_url && a.video_url.trim().length > 5).length;
+      document.getElementById('kpiVideos').textContent = allAnuncios.filter(a => safeHttpUrl(a.video_url)).length;
       document.getElementById('kpiFavs').textContent = favIds.size;
       document.getElementById('kpiProximos').textContent = userCoords ? (proximosCount ?? 0) : 'Ativar GPS';
     }
@@ -1320,27 +1407,48 @@
     async function loadAnuncios() {
       const { data, error } = await sb.from('anuncios').select('*').order('created_at', { ascending: false });
       if (error) {
-        document.getElementById('vitrineGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Erro: ${esc(error.message)}</div>`;
+        document.getElementById('vitrineGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Erro ao carregar vitrine: ${esc(error.message)}</div>`;
+        showToast(`Erro ao carregar anúncios: ${error.message}`, true);
         return;
       }
-      allAnuncios = (data || []).filter(a => (a.status || 'ativo') !== 'removido');
+      allAnuncios = (data || []).filter(a => !['removido', 'vendido'].includes((a.status || 'ativo').toLowerCase()));
       renderVitrine();
       renderSonoridade();
     }
 
     function renderVitrine() {
       const grid = document.getElementById('vitrineGrid');
+      const hintBar = document.getElementById('geoHintBar');
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
       const sort = document.getElementById('sortSelect').value;
       const radiusVal = document.getElementById('radiusSelect').value;
       const maxKm = radiusVal === 'all' ? null : Number(radiusVal);
 
-      let enriched = allAnuncios.map(a => ({
+      const enriched = allAnuncios.map(a => ({
         ...a,
         _dist: userCoords ? calcDistKm(userCoords.lat, userCoords.lng, a.latitude, a.longitude) : null
       }));
 
-      let filtrados = enriched.filter(a => {
+      const proximosNoRaio = userCoords
+        ? enriched.filter(a => a._dist !== null && (!maxKm || a._dist <= maxKm)).length
+        : null;
+
+      const semGpsCount = userCoords && maxKm
+        ? enriched.filter(a => a._dist === null).length
+        : 0;
+
+      if (userCoords && maxKm && semGpsCount > 0) {
+        hintBar.style.display = 'flex';
+        hintBar.innerHTML = `
+          <span>Mostrando instrumentos com GPS em até <strong>${maxKm} km</strong> (${semGpsCount} anúncio${semGpsCount === 1 ? '' : 's'} sem coordenadas oculto${semGpsCount === 1 ? '' : 's'}).</span>
+          <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="document.getElementById('radiusSelect').value='all'; renderVitrine();">Ver Todo Brasil</button>
+        `;
+      } else {
+        hintBar.style.display = 'none';
+        hintBar.innerHTML = '';
+      }
+
+      const filtrados = enriched.filter(a => {
         const cat = (a.categoria || '').toLowerCase();
         const matchCat = activeCategory === 'todos' || cat.includes(activeCategory);
         const matchText = !q ||
@@ -1350,7 +1458,7 @@
           (a.madeira || '').toLowerCase().includes(q) ||
           (a.cidade || '').toLowerCase().includes(q);
         const matchFav = sort !== 'favoritos' || favIds.has(String(a.id));
-        const matchVid = sort !== 'video' || (a.video_url && a.video_url.trim().length > 5);
+        const matchVid = sort !== 'video' || Boolean(safeHttpUrl(a.video_url));
         const matchRadius = !userCoords || !maxKm || (a._dist !== null && a._dist <= maxKm);
         return matchCat && matchText && matchFav && matchVid && matchRadius;
       });
@@ -1360,7 +1468,7 @@
       if (sort === 'proximo') filtrados.sort((a, b) => (a._dist ?? 99999) - (b._dist ?? 99999));
 
       document.getElementById('resultsCount').textContent = `${filtrados.length} resultado${filtrados.length === 1 ? '' : 's'}`;
-      updateKPIs(userCoords ? filtrados.length : null);
+      updateKPIs(proximosNoRaio);
 
       if (!filtrados.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
@@ -1371,33 +1479,47 @@
       }
 
       grid.innerHTML = filtrados.map(a => {
+        const idSafe = esc(a.id);
         const taxa = Number(a.preco || 0) * 0.05;
-        const temVideo = a.video_url && a.video_url.trim().length > 5;
+        const temVideo = Boolean(safeHttpUrl(a.video_url));
         const isFav = favIds.has(String(a.id));
+        const isOwner = isListingOwner(a);
+        const isReservado = (a.status || '').toLowerCase() === 'reservado';
         const therm = getPriceThermometer(a);
         const distBadge = a._dist !== null
           ? `<span class="badge-dist"><i data-lucide="map-pin" style="width:11px;height:11px;color:var(--yellow-400);"></i> ${a._dist.toFixed(1)} km</span>`
           : (a.cidade ? `<span class="badge-dist"><i data-lucide="map-pin" style="width:11px;height:11px;"></i> ${esc(a.cidade)}</span>` : '');
 
+        const actionsHtml = isOwner
+          ? `<span class="status-pill status-neutro" style="width:100%;text-align:center;padding:9px;">Seu anúncio</span>`
+          : isReservado
+            ? `<span class="status-pill status-custodia" style="width:100%;text-align:center;padding:9px;">Reservado em Escrow</span>`
+            : `
+              <button class="btn btn-gold" onclick="reservarEscrow('${idSafe}')"><i data-lucide="lock" style="width:14px;height:14px;"></i> Reservar</button>
+              <button class="btn btn-soft" onclick="openOfertaModal('${idSafe}')" title="Enviar contraproposta">Ofertar</button>
+              <button class="btn btn-outline btn-icon" onclick="openDenunciaModal('${idSafe}')" title="Denunciar"><i data-lucide="flag" style="width:15px;height:15px;color:var(--muted);"></i></button>
+            `;
+
         return `
           <article class="card">
-            <div class="card-media" onclick="openDetailModal('${a.id}')">
+            <div class="card-media" onclick="openDetailModal('${idSafe}')">
               <img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" loading="lazy" />
               <span class="badge-cat">${esc(a.categoria || 'Instrumento')}</span>
-              <button class="fav-btn ${isFav ? 'saved' : ''}" onclick="toggleFav('${a.id}', event)">
+              <button class="fav-btn ${isFav ? 'saved' : ''}" aria-label="Favoritar" onclick="toggleFav('${idSafe}', event)">
                 <i data-lucide="heart" style="width:15px;height:15px;${isFav ? 'fill:currentColor;' : ''}"></i>
               </button>
-              ${temVideo ? `<button class="badge-sound" onclick="openVideoModal('${esc(a.titulo)}','${esc(a.video_url)}',event)"><i data-lucide="play" style="width:12px;height:12px;"></i> Ouvir som</button>` : ''}
+              ${temVideo ? `<button class="badge-sound" onclick="openVideoModalById('${idSafe}', event)"><i data-lucide="play" style="width:12px;height:12px;"></i> Ouvir som</button>` : ''}
               ${distBadge}
             </div>
             <div class="card-body">
-              <div class="card-title-row" onclick="openDetailModal('${a.id}')">
+              <div class="card-title-row" onclick="openDetailModal('${idSafe}')">
                 <h3 class="card-title">${esc(a.titulo)}</h3>
               </div>
               <div class="specs-row">
                 ${a.marca_luthier ? `<span class="spec-tag">${esc(a.marca_luthier)}</span>` : ''}
                 ${a.madeira ? `<span class="spec-tag">${esc(a.madeira)}</span>` : ''}
                 ${a.numero_serie ? `<span class="spec-tag verified"><i data-lucide="badge-check" style="width:11px;height:11px;"></i> Série OK</span>` : ''}
+                ${isReservado ? `<span class="spec-tag deal">Em Escrow</span>` : ''}
                 ${therm ? `<span class="spec-tag ${therm.cls}">${therm.label}</span>` : ''}
               </div>
               <p class="card-desc">${esc(a.descricao || 'Instrumento protegido com custódia CLV Pay.')}</p>
@@ -1405,11 +1527,7 @@
                 <span class="price">${brl(a.preco)}</span>
                 <span class="escrow-hint"><i data-lucide="shield" style="width:12px;height:12px;"></i> ${brl(taxa)}</span>
               </div>
-              <div class="card-actions">
-                <button class="btn btn-gold" onclick="reservarEscrow('${a.id}')"><i data-lucide="lock" style="width:14px;height:14px;"></i> Reservar</button>
-                <button class="btn btn-soft" onclick="openOfertaModal('${a.id}')" title="Enviar contraproposta">Ofertar</button>
-                <button class="btn btn-outline btn-icon" onclick="openDenunciaModal('${a.id}')" title="Denunciar"><i data-lucide="flag" style="width:15px;height:15px;color:var(--muted);"></i></button>
-              </div>
+              <div class="card-actions">${actionsHtml}</div>
             </div>
           </article>
         `;
@@ -1419,41 +1537,66 @@
 
     function renderSonoridade() {
       const wrap = document.getElementById('sonoridadeGrid');
-      const vids = allAnuncios.filter(a => a.video_url && a.video_url.trim().length > 5);
+      const vids = allAnuncios.filter(a => safeHttpUrl(a.video_url));
       if (!vids.length) {
         wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p style="margin-bottom:12px;">Nenhum vídeo de sonoridade publicado ainda.</p><button class="btn btn-primary" onclick="switchTab('criar')">Publicar primeiro vídeo</button></div>`;
         return;
       }
-      wrap.innerHTML = vids.map(a => `
-        <article class="video-card">
-          <div class="video-frame">${buildVideoEmbed(a.video_url)}</div>
-          <div style="padding:14px;">
-            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-              <strong>${esc(a.titulo)}</strong><strong style="color:var(--green-950);">${brl(a.preco)}</strong>
+      wrap.innerHTML = vids.map(a => {
+        const idSafe = esc(a.id);
+        const isOwner = isListingOwner(a);
+        const isReservado = (a.status || '').toLowerCase() === 'reservado';
+        return `
+          <article class="video-card">
+            <div class="video-frame">${buildVideoEmbed(a.video_url)}</div>
+            <div style="padding:14px;">
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <strong>${esc(a.titulo)}</strong><strong style="color:var(--green-950);">${brl(a.preco)}</strong>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                ${isOwner
+                  ? `<span class="status-pill status-neutro" style="width:100%;text-align:center;padding:8px;">Seu anúncio</span>`
+                  : isReservado
+                    ? `<span class="status-pill status-custodia" style="width:100%;text-align:center;padding:8px;">Reservado em Escrow</span>`
+                    : `<button class="btn btn-gold" style="flex:1;" onclick="reservarEscrow('${idSafe}')">Reservar Escrow</button><button class="btn btn-soft" onclick="openOfertaModal('${idSafe}')">Ofertar</button>`}
+              </div>
             </div>
-            <div style="display:flex; gap:8px; margin-top:10px;">
-              <button class="btn btn-gold" style="flex:1;" onclick="reservarEscrow('${a.id}')">Reservar Escrow</button>
-              <button class="btn btn-soft" onclick="openOfertaModal('${a.id}')">Ofertar</button>
-            </div>
-          </div>
-        </article>
-      `).join('');
+          </article>
+        `;
+      }).join('');
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function closeVideoModal() { document.getElementById('videoModalBody').innerHTML = ''; closeModal('modalVideo'); }
     function closeDetailModal() { document.getElementById('detailModalContent').innerHTML = ''; closeModal('modalDetail'); }
-    function openVideoModal(title, url, ev) {
+
+    function openVideoModalById(id, ev) {
       if (ev) ev.stopPropagation();
-      document.getElementById('videoModalTitle').textContent = `Sonoridade · ${title}`;
-      document.getElementById('videoModalBody').innerHTML = buildVideoEmbed(url);
+      const a = allAnuncios.find(x => String(x.id) === String(id));
+      if (!a || !safeHttpUrl(a.video_url)) return;
+      document.getElementById('videoModalTitle').textContent = `Sonoridade · ${a.titulo || 'Instrumento'}`;
+      document.getElementById('videoModalBody').innerHTML = buildVideoEmbed(a.video_url);
       document.getElementById('modalVideo').classList.add('open');
     }
 
     function openDetailModal(id) {
       const a = allAnuncios.find(x => String(x.id) === String(id));
       if (!a) return;
+      const idSafe = esc(a.id);
+      const isOwner = isListingOwner(a);
+      const isReservado = (a.status || '').toLowerCase() === 'reservado';
       const dist = userCoords ? calcDistKm(userCoords.lat, userCoords.lng, a.latitude, a.longitude) : null;
+
+      const footerActions = isOwner
+        ? `<span class="status-pill status-neutro" style="padding:9px 14px;">Este instrumento pertence à sua conta</span>`
+        : isReservado
+          ? `<span class="status-pill status-custodia" style="padding:9px 14px;">Instrumento reservado em custódia Escrow</span>`
+          : `
+            <button class="btn btn-gold" style="flex:1;" onclick="closeDetailModal(); reservarEscrow('${idSafe}')">Reservar com Escrow</button>
+            <button class="btn btn-soft" onclick="closeDetailModal(); openOfertaModal('${idSafe}')">Fazer Oferta</button>
+            <button class="btn btn-outline" onclick="closeDetailModal(); openDenunciaModal('${idSafe}')">Denunciar</button>
+          `;
+
       document.getElementById('detailModalContent').innerHTML = `
         <img class="detail-hero-img" src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" />
         <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:10px;">
@@ -1470,20 +1613,18 @@
           ${a.numero_serie ? `<span class="spec-tag verified">Nº Série: ${esc(a.numero_serie)}</span>` : ''}
         </div>
         <p style="font-size:13.5px; color:var(--text-sec); line-height:1.55; margin-bottom:16px;">${esc(a.descricao || '')}</p>
-        ${a.video_url ? `<div class="video-frame" style="border-radius:12px; overflow:hidden; margin-bottom:16px;">${buildVideoEmbed(a.video_url)}</div>` : ''}
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-gold" style="flex:1;" onclick="closeDetailModal(); reservarEscrow('${a.id}')">Reservar com Escrow</button>
-          <button class="btn btn-soft" onclick="closeDetailModal(); openOfertaModal('${a.id}')">Fazer Oferta</button>
-          <button class="btn btn-outline" onclick="closeDetailModal(); openDenunciaModal('${a.id}')">Denunciar</button>
-        </div>
+        ${safeHttpUrl(a.video_url) ? `<div class="video-frame" style="border-radius:12px; overflow:hidden; margin-bottom:16px;">${buildVideoEmbed(a.video_url)}</div>` : ''}
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">${footerActions}</div>
       `;
       document.getElementById('modalDetail').classList.add('open');
       refreshIcons();
     }
 
     function openOfertaModal(id) {
+      if (!requireUser()) return;
       const a = allAnuncios.find(x => String(x.id) === String(id));
       if (!a) return;
+      if (isListingOwner(a)) return showToast('Você não pode enviar oferta para o seu próprio anúncio.', true);
       document.getElementById('ofertaAnuncioId').value = a.id;
       document.getElementById('ofertaSubtitle').textContent = `${a.titulo} · Preço pedido: ${brl(a.preco)}`;
       document.getElementById('ofertaValor').value = Math.round(Number(a.preco || 0) * 0.9);
@@ -1492,23 +1633,26 @@
     }
 
     async function enviarOferta() {
+      if (!requireUser()) return;
       const anuncio_id = document.getElementById('ofertaAnuncioId').value;
       const valor_oferta = Number(document.getElementById('ofertaValor').value);
       const mensagem = document.getElementById('ofertaMsg').value.trim();
-      if (!valor_oferta || valor_oferta < 10) return showToast('Informe um valor válido.', true);
-      const { error } = await sb.from('ofertas').insert([{ anuncio_id, comprador_id: currentUser.id, valor_oferta, mensagem }]);
+      if (!valor_oferta || valor_oferta < 10) return showToast('Informe um valor válido (mínimo R$ 10).', true);
+      const { error } = await sb.from('ofertas').insert([{ anuncio_id, comprador_id: currentUser.id, valor_oferta, mensagem, status: 'pendente' }]);
       if (error) return showToast(`Erro: ${error.message}`, true);
       closeModal('modalOferta');
       showToast(`Proposta de ${brl(valor_oferta)} enviada ao vendedor!`);
     }
 
     function openFeedbackModal() {
+      if (!requireUser()) return;
       document.getElementById('fbAssunto').value = '';
       document.getElementById('fbMensagem').value = '';
       document.getElementById('modalFeedback').classList.add('open');
     }
 
     async function enviarFeedback() {
+      if (!requireUser()) return;
       const tipo = document.getElementById('fbTipo').value;
       const assunto = document.getElementById('fbAssunto').value.trim();
       const mensagem = document.getElementById('fbMensagem').value.trim();
@@ -1532,17 +1676,45 @@
       const k = String(id);
       if (favIds.has(k)) { favIds.delete(k); showToast('Removido dos favoritos.'); }
       else { favIds.add(k); showToast('Salvo nos favoritos!'); }
-      localStorage.setItem('clv_favs', JSON.stringify([...favIds]));
+      try { localStorage.setItem('clv_favs', JSON.stringify([...favIds])); } catch (_) {}
       renderVitrine();
+    }
+
+    function clearPhotoPreview() {
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+      document.getElementById('photoPreviewImg').src = '';
+      document.getElementById('photoPreviewWrap').style.display = 'none';
+    }
+
+    function validateImageFile(file) {
+      if (!file) return 'Selecione uma foto para o anúncio.';
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        return 'Formato inválido. Envie apenas JPG, PNG ou WebP.';
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        return 'A foto excede o limite de 5 MB.';
+      }
+      return null;
     }
 
     function previewFoto(ev) {
       const f = ev.target.files[0];
-      const w = document.getElementById('photoPreviewWrap');
-      if (!f) { w.style.display = 'none'; return; }
-      document.getElementById('photoPreviewImg').src = URL.createObjectURL(f);
-      w.style.display = 'block';
+      if (!f) { clearPhotoPreview(); return; }
+      const err = validateImageFile(f);
+      if (err) {
+        ev.target.value = '';
+        clearPhotoPreview();
+        return showToast(err, true);
+      }
+      clearPhotoPreview();
+      currentPreviewUrl = URL.createObjectURL(f);
+      document.getElementById('photoPreviewImg').src = currentPreviewUrl;
+      document.getElementById('photoPreviewWrap').style.display = 'block';
     }
+
     function calcEscrowPreview() {
       const v = Number(document.getElementById('preco').value || 0);
       document.getElementById('calcTaxa').textContent = brl(v * 0.05);
@@ -1551,15 +1723,32 @@
 
     async function publicarAnuncio(e) {
       e.preventDefault();
+      if (!requireUser()) return;
+
+      const file = document.getElementById('fotoFile').files[0];
+      const fileErr = validateImageFile(file);
+      if (fileErr) return showToast(fileErr, true);
+
+      const rawVideoUrl = document.getElementById('videoUrl').value.trim();
+      const validVideoUrl = rawVideoUrl ? safeHttpUrl(rawVideoUrl) : null;
+      if (rawVideoUrl && !validVideoUrl) {
+        return showToast('Informe uma URL de vídeo válida (http:// ou https://).', true);
+      }
+
       const btn = document.getElementById('btnPublicar');
-      btn.disabled = true; btn.textContent = 'Publicando...';
+      btn.disabled = true;
+      btn.textContent = 'Publicando...';
+      let uploadedPath = null;
       try {
-        const file = document.getElementById('fotoFile').files[0];
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-        const path = `${currentUser.id}/${Date.now()}.${ext}`;
-        const { error: upErr } = await sb.storage.from(BUCKET_FOTOS).upload(path, file);
+        const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+        const ext = extMap[file.type] || 'jpg';
+        uploadedPath = `${currentUser.id}/${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from(BUCKET_FOTOS).upload(uploadedPath, file, {
+          contentType: file.type,
+          upsert: false
+        });
         if (upErr) throw upErr;
-        const { data: pub } = sb.storage.from(BUCKET_FOTOS).getPublicUrl(path);
+        const { data: pub } = sb.storage.from(BUCKET_FOTOS).getPublicUrl(uploadedPath);
 
         const lat = document.getElementById('formLat').value ? Number(document.getElementById('formLat').value) : (userCoords?.lat ?? null);
         const lng = document.getElementById('formLng').value ? Number(document.getElementById('formLng').value) : (userCoords?.lng ?? null);
@@ -1576,16 +1765,23 @@
           longitude: lng,
           preco: Number(document.getElementById('preco').value),
           descricao: document.getElementById('descricao').value.trim(),
-          video_url: document.getElementById('videoUrl').value.trim() || null,
+          video_url: validVideoUrl,
           foto_url: pub.publicUrl,
           vendedor_id: currentUser.id,
           owner_id: currentUser.id,
           status: 'ativo'
         }]);
-        if (insErr) throw insErr;
+        if (insErr) {
+          if (uploadedPath) await sb.storage.from(BUCKET_FOTOS).remove([uploadedPath]).catch(() => {});
+          throw insErr;
+        }
 
         document.getElementById('formAnuncio').reset();
-        document.getElementById('photoPreviewWrap').style.display = 'none';
+        document.getElementById('formLat').value = '';
+        document.getElementById('formLng').value = '';
+        document.getElementById('btnGeoFormLabel').textContent = 'Usar minha localização GPS';
+        clearPhotoPreview();
+        calcEscrowPreview();
         showToast('Instrumento publicado!');
         await loadAnuncios();
         switchTab('explorar');
@@ -1599,112 +1795,242 @@
     }
 
     async function reservarEscrow(anuncioId) {
+      if (!requireUser()) return;
       const a = allAnuncios.find(x => String(x.id) === String(anuncioId));
       if (!a) return;
-      const val = Number(a.preco || 0);
-      const taxa = Number((val * 0.05).toFixed(2));
-      const pin = String(Math.floor(1000 + Math.random() * 9000));
-      const { error } = await sb.from('pedidos_escrow').insert([{
-        anuncio_id: a.id, comprador_id: currentUser.id,
-        vendedor_id: a.vendedor_id || a.owner_id || currentUser.id,
-        valor_total: val, valor_instrumento: val,
-        taxa_chave: taxa, taxa_escrow: taxa,
-        valor_liquido: Number((val - taxa).toFixed(2)),
-        pin_entrega: pin, status: 'em_escrow'
-      }]);
-      if (error) return showToast(`Erro: ${error.message}`, true);
-      showToast(`Pedido em custódia! PIN: ${pin}`);
+      if (isListingOwner(a)) return showToast('Você não pode reservar seu próprio anúncio.', true);
+      if ((a.status || '').toLowerCase() === 'reservado') return showToast('Este instrumento já está reservado.', true);
+
+      const { data, error } = await sb.rpc('criar_pedido_escrow', { p_anuncio_id: String(a.id) });
+      if (error) {
+        if (isMissingRpcError(error)) {
+          return showToast('Escrow seguro ainda não configurado no banco. Execute supabase/security_and_escrow.sql no Supabase.', true);
+        }
+        return showToast(`Erro ao reservar: ${error.message}`, true);
+      }
+      const pedido = Array.isArray(data) ? data[0] : data;
+      const pin = pedido?.pin_entrega || '';
+      showToast(pin ? `Pedido em custódia! Seu PIN de entrega: ${pin}` : 'Pedido criado em custódia!');
+      await loadAnuncios();
       switchTab('acervo');
     }
 
     function switchAcervoSub(sub) {
-      document.getElementById('acervoPedidosWrap').style.display = sub === 'pedidos' ? 'block' : 'none';
-      document.getElementById('acervoMeusWrap').style.display = sub === 'meus' ? 'block' : 'none';
-      document.getElementById('sub-pedidos').className = sub === 'pedidos' ? 'btn btn-primary' : 'btn btn-outline';
-      document.getElementById('sub-meus').className = sub === 'meus' ? 'btn btn-primary' : 'btn btn-outline';
+      ['pedidos', 'ofertas', 'meus'].forEach(s => {
+        const cap = s.charAt(0).toUpperCase() + s.slice(1);
+        document.getElementById(`acervo${cap}Wrap`).style.display = sub === s ? 'block' : 'none';
+        document.getElementById(`sub-${s}`).className = sub === s ? 'btn btn-primary' : 'btn btn-outline';
+      });
     }
 
     async function loadAcervo() {
+      if (!requireUser()) return;
       const pedidosWrap = document.getElementById('acervoPedidosWrap');
+      const ofertasWrap = document.getElementById('acervoOfertasWrap');
       const meusWrap = document.getElementById('acervoMeusWrap');
-      const { data: pedidos } = await sb.from('pedidos_escrow').select('*')
-        .or(`comprador_id.eq.${currentUser.id},vendedor_id.eq.${currentUser.id}`)
-        .order('created_at', { ascending: false });
 
-      if (!pedidos || !pedidos.length) {
+      // 1. Pedidos Escrow (prefere RPC segura que oculta PIN do vendedor no servidor)
+      let pedidos = [];
+      let pedidosErr = null;
+      let usingLegacyRead = false;
+
+      const rpcRes = await sb.rpc('obter_meus_pedidos_escrow');
+      if (!rpcRes.error) {
+        pedidos = rpcRes.data || [];
+      } else if (isMissingRpcError(rpcRes.error)) {
+        usingLegacyRead = true;
+        const legacyRes = await sb.from('pedidos_escrow').select('*')
+          .or(`comprador_id.eq.${currentUser.id},vendedor_id.eq.${currentUser.id}`)
+          .order('created_at', { ascending: false });
+        pedidos = legacyRes.data || [];
+        pedidosErr = legacyRes.error;
+      } else {
+        pedidosErr = rpcRes.error;
+      }
+
+      if (pedidosErr) {
+        pedidosWrap.innerHTML = `<div class="empty-state">Erro ao carregar pedidos Escrow: ${esc(pedidosErr.message)}</div>`;
+      } else if (!pedidos.length) {
         pedidosWrap.innerHTML = `<div class="empty-state">Nenhum pedido em custódia ainda.</div>`;
       } else {
-        pedidosWrap.innerHTML = pedidos.map(p => {
+        const legacyNotice = usingLegacyRead
+          ? `<div class="geo-hint-bar"><span>Aviso técnico: execute <strong>supabase/security_and_escrow.sql</strong> no Supabase para ativar validação de PIN no servidor.</span></div>`
+          : '';
+        pedidosWrap.innerHTML = legacyNotice + pedidos.map(p => {
           const a = allAnuncios.find(x => String(x.id) === String(p.anuncio_id));
           const titulo = a ? a.titulo : `Instrumento #${String(p.anuncio_id || '').slice(0, 6)}`;
-          const done = p.status === 'concluido';
-          const pin = p.pin_entrega || p.pin_retirada || '----';
-          const val = p.valor_total || p.valor_instrumento || 0;
+          const st = (p.status || 'em_escrow').toLowerCase();
+          const isComprador = p.comprador_id === currentUser.id;
+          const isVendedor = p.vendedor_id === currentUser.id && !isComprador;
+          const val = Number(p.valor_total || p.valor_instrumento || 0);
+          const taxa = Number(p.taxa_chave || p.taxa_escrow || (val * 0.05));
+          const pill = st === 'concluido'
+            ? '<span class="status-pill status-concluido">Liberado</span>'
+            : st === 'cancelado'
+              ? '<span class="status-pill status-cancelado">Estornado</span>'
+              : '<span class="status-pill status-custodia">Em Custódia</span>';
+          const rolePill = isComprador
+            ? '<span class="status-pill status-neutro">Compra</span>'
+            : '<span class="status-pill status-neutro">Venda</span>';
+
+          const pinHtml = isComprador && p.pin_entrega
+            ? `<div class="pin-wrap" title="Informe este PIN ao vendedor somente ao receber o instrumento"><span style="font-size:11px;color:#713f12;font-weight:600;">Seu PIN:</span><span class="pin-code">${esc(p.pin_entrega)}</span></div>`
+            : '';
+          const validateBtn = isVendedor && st === 'em_escrow'
+            ? `<button class="btn btn-primary" onclick="openPinModal('${esc(p.id)}')">Validar PIN</button>`
+            : '';
+
           return `
             <div class="order-card">
               <div>
-                <div style="display:flex; align-items:center; gap:7px; margin-bottom:4px;">
+                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px;">
                   <strong>${esc(titulo)}</strong>
-                  <span class="status-pill ${done ? 'status-concluido' : 'status-custodia'}">${done ? 'Liberado' : 'Em Custódia'}</span>
+                  ${rolePill}
+                  ${pill}
                 </div>
-                <div style="font-size:12.5px; color:var(--muted);">Valor: <strong>${brl(val)}</strong> · Taxa 5%: ${brl(val * 0.05)}</div>
+                <div style="font-size:12.5px; color:var(--muted);">Valor: <strong>${brl(val)}</strong> · Taxa 5%: ${brl(taxa)}</div>
+                ${isComprador && st === 'em_escrow' ? '<div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Forneça o PIN ao vendedor apenas após conferir o instrumento pessoalmente.</div>' : ''}
               </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <div class="pin-wrap"><span class="pin-code">${esc(pin)}</span></div>
-                ${!done ? `<button class="btn btn-primary" onclick="openPinModal('${p.id}','${esc(pin)}')">Validar PIN</button>` : ''}
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                ${pinHtml}
+                ${validateBtn}
               </div>
             </div>
           `;
         }).join('');
       }
 
-      const meus = allAnuncios.filter(a => a.vendedor_id === currentUser.id || a.owner_id === currentUser.id);
+      // 2. Ofertas (recebidas nos anúncios do vendedor + enviadas pelo comprador)
+      const meus = allAnuncios.filter(a => isListingOwner(a));
+      const meusIds = new Set(meus.map(a => String(a.id)));
+      const { data: ofertasData, error: ofertasErr } = await sb.from('ofertas').select('*').order('created_at', { ascending: false });
+      if (ofertasErr) {
+        ofertasWrap.innerHTML = `<div class="empty-state">Erro ao carregar ofertas: ${esc(ofertasErr.message)}</div>`;
+      } else {
+        const minhasOfertas = (ofertasData || []).filter(o => o.comprador_id === currentUser.id || meusIds.has(String(o.anuncio_id)));
+        if (!minhasOfertas.length) {
+          ofertasWrap.innerHTML = `<div class="empty-state">Nenhuma oferta enviada ou recebida ainda.</div>`;
+        } else {
+          ofertasWrap.innerHTML = minhasOfertas.map(o => {
+            const a = allAnuncios.find(x => String(x.id) === String(o.anuncio_id));
+            const titulo = a ? a.titulo : `Anúncio #${String(o.anuncio_id || '').slice(0, 6)}`;
+            const souVendedor = meusIds.has(String(o.anuncio_id)) && o.comprador_id !== currentUser.id;
+            const st = (o.status || 'pendente').toLowerCase();
+            const pill = st === 'aceita'
+              ? '<span class="status-pill status-concluido">Aceita</span>'
+              : st === 'recusada'
+                ? '<span class="status-pill status-cancelado">Recusada</span>'
+                : '<span class="status-pill status-custodia">Pendente</span>';
+            const rolePill = souVendedor
+              ? '<span class="status-pill status-neutro">Recebida</span>'
+              : '<span class="status-pill status-neutro">Enviada</span>';
+            return `
+              <div class="order-card">
+                <div>
+                  <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px;">
+                    <strong>${esc(titulo)}</strong>
+                    ${rolePill}
+                    ${pill}
+                  </div>
+                  <div style="font-size:13px; color:var(--green-900); font-weight:700;">Proposta: ${brl(o.valor_oferta)}</div>
+                  ${o.mensagem ? `<div style="font-size:12.5px; color:var(--muted); margin-top:4px;">"${esc(o.mensagem)}"</div>` : ''}
+                </div>
+                ${souVendedor && st === 'pendente' ? `
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn btn-primary" onclick="responderOferta('${esc(o.id)}','aceita')">Aceitar</button>
+                    <button class="btn btn-danger-soft" onclick="responderOferta('${esc(o.id)}','recusada')">Recusar</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 3. Meus Anúncios
       meusWrap.innerHTML = !meus.length
         ? `<div class="empty-state">Você ainda não publicou instrumentos.</div>`
         : `<div class="grid">${meus.map(a => `
             <article class="card">
-              <div class="card-media" style="height:155px;"><img src="${esc(getFotoUrl(a))}" alt="" /></div>
+              <div class="card-media" style="height:155px;"><img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" /></div>
               <div class="card-body">
                 <strong>${esc(a.titulo)}</strong>
                 <strong style="color:var(--green-950); margin:6px 0 10px;">${brl(a.preco)}</strong>
-                <button class="btn btn-danger-soft" onclick="openDeleteModal('${a.id}')">Remover anúncio</button>
+                <button class="btn btn-danger-soft" onclick="openDeleteModal('${esc(a.id)}')">Remover anúncio</button>
               </div>
             </article>
           `).join('')}</div>`;
       refreshIcons();
     }
 
-    function openPinModal(id, pin) {
-      document.getElementById('pinPedidoId').value = id;
-      document.getElementById('pinEsperado').value = pin;
-      document.getElementById('pinInput').value = '';
-      document.getElementById('modalPin').classList.add('open');
-    }
-    async function executarValidacaoPin() {
-      const id = document.getElementById('pinPedidoId').value;
-      const esperado = document.getElementById('pinEsperado').value;
-      if (document.getElementById('pinInput').value.trim() !== String(esperado).trim()) return showToast('PIN incorreto!', true);
-      const { error } = await sb.from('pedidos_escrow').update({ status: 'concluido' }).eq('id', id);
-      if (error) return showToast(`Erro: ${error.message}`, true);
-      closeModal('modalPin');
-      showToast('PIN validado! Pagamento liberado.');
+    async function responderOferta(ofertaId, novoStatus) {
+      if (!requireUser()) return;
+      const { error } = await sb.rpc('responder_oferta', { p_oferta_id: ofertaId, p_status: novoStatus });
+      if (error) {
+        if (isMissingRpcError(error)) {
+          return showToast('Execute supabase/security_and_escrow.sql no Supabase para responder ofertas com segurança.', true);
+        }
+        return showToast(`Erro: ${error.message}`, true);
+      }
+      showToast(novoStatus === 'aceita' ? 'Oferta aceita!' : 'Oferta recusada.');
       loadAcervo();
     }
+
+    function openPinModal(id) {
+      document.getElementById('pinPedidoId').value = id;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('modalPin').classList.add('open');
+      setTimeout(() => document.getElementById('pinInput').focus(), 50);
+    }
+
+    async function executarValidacaoPin(e) {
+      if (e) e.preventDefault();
+      if (!requireUser()) return;
+      const id = document.getElementById('pinPedidoId').value;
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!/^\d{4}$/.test(pin)) return showToast('Digite um PIN válido de 4 dígitos.', true);
+
+      const btn = document.getElementById('btnValidarPin');
+      btn.disabled = true;
+      btn.textContent = 'Validando...';
+      try {
+        const { error } = await sb.rpc('validar_pin_escrow', { p_pedido_id: id, p_pin: pin });
+        if (error) {
+          if (isMissingRpcError(error)) {
+            return showToast('Validação segura não instalada no banco. Execute supabase/security_and_escrow.sql no Supabase.', true);
+          }
+          return showToast(error.message || 'PIN incorreto ou não autorizado.', true);
+        }
+        closeModal('modalPin');
+        showToast('PIN validado no servidor! Pagamento liberado.');
+        await loadAnuncios();
+        loadAcervo();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar e liberar Escrow';
+      }
+    }
+
     function openDeleteModal(id) { document.getElementById('deleteAnuncioId').value = id; document.getElementById('modalDelete').classList.add('open'); }
     async function executarRemocaoAnuncio() {
+      if (!requireUser()) return;
       const id = document.getElementById('deleteAnuncioId').value;
       const { error } = await sb.from('anuncios').delete().eq('id', id);
       if (error) return showToast(`Erro: ${error.message}`, true);
       closeModal('modalDelete');
       showToast('Anúncio removido.');
-      await loadAnuncios(); loadAcervo();
+      await loadAnuncios();
+      loadAcervo();
     }
+
     function openDenunciaModal(id) {
+      if (!requireUser()) return;
       document.getElementById('denunciaAnuncioId').value = id;
       document.getElementById('denunciaMotivo').value = '';
       document.getElementById('modalDenuncia').classList.add('open');
     }
     async function enviarDenuncia() {
+      if (!requireUser()) return;
       const anuncio_id = document.getElementById('denunciaAnuncioId').value;
       const motivo = document.getElementById('denunciaMotivo').value.trim();
       if (!motivo) return showToast('Descreva o motivo.', true);
@@ -1714,7 +2040,36 @@
       showToast('Denúncia registrada!');
     }
 
-    refreshIcons();
+    // Fechar qualquer modal aberto com a tecla Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeVideoModal();
+      closeDetailModal();
+      ['modalOferta', 'modalFeedback', 'modalPin', 'modalDelete', 'modalDenuncia'].forEach(closeModal);
+    });
+
+    async function initApp() {
+      refreshIcons();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+      }
+
+      const { data } = await sb.auth.getUser();
+      if (data?.user) {
+        enterAppWithUser(data.user);
+      }
+
+      sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT') {
+          currentUser = null;
+          showView('landing');
+        } else if (session?.user && !currentUser) {
+          enterAppWithUser(session.user);
+        }
+      });
+    }
+
+    initApp();
   </script>
 </body>
 </html>

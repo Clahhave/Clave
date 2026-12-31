@@ -2,12 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#092917" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <title>CLV · Clave — Painel Administrativo Restrito</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -238,9 +240,19 @@
     #toast {
       position: fixed; top: 70px; right: 16px; z-index: 90;
       background: var(--green-950); color: #fff; padding: 11px 16px; border-radius: 10px;
-      font-size: 13px; font-weight: 600; border-left: 4px solid var(--yellow-400); display: none;
+      font-size: 13px; font-weight: 600; border-left: 4px solid var(--yellow-400); display: none; max-width: 360px;
     }
     #toast.error { background: var(--danger); border-left-color: #fecaca; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);
+      z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 18px; width: 100%; max-width: 420px;
+      padding: 24px; box-shadow: var(--shadow-md);
+    }
 
     @media (min-width: 900px) {
       .sidebar { display: flex; }
@@ -269,9 +281,11 @@
 
       <div id="gateError" style="display:none; background:#fef2f2; color:var(--danger); font-size:12.5px; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:14px;"></div>
 
-      <div class="form-group"><label>E-mail do Administrador</label><input id="adminEmail" type="email" placeholder="clahhve@gmail.com" /></div>
-      <div class="form-group"><label>Senha</label><input id="adminPass" type="password" placeholder="••••••••" /></div>
-      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="doAdminLogin()">Entrar no Painel Admin</button>
+      <form id="adminLoginForm" onsubmit="doAdminLogin(event)">
+        <div class="form-group"><label for="adminEmail">E-mail do Administrador</label><input id="adminEmail" type="email" autocomplete="email" required placeholder="admin@clave.app" /></div>
+        <div class="form-group"><label for="adminPass">Senha</label><input id="adminPass" type="password" autocomplete="current-password" required placeholder="••••••••" /></div>
+        <button id="btnAdminLogin" type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Entrar no Painel Admin</button>
+      </form>
     </div>
   </div>
 
@@ -343,8 +357,9 @@
             <div class="kpi-val" id="kpiGmv">R$ 0,00</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">Receita Líquida Clave (5%)</span><div class="kpi-ico yellow"><i data-lucide="trending-up"></i></div></div>
+            <div class="kpi-top"><span class="kpi-lbl">Receita Realizada (5%)</span><div class="kpi-ico yellow"><i data-lucide="trending-up"></i></div></div>
             <div class="kpi-val" id="kpiReceita" style="color:var(--green-900);">R$ 0,00</div>
+            <div class="kpi-lbl" id="kpiReceitaPrevista">Prevista em custódia: R$ 0,00</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-top"><span class="kpi-lbl">Em Custódia (PIN Pendente)</span><div class="kpi-ico"><i data-lucide="lock"></i></div></div>
@@ -442,17 +457,27 @@
     </nav>
   </div>
 
+  <!-- Modal de Confirmação para Ações Críticas -->
+  <div id="modalConfirm" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal">
+      <h3 id="confirmTitle" style="font-size:17px; font-weight:800; color:var(--green-950); margin-bottom:8px;">Confirmar ação</h3>
+      <p id="confirmMessage" style="font-size:13px; color:var(--text-sec); line-height:1.5; margin-bottom:18px;"></p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeConfirmModal()">Cancelar</button>
+        <button id="btnConfirmAction" type="button" class="btn btn-danger-soft" style="flex:1;" onclick="runPendingAction()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
     const BUCKET_FOTOS = 'anuncios-fotos';
 
-    // LISTA DE E-MAILS AUTORIZADOS NO PAINEL ADMIN
-    const ADMIN_EMAILS = ['clahhve@gmail.com', 'diascamiloch@gmail.com'];
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let pedidos = [], anuncios = [], denuncias = [], feedbacks = [], ofertas = [];
+    let pendingConfirmAction = null;
 
     const TITLES = {
       financeiro: 'Faturamento & Custódia Escrow',
@@ -463,54 +488,109 @@
     };
 
     function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
-    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+
+    function isMissingRpcError(err) {
+      if (!err) return false;
+      const msg = String(err.message || '');
+      return err.code === 'PGRST202' || err.code === '42883' || msg.includes('Could not find the function');
+    }
+
     function showToast(msg, isErr = false) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.className = isErr ? 'error' : ''; el.style.display = 'block';
-      clearTimeout(window._t); window._t = setTimeout(() => { el.style.display = 'none'; }, 3800);
+      clearTimeout(window._t); window._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
     }
 
-    function isAuthorizedAdmin(user) {
-      if (!user || !user.email) return false;
-      return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
+    function openConfirmModal({ title, message, confirmLabel = 'Confirmar', danger = true, onConfirm }) {
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const btn = document.getElementById('btnConfirmAction');
+      btn.textContent = confirmLabel;
+      btn.className = danger ? 'btn btn-danger-soft' : 'btn btn-primary';
+      document.getElementById('modalConfirm').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      document.getElementById('modalConfirm').classList.remove('open');
+    }
+
+    async function runPendingAction() {
+      const fn = pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof fn === 'function') await fn();
+    }
+
+    async function verifyAdminOnServer() {
+      const { data, error } = await sb.rpc('is_admin');
+      if (error) {
+        if (isMissingRpcError(error)) {
+          return {
+            allowed: false,
+            message: 'A função is_admin() ainda não foi instalada no banco. Execute supabase/security_and_escrow.sql no SQL Editor do Supabase e cadastre seu e-mail em public.admins.'
+          };
+        }
+        return { allowed: false, message: `Falha ao verificar permissão no servidor: ${error.message}` };
+      }
+      if (data === true) return { allowed: true };
+      return { allowed: false, message: 'Acesso negado: esta conta não possui privilégios de administrador.' };
     }
 
     async function checkAdminSession() {
+      const err = document.getElementById('gateError');
+      err.style.display = 'none';
       const { data } = await sb.auth.getUser();
       const user = data?.user;
-      if (user && isAuthorizedAdmin(user)) {
-        document.getElementById('adminGate').style.display = 'none';
-        document.getElementById('adminApp').style.display = 'flex';
-        document.getElementById('loggedAdminEmail').textContent = user.email;
-        await loadAll();
-      } else {
-        document.getElementById('adminGate').style.display = 'flex';
-        document.getElementById('adminApp').style.display = 'none';
-        if (user && !isAuthorizedAdmin(user)) {
-          const err = document.getElementById('gateError');
-          err.textContent = `Acesso negado: o e-mail ${user.email} não tem permissão de administrador.`;
-          err.style.display = 'block';
+      if (user) {
+        const check = await verifyAdminOnServer();
+        if (check.allowed) {
+          document.getElementById('adminGate').style.display = 'none';
+          document.getElementById('adminApp').style.display = 'flex';
+          document.getElementById('loggedAdminEmail').textContent = user.email || '';
+          await loadAll();
+          refreshIcons();
+          return;
         }
+        err.textContent = check.message;
+        err.style.display = 'block';
       }
+      document.getElementById('adminGate').style.display = 'flex';
+      document.getElementById('adminApp').style.display = 'none';
       refreshIcons();
     }
 
-    async function doAdminLogin() {
+    async function doAdminLogin(e) {
+      if (e) e.preventDefault();
       const email = document.getElementById('adminEmail').value.trim();
       const password = document.getElementById('adminPass').value;
       const errBox = document.getElementById('gateError');
+      const btn = document.getElementById('btnAdminLogin');
       errBox.style.display = 'none';
 
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { errBox.textContent = `Erro: ${error.message}`; errBox.style.display = 'block'; return; }
-      if (!isAuthorizedAdmin(data.user)) {
-        await sb.auth.signOut();
-        errBox.textContent = 'Esta conta não possui privilégios de administrador.';
-        errBox.style.display = 'block';
-        return;
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          errBox.textContent = `Erro: ${error.message}`;
+          errBox.style.display = 'block';
+          return;
+        }
+        const check = await verifyAdminOnServer();
+        if (!check.allowed) {
+          await sb.auth.signOut();
+          errBox.textContent = check.message;
+          errBox.style.display = 'block';
+          return;
+        }
+        await checkAdminSession();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel Admin';
       }
-      await checkAdminSession();
     }
 
     async function logoutAdmin() {
@@ -537,6 +617,18 @@
         sb.from('ofertas').select('*').order('created_at', { ascending: false })
       ]);
 
+      const errors = [
+        pRes.error && `pedidos_escrow: ${pRes.error.message}`,
+        aRes.error && `anuncios: ${aRes.error.message}`,
+        dRes.error && `denuncias: ${dRes.error.message}`,
+        fRes.error && `feedbacks: ${fRes.error.message}`,
+        oRes.error && `ofertas: ${oRes.error.message}`
+      ].filter(Boolean);
+
+      if (errors.length) {
+        showToast(`Erro ao carregar dados (${errors.length} tabela(s)): ${errors[0]}`, true);
+      }
+
       pedidos = pRes.data || [];
       anuncios = aRes.data || [];
       denuncias = dRes.data || [];
@@ -553,18 +645,26 @@
     }
 
     function renderKPIs() {
-      let gmv = 0, receita = 0, custodia = 0, validos = 0;
+      let gmv = 0, receitaRealizada = 0, receitaPrevista = 0, custodia = 0, validos = 0;
       pedidos.forEach(p => {
-        if (p.status === 'cancelado') return;
+        const st = (p.status || 'em_escrow').toLowerCase();
+        if (st === 'cancelado') return;
         const val = Number(p.valor_total || p.valor_instrumento || 0);
         const taxa = Number(p.taxa_chave || p.taxa_escrow || (val * 0.05));
-        gmv += val; receita += taxa; validos++;
-        if (p.status !== 'concluido') custodia += val;
+        gmv += val;
+        validos++;
+        if (st === 'concluido') {
+          receitaRealizada += taxa;
+        } else {
+          custodia += val;
+          receitaPrevista += taxa;
+        }
       });
       const abertosFb = feedbacks.filter(f => f.status !== 'resolvido').length;
 
       document.getElementById('kpiGmv').textContent = brl(gmv);
-      document.getElementById('kpiReceita').textContent = brl(receita);
+      document.getElementById('kpiReceita').textContent = brl(receitaRealizada);
+      document.getElementById('kpiReceitaPrevista').textContent = `Prevista em custódia: ${brl(receitaPrevista)}`;
       document.getElementById('kpiCustodia').textContent = brl(custodia);
       document.getElementById('kpiAlertas').textContent = denuncias.length + abertosFb;
       document.getElementById('kpiTicket').textContent = `Ticket Médio: ${brl(validos ? gmv / validos : 0)}`;
@@ -582,10 +682,15 @@
         const a = anuncios.find(x => String(x.id) === String(p.anuncio_id));
         const val = Number(p.valor_total || p.valor_instrumento || 0);
         const taxa = Number(p.taxa_chave || p.taxa_escrow || (val * 0.05));
-        const st = p.status || 'em_escrow';
+        const st = (p.status || 'em_escrow').toLowerCase();
+        const idSafe = esc(p.id);
         const pill = st === 'concluido' ? '<span class="status-pill st-green">Liberado</span>' :
                      st === 'cancelado' ? '<span class="status-pill st-red">Estornado</span>' :
                      '<span class="status-pill st-yellow">Em Custódia</span>';
+        const actions = st === 'em_escrow'
+          ? `<button class="btn btn-primary" onclick="confirmarPedido('${idSafe}','concluido')">Liberar</button>
+             <button class="btn btn-danger-soft" onclick="confirmarPedido('${idSafe}','cancelado')">Estornar</button>`
+          : '<span style="font-size:12px; color:var(--muted);">Finalizado</span>';
         return `
           <tr>
             <td><strong>${esc(a ? a.titulo : '#' + String(p.anuncio_id || '').slice(0, 6))}</strong></td>
@@ -593,10 +698,7 @@
             <td style="color:var(--green-800); font-weight:700;">${brl(taxa)}</td>
             <td><span class="pin-tag">${esc(p.pin_entrega || p.pin_retirada || '----')}</span></td>
             <td>${pill}</td>
-            <td style="text-align:right; white-space:nowrap;">
-              ${st !== 'concluido' ? `<button class="btn btn-primary" onclick="atualizarPedido('${p.id}','concluido')">Liberar</button>` : ''}
-              ${st !== 'cancelado' && st !== 'concluido' ? `<button class="btn btn-danger-soft" onclick="atualizarPedido('${p.id}','cancelado')">Estornar</button>` : ''}
-            </td>
+            <td style="text-align:right; white-space:nowrap;">${actions}</td>
           </tr>
         `;
       }).join('');
@@ -619,7 +721,7 @@
               <p style="font-size:13px; color:var(--text-sec); margin-bottom:4px;">${esc(f.mensagem)}</p>
               <span style="font-size:11.5px; color:var(--muted);">Usuário: ${esc(f.email_usuario || f.usuario_id || 'Anônimo')}</span>
             </div>
-            ${!done ? `<button class="btn btn-primary" onclick="resolverFeedback('${f.id}')">Marcar resolvido</button>` : ''}
+            ${!done ? `<button class="btn btn-primary" onclick="resolverFeedback('${esc(f.id)}')">Marcar resolvido</button>` : ''}
           </div>
         `;
       }).join('');
@@ -637,8 +739,8 @@
               <p style="font-size:13px; color:var(--text-sec); margin-top:4px;">Motivo: ${esc(d.motivo)}</p>
             </div>
             <div style="display:flex; gap:8px;">
-              ${a ? `<button class="btn btn-danger-soft" onclick="removerAnuncio('${a.id}')">Derrubar anúncio</button>` : ''}
-              <button class="btn btn-outline" onclick="arquivarDenuncia('${d.id}')">Arquivar</button>
+              ${a ? `<button class="btn btn-danger-soft" onclick="confirmarRemocaoAnuncio('${esc(a.id)}')">Derrubar anúncio</button>` : ''}
+              <button class="btn btn-outline" onclick="confirmarArquivarDenuncia('${esc(d.id)}')">Arquivar</button>
             </div>
           </div>
         `;
@@ -653,7 +755,7 @@
           <td><strong>${esc(a.titulo)}</strong> <span style="font-size:11.5px; color:var(--muted);">(${esc(a.categoria)})</span></td>
           <td>${esc(a.cidade || (a.latitude ? 'GPS ativo' : '—'))}</td>
           <td><strong>${brl(a.preco)}</strong></td>
-          <td style="text-align:right;"><button class="btn btn-danger-soft" onclick="removerAnuncio('${a.id}')">Remover</button></td>
+          <td style="text-align:right;"><button class="btn btn-danger-soft" onclick="confirmarRemocaoAnuncio('${esc(a.id)}')">Remover</button></td>
         </tr>
       `).join('');
     }
@@ -663,36 +765,75 @@
       if (!ofertas.length) { tb.innerHTML = `<tr><td colspan="4" class="empty-state">Nenhuma oferta registrada.</td></tr>`; return; }
       tb.innerHTML = ofertas.map(o => {
         const a = anuncios.find(x => String(x.id) === String(o.anuncio_id));
+        const st = (o.status || 'pendente').toLowerCase();
+        const cls = st === 'aceita' ? 'st-green' : st === 'recusada' ? 'st-red' : 'st-yellow';
         return `
           <tr>
             <td><strong>${esc(a ? a.titulo : '#' + String(o.anuncio_id || '').slice(0, 6))}</strong></td>
             <td><strong style="color:var(--green-900);">${brl(o.valor_oferta)}</strong></td>
             <td>${esc(o.mensagem || '—')}</td>
-            <td><span class="status-pill st-yellow">${esc(o.status || 'pendente')}</span></td>
+            <td><span class="status-pill ${cls}">${esc(st)}</span></td>
           </tr>
         `;
       }).join('');
     }
 
+    function confirmarPedido(id, status) {
+      const isLiberar = status === 'concluido';
+      openConfirmModal({
+        title: isLiberar ? 'Liberar custódia Escrow?' : 'Estornar pedido Escrow?',
+        message: isLiberar
+          ? 'Confirme apenas se a entrega foi verificada. O pedido será marcado como concluído e não poderá ser revertido pelo painel.'
+          : 'O pedido será marcado como estornado/cancelado e o instrumento poderá voltar a ficar disponível.',
+        confirmLabel: isLiberar ? 'Confirmar liberação' : 'Confirmar estorno',
+        danger: !isLiberar,
+        onConfirm: () => atualizarPedido(id, status)
+      });
+    }
+
+    function confirmarRemocaoAnuncio(id) {
+      openConfirmModal({
+        title: 'Remover anúncio da vitrine?',
+        message: 'Esta ação exclui o anúncio imediatamente do banco de dados.',
+        confirmLabel: 'Sim, remover',
+        danger: true,
+        onConfirm: () => removerAnuncio(id)
+      });
+    }
+
+    function confirmarArquivarDenuncia(id) {
+      openConfirmModal({
+        title: 'Arquivar denúncia?',
+        message: 'A denúncia será removida da fila antifraude.',
+        confirmLabel: 'Arquivar',
+        danger: false,
+        onConfirm: () => arquivarDenuncia(id)
+      });
+    }
+
     async function atualizarPedido(id, status) {
       const { error } = await sb.from('pedidos_escrow').update({ status }).eq('id', id);
       if (error) return showToast(`Erro: ${error.message}`, true);
-      showToast(`Pedido atualizado para ${status}.`); loadAll();
+      showToast(`Pedido atualizado para ${status}.`);
+      loadAll();
     }
     async function resolverFeedback(id) {
       const { error } = await sb.from('feedbacks').update({ status: 'resolvido' }).eq('id', id);
       if (error) return showToast(`Erro: ${error.message}`, true);
-      showToast('Marcado como resolvido.'); loadAll();
+      showToast('Marcado como resolvido.');
+      loadAll();
     }
     async function removerAnuncio(id) {
       const { error } = await sb.from('anuncios').delete().eq('id', id);
       if (error) return showToast(`Erro: ${error.message}`, true);
-      showToast('Anúncio removido da vitrine.'); loadAll();
+      showToast('Anúncio removido da vitrine.');
+      loadAll();
     }
     async function arquivarDenuncia(id) {
       const { error } = await sb.from('denuncias').delete().eq('id', id);
       if (error) return showToast(`Erro: ${error.message}`, true);
-      showToast('Denúncia arquivada.'); loadAll();
+      showToast('Denúncia arquivada.');
+      loadAll();
     }
 
     async function runHealthCheck() {
@@ -700,6 +841,8 @@
       box.textContent = 'Executando diagnóstico...';
       const tables = ['anuncios', 'pedidos_escrow', 'denuncias', 'feedbacks', 'ofertas'];
       const out = [];
+      const adminCheck = await verifyAdminOnServer();
+      out.push(adminCheck.allowed ? '✅ rpc/is_admin(): OK (autorizado)' : `❌ rpc/is_admin(): ${adminCheck.message}`);
       for (const t of tables) {
         const t0 = performance.now();
         const { count, error } = await sb.from(t).select('*', { count: 'exact', head: true });
@@ -710,6 +853,10 @@
       out.push(bErr ? `❌ storage/${BUCKET_FOTOS}: ${bErr.message}` : `✅ storage/${BUCKET_FOTOS}: OK`);
       box.textContent = out.join('\n');
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeConfirmModal();
+    });
 
     checkAdminSession();
   </script>
