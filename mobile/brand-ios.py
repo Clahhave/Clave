@@ -12,17 +12,12 @@ ASSETS_DIR = IOS_APP_DIR / "Assets.xcassets"
 INFO_PLIST = IOS_APP_DIR / "Info.plist"
 ICON_SRC = ROOT_DIR / "icons" / "icon-512.png"
 
-BRAND_BG_RGB = (14, 77, 44)  # #0E4D2C
+BRAND_BG_RGB = (8, 46, 28)  # #082E1C
 
 
 def make_opaque_icon(src: Image.Image, size: int) -> Image.Image:
-    # Apple App Store rejects any AppIcon PNG with an alpha channel
-    bg = Image.new("RGBA", (size, size), (*BRAND_BG_RGB, 255))
-    inner = int(size * 0.88)
-    resized = src.resize((inner, inner), Image.Resampling.LANCZOS)
-    offset = (size - inner) // 2
-    bg.alpha_composite(resized, (offset, offset))
-    return bg.convert("RGB")
+    # Apple App Store rejects any AppIcon PNG with an alpha channel; new logo is full-bleed deep emerald
+    return src.resize((size, size), Image.Resampling.LANCZOS).convert("RGB")
 
 
 def make_splash(src: Image.Image, size: int) -> Image.Image:

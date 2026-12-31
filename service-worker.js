@@ -1,9 +1,18 @@
-const CACHE_NAME = 'clv-clave-v10';
+const CACHE_NAME = 'clv-clave-v11';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.json',
   '/store-config.js',
   '/scripts/ifood-plus.js',
+  '/assets/brand/clave-logo.webp',
+  '/assets/cats/todos.webp',
+  '/assets/cats/cavaquinho.webp',
+  '/assets/cats/violao.webp',
+  '/assets/cats/7cordas.webp',
+  '/assets/cats/bandolim.webp',
+  '/assets/cats/percussao.webp',
+  '/assets/cats/sonoridade.webp',
+  '/assets/cats/outros.webp',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/styles/clave-ifood.css',

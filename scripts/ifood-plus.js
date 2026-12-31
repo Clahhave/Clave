@@ -1154,3 +1154,60 @@ async function openStoreModalIfood(sellerId) {
     }
   }
 }
+
+
+/* ============================================================================
+   11. INTERAÇÃO DE ABERTURA ESTILO IFOOD (SPLASH ANIMADA + MICRO-INTERAÇÕES)
+   ============================================================================ */
+function initLaunchExperience() {
+  // 1) Saudação dinâmica por horário (Bom dia / Boa tarde / Boa noite)
+  const greetEl = document.getElementById('homeGreetingText');
+  if (greetEl) {
+    const h = new Date().getHours();
+    const saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    greetEl.textContent = `${saud}! O que vamos tocar hoje?`;
+  }
+
+  // 2) Splash Screen animada na primeira abertura da sessão (1.15s)
+  const splash = document.getElementById('claveSplash');
+  const homeScreen = document.getElementById('screen-inicio');
+  if (splash) {
+    const alreadyPlayed = sessionStorage.getItem('clv_splash_done') === '1';
+    if (alreadyPlayed) {
+      splash.classList.add('gone');
+    } else {
+      sessionStorage.setItem('clv_splash_done', '1');
+      setTimeout(() => {
+        splash.classList.add('leaving');
+        if (homeScreen) {
+          homeScreen.classList.add('home-entering');
+          setTimeout(() => homeScreen.classList.remove('home-entering'), 700);
+        }
+        setTimeout(() => splash.classList.add('gone'), 440);
+      }, 1150);
+    }
+  }
+
+  // 3) Sombra dinâmica no topo ao rolar (estilo iFood nativo)
+  const topbar = document.getElementById('appTopbar');
+  if (topbar && !window.__clvScrollBound) {
+    window.__clvScrollBound = true;
+    window.addEventListener('scroll', () => {
+      topbar.classList.toggle('scrolled', window.scrollY > 8);
+    }, { passive: true });
+  }
+
+  // 4) Bolinhas indicadoras do carrossel de banners
+  const scroller = document.getElementById('homeBannersScroll');
+  const dotsWrap = document.getElementById('bannerDots');
+  if (scroller && dotsWrap && !scroller.dataset.dotsBound) {
+    scroller.dataset.dotsBound = '1';
+    const dots = Array.from(dotsWrap.querySelectorAll('.banner-dot'));
+    scroller.addEventListener('scroll', () => {
+      const maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
+      const ratio = scroller.scrollLeft / maxScroll;
+      const idx = Math.min(dots.length - 1, Math.max(0, Math.round(ratio * (dots.length - 1))));
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }, { passive: true });
+  }
+}

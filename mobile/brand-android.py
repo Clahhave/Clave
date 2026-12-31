@@ -9,7 +9,7 @@ RES_DIR = MOBILE_DIR / "android" / "app" / "src" / "main" / "res"
 MANIFEST_PATH = MOBILE_DIR / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
 ICON_SRC = ROOT_DIR / "icons" / "icon-512.png"
 
-BRAND_BG = (14, 77, 44, 255)  # #0E4D2C matches CLV badge gradient
+BRAND_BG = (8, 46, 28, 255)  # #082E1C matches new Clave emerald emblem
 
 MIPMAP_SIZES = {
     "mdpi": (48, 108),
@@ -35,7 +35,7 @@ def make_circle_icon(src: Image.Image, size: int) -> Image.Image:
 def make_foreground_icon(src: Image.Image, size: int) -> Image.Image:
     # Adaptive icon safe zone is center 66% (72dp inside 108dp)
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    inner = int(size * 0.66)
+    inner = int(size * 0.70)
     resized = src.resize((inner, inner), Image.Resampling.LANCZOS)
     offset = (size - inner) // 2
     canvas.alpha_composite(resized, (offset, offset))
@@ -62,7 +62,7 @@ def main() -> None:
     bg_xml.write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<resources>\n'
-        '    <color name="ic_launcher_background">#0E4D2C</color>\n'
+        '    <color name="ic_launcher_background">#082E1C</color>\n'
         '</resources>\n',
         encoding="utf-8",
     )
