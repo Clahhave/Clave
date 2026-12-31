@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clv-clave-v7';
+const CACHE_NAME = 'clv-clave-v8';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.json',
@@ -32,6 +32,8 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/downloads/')) return;
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).catch(async () => {
