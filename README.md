@@ -1,28 +1,23 @@
-# CLV · Clave — Marketplace Musical com Custódia Escrow
+# CLV · Clave — App Musical estilo iFood com Custódia Escrow
 
-Aplicação web progressiva (PWA) para compra e venda de instrumentos musicais com busca por raio GPS, feed de sonoridade em vídeo, ofertas diretas e custódia Escrow (taxa de 5% com liberação por PIN de 4 dígitos).
+Aplicativo mobile-first (PWA instalável no celular + empacotamento nativo Android/iOS via Capacitor) para compra e venda de instrumentos musicais com lojas/luthiers parceiros, busca por raio GPS, feed de sonoridade em vídeo, sacola com checkout, custódia Escrow (5% + código PIN de 4 dígitos) e avaliações de 1 a 5 estrelas.
 
 ## Estrutura do Projeto
 
-- `index.html` — Landing page, autenticação e aplicativo do cliente (vitrine, sonoridade, Escrow/ofertas e publicação).
+- `index.html` + `styles/clave-ifood.css` — App mobile-first estilo iFood (Início, Buscar, Som, Pedidos/Parceiro e Perfil).
 - `clv-admin.html` — Painel administrativo restrito (faturamento/Escrow, SAC, antifraude, moderação e diagnóstico).
-- `manifest.json`, `service-worker.js`, `offline.html` e `icons/` — Configuração de PWA e fallback offline.
-- `supabase/security_and_escrow.sql` — Script SQL com tabela `public.admins`, políticas RLS e funções RPC seguras no servidor.
+- `manifest.json`, `service-worker.js`, `offline.html`, `icons/` e `vendor/` — PWA instalável no celular sem dependência de CDNs externos.
+- `mobile/` — Projeto Capacitor pronto para gerar APK/AAB (Android Studio) e app iOS (Xcode).
+- `supabase/security_and_escrow.sql` — Base de segurança (RLS, `public.admins` e Escrow no servidor).
+- `supabase/ifood_business_rules.sql` — Regras de negócio estilo iFood (lojas parceiras, pedidos em 4 etapas, cancelamento, entrega/retirada e avaliações 1–5★).
 
-## Configuração Obrigatória do Supabase
+## Configuração do Supabase
 
-Antes de usar o fluxo de Escrow, ofertas e o painel administrativo em produção:
+No **SQL Editor** do Supabase, execute nesta ordem:
+1. `supabase/security_and_escrow.sql` (substituindo o e-mail de exemplo pelo seu e-mail de administrador).
+2. `supabase/ifood_business_rules.sql` (ativa Lojas/Luthiers, Checkout completo, Gestor de Pedidos em etapas e Avaliações).
 
-1. Acesse o **SQL Editor** do seu projeto no Supabase.
-2. Abra `supabase/security_and_escrow.sql`, substitua `'seu-admin@exemplo.com'` pelos e-mails reais dos administradores na seção `1. ADMINISTRADORES` e execute o script (**Run**).
-3. Verifique no painel `clv-admin.html` → aba **Dev & Diagnóstico** → **Rodar Diagnóstico** se `rpc/is_admin()`, as tabelas e o bucket `anuncios-fotos` aparecem com status OK.
+## Como usar no celular
 
-## Como rodar localmente
-
-Como o projeto é 100% estático (HTML/CSS/JS), basta servir a raiz com qualquer servidor HTTP local:
-
-```bash
-python3 -m http.server 8080
-```
-
-Depois acesse `http://localhost:8080/` (app) e `http://localhost:8080/clv-admin.html` (admin).
+- **Hoje mesmo (PWA):** abra o site publicado no Chrome (Android) ou Safari (iPhone) e toque em **Instalar aplicativo** / **Adicionar à Tela de Início**.
+- **App Nativo (Android/iOS):** siga as instruções em `mobile/README.md`.
