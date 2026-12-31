@@ -227,8 +227,8 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+      padding: 8px 2px calc(8px + env(safe-area-inset-bottom));
     }
     .bottom-nav button {
       border: none; background: transparent; color: var(--muted); font-family: inherit;
@@ -254,10 +254,118 @@
       padding: 24px; box-shadow: var(--shadow-md);
     }
 
+    /* ======================================================================
+       VISÃO CEO & MÉTRICAS DE ESCALA
+       ====================================================================== */
+    .ceo-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .ceo-range-group {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 3px; gap: 3px;
+    }
+    .ceo-range-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 9px; cursor: pointer;
+    }
+    .ceo-range-btn.active {
+      background: var(--green-900); color: #fff;
+    }
+    .ceo-sql-banner {
+      background: #fffbeb; border: 1px solid #fde68a; color: #78350f;
+      border-radius: 12px; padding: 11px 14px; font-size: 12.5px; margin-bottom: 14px;
+    }
+    .ceo-goal-card {
+      background: linear-gradient(135deg, #072817 0%, #126138 72%, #197947 100%);
+      color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(7, 40, 23, 0.16);
+      border: 1px solid rgba(246, 200, 33, 0.3);
+    }
+    .ceo-goal-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .ceo-goal-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px;
+      color: #f6c821; background: rgba(246, 200, 33, 0.16); border: 1px solid rgba(246, 200, 33, 0.4);
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .ceo-goal-bar {
+      height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18);
+      overflow: hidden; margin-top: 12px;
+    }
+    .ceo-goal-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #f5b800, #ffe169); transition: width 0.4s ease;
+    }
+    .ceo-kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    .ceo-kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 4px;
+      box-shadow: 0 2px 8px rgba(7, 34, 19, 0.03);
+    }
+    .ceo-kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .ceo-kpi-val { font-size: 20px; font-weight: 800; color: var(--green-950); letter-spacing: -0.02em; }
+    .ceo-kpi-sub { font-size: 11.5px; color: var(--muted); }
+    .ceo-delta {
+      display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .ceo-delta.up { background: #dcfce7; color: #166534; }
+    .ceo-delta.down { background: #fee2e2; color: #991b1b; }
+    .ceo-delta.neutral { background: #f1f5f9; color: #475569; }
+    .ceo-charts-row {
+      display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px;
+    }
+    .ceo-chart-card {
+      padding: 16px 18px; margin-bottom: 0;
+    }
+    .ceo-chart-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .ceo-chart-head h3 { font-size: 15px; font-weight: 800; color: var(--green-950); }
+    .ceo-chart-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .ceo-legend {
+      display: inline-flex; gap: 12px; font-size: 11.5px; font-weight: 700; color: var(--muted);
+    }
+    .ceo-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .ceo-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .ceo-svg-wrap { width: 100%; overflow: hidden; }
+    .ceo-donut-layout {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center;
+    }
+    .ceo-donut-legend { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 8px; }
+    .ceo-donut-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+    .ceo-bar-row { margin-bottom: 11px; }
+    .ceo-bar-meta {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12.5px; margin-bottom: 5px; flex-wrap: wrap;
+    }
+    .ceo-bar-track {
+      position: relative; height: 9px; border-radius: 999px; background: #eef2ef; overflow: hidden;
+    }
+    .ceo-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .ceo-bar-fill.overlay { position: absolute; left: 0; top: 0; }
+    .ceo-mini-box {
+      background: #f6faf7; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .ceo-insight {
+      border-left: 3.5px solid var(--green-800); background: #f5faf7;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 9px;
+    }
+    .ceo-insight.warn { border-left-color: #d97706; background: #fffbeb; }
+    .ceo-insight.good { border-left-color: #16a34a; background: #f0fdf4; }
+
     @media (min-width: 900px) {
       .sidebar { display: flex; }
       .main-wrap { margin-left: var(--sidebar-w); padding-bottom: 32px; }
       .bottom-nav { display: none; }
+      .ceo-kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .ceo-charts-row.two-one { grid-template-columns: 1.55fr 1fr; }
+      .ceo-charts-row.one-one { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -312,9 +420,16 @@
         </div>
       </div>
 
+      <span class="nav-label">Gestão & Escala</span>
+      <nav class="side-nav">
+        <button id="snav-ceo" class="active" onclick="switchTab('ceo')">
+          <span class="side-nav-left"><i data-lucide="bar-chart-3"></i> Visão CEO & Métricas</span>
+        </button>
+      </nav>
+
       <span class="nav-label">Financeiro & Operação</span>
       <nav class="side-nav">
-        <button id="snav-financeiro" class="active" onclick="switchTab('financeiro')">
+        <button id="snav-financeiro" onclick="switchTab('financeiro')">
           <span class="side-nav-left"><i data-lucide="trending-up"></i> Faturamento & Escrow</span>
           <span class="nav-badge" id="bPedidos">0</span>
         </button>
@@ -355,7 +470,7 @@
       <header class="topbar">
         <div class="topbar-title">
           <i data-lucide="sliders-horizontal" style="color:var(--green-800);"></i>
-          <span id="pageTitle">Faturamento & Custódia Escrow</span>
+          <span id="pageTitle">Visão CEO & Métricas de Escala</span>
         </div>
         <div class="topbar-actions">
           <button class="btn btn-outline btn-icon" onclick="loadAll()" title="Atualizar tudo"><i data-lucide="refresh-cw"></i></button>
@@ -364,29 +479,34 @@
       </header>
 
       <main>
-        <!-- KPIs Executivos -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">Volume Transacionado (GMV)</span><div class="kpi-ico"><i data-lucide="wallet"></i></div></div>
-            <div class="kpi-val" id="kpiGmv">R$ 0,00</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">Receita Realizada (5%)</span><div class="kpi-ico yellow"><i data-lucide="trending-up"></i></div></div>
-            <div class="kpi-val" id="kpiReceita" style="color:var(--green-900);">R$ 0,00</div>
-            <div class="kpi-lbl" id="kpiReceitaPrevista">Prevista em custódia: R$ 0,00</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">Em Custódia (PIN Pendente)</span><div class="kpi-ico"><i data-lucide="lock"></i></div></div>
-            <div class="kpi-val" id="kpiCustodia">R$ 0,00</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-lbl">Reclamações / Denúncias</span><div class="kpi-ico red"><i data-lucide="alert-triangle"></i></div></div>
-            <div class="kpi-val" id="kpiAlertas" style="color:var(--danger);">0</div>
-          </div>
-        </div>
+        <!-- ABA 0: VISÃO CEO & MÉTRICAS DE ESCALA -->
+        <section id="sec-ceo" class="section active">
+          <div id="ceoDashboardRoot"></div>
+        </section>
 
         <!-- ABA 1: FATURAMENTO & ESCROW -->
-        <section id="sec-financeiro" class="section active">
+        <section id="sec-financeiro" class="section">
+          <!-- KPIs Executivos -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-lbl">Volume Transacionado (GMV)</span><div class="kpi-ico"><i data-lucide="wallet"></i></div></div>
+              <div class="kpi-val" id="kpiGmv">R$ 0,00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-lbl">Receita Realizada (5%)</span><div class="kpi-ico yellow"><i data-lucide="trending-up"></i></div></div>
+              <div class="kpi-val" id="kpiReceita" style="color:var(--green-900);">R$ 0,00</div>
+              <div class="kpi-lbl" id="kpiReceitaPrevista">Prevista em custódia: R$ 0,00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-lbl">Em Custódia (PIN Pendente)</span><div class="kpi-ico"><i data-lucide="lock"></i></div></div>
+              <div class="kpi-val" id="kpiCustodia">R$ 0,00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-lbl">Reclamações / Denúncias</span><div class="kpi-ico red"><i data-lucide="alert-triangle"></i></div></div>
+              <div class="kpi-val" id="kpiAlertas" style="color:var(--danger);">0</div>
+            </div>
+          </div>
+
           <div class="panel">
             <div class="panel-header">
               <h2>Pedidos Escrow & Fluxo Financeiro</h2>
@@ -502,7 +622,8 @@
     </div>
 
     <nav class="bottom-nav">
-      <button id="bnav-financeiro" class="active" onclick="switchTab('financeiro')"><i data-lucide="trending-up"></i>Caixa</button>
+      <button id="bnav-ceo" class="active" onclick="switchTab('ceo')"><i data-lucide="bar-chart-3"></i>CEO</button>
+      <button id="bnav-financeiro" onclick="switchTab('financeiro')"><i data-lucide="trending-up"></i>Caixa</button>
       <button id="bnav-feedbacks" onclick="switchTab('feedbacks')"><i data-lucide="message-square-warning"></i>SAC</button>
       <button id="bnav-denuncias" onclick="switchTab('denuncias')"><i data-lucide="shield-alert"></i>Fraude</button>
       <button id="bnav-anuncios" onclick="switchTab('anuncios')"><i data-lucide="guitar"></i>Vitrine</button>
@@ -523,6 +644,7 @@
     </div>
   </div>
 
+  <script src="./scripts/ceo-charts.js"></script>
   <script>
     const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
@@ -541,6 +663,7 @@
     let pendingConfirmAction = null;
 
     const TITLES = {
+      ceo: 'Visão CEO & Métricas de Escala',
       financeiro: 'Faturamento & Custódia Escrow',
       feedbacks: 'Feedbacks & Reclamações',
       denuncias: 'Denúncias Antifraude',
@@ -805,23 +928,27 @@
     }
 
     function switchTab(tab) {
-      ['financeiro', 'feedbacks', 'denuncias', 'anuncios', 'cupons', 'dev'].forEach(t => {
+      ['ceo', 'financeiro', 'feedbacks', 'denuncias', 'anuncios', 'cupons', 'dev'].forEach(t => {
         document.getElementById(`sec-${t}`)?.classList.toggle('active', t === tab);
         document.getElementById(`snav-${t}`)?.classList.toggle('active', t === tab);
         document.getElementById(`bnav-${t}`)?.classList.toggle('active', t === tab);
       });
       document.getElementById('pageTitle').textContent = TITLES[tab] || 'Painel Admin';
+      if (tab === 'ceo' && typeof renderCeoDashboard === 'function') renderCeoDashboard();
       refreshIcons();
     }
 
     async function loadAll() {
-      const [pRes, aRes, dRes, fRes, oRes, cRes] = await Promise.all([
+      const [pRes, aRes, dRes, fRes, oRes, cRes, lRes, avRes, ceoRes] = await Promise.all([
         sb.from('pedidos_escrow').select('*').order('created_at', { ascending: false }),
         sb.from('anuncios').select('*').order('created_at', { ascending: false }),
         sb.from('denuncias').select('*').order('created_at', { ascending: false }),
         sb.from('feedbacks').select('*').order('created_at', { ascending: false }),
         sb.from('ofertas').select('*').order('created_at', { ascending: false }),
-        sb.from('cupons').select('*').order('created_at', { ascending: false })
+        sb.from('cupons').select('*').order('created_at', { ascending: false }),
+        sb.from('lojas_vendedores').select('*'),
+        sb.from('avaliacoes').select('*'),
+        sb.rpc('obter_metricas_ceo')
       ]);
 
       const errors = [
@@ -842,6 +969,10 @@
       feedbacks = fRes.data || [];
       ofertas = oRes.data || [];
       cupons = (!cRes.error && cRes.data) ? cRes.data : [];
+      window.adminLojas = (!lRes.error && lRes.data) ? lRes.data : [];
+      window.adminAvaliacoes = (!avRes.error && avRes.data) ? avRes.data : [];
+      // RPC opcional: se supabase/ceo_analytics.sql ainda não foi executado, o painel mostra um aviso suave.
+      window.ceoRpcMetrics = (!ceoRes.error && ceoRes.data) ? ceoRes.data : null;
 
       renderKPIs();
       renderPedidos();
@@ -850,6 +981,8 @@
       renderAnuncios();
       renderOfertas();
       renderCupons(cRes.error);
+      try { if (typeof renderCeoDashboard === 'function') renderCeoDashboard(); }
+      catch (ceoErr) { console.error('Erro ao renderizar Visão CEO:', ceoErr); }
       refreshIcons();
     }
 
