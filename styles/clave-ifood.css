@@ -327,12 +327,42 @@ svg.lucide {
   display: block;
 }
 
-/* Banner discreto "Instalar App no celular" */
+.topbar-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(18, 97, 56, 0.24);
+  transition: transform 0.12s, background 0.14s;
+}
+
+.topbar-install-btn:active {
+  transform: scale(0.96);
+}
+
+.topbar-install-btn:hover {
+  background: var(--brand-dark);
+}
+
+.topbar-install-btn.hidden {
+  display: none;
+}
+
+/* Smart App Banner estilo iFood (visível até instalar) */
 .install-strip {
   display: none;
-  background: var(--brand-deep);
+  background: linear-gradient(90deg, var(--brand-deep) 0%, #0e4a2a 100%);
   color: #ffffff;
   padding: 9px 14px;
+  padding-top: calc(9px + env(safe-area-inset-top));
   font-size: 12.5px;
   align-items: center;
   justify-content: space-between;
@@ -341,6 +371,64 @@ svg.lucide {
 
 .install-strip.visible {
   display: flex;
+}
+
+.install-strip-inner {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.install-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  background: var(--surface-subtle);
+  border-radius: 13px;
+  padding: 12px 13px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.install-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--gold-bright);
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ios-pointer-box {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ios-pointer-arrow {
+  display: inline-block;
+  animation: iosBounce 1.1s infinite ease-in-out;
+}
+
+@keyframes iosBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
 }
 
 /* ==========================================================================

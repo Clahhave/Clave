@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clv-clave-v6';
+const CACHE_NAME = 'clv-clave-v7';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.json',

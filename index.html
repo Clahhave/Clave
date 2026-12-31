@@ -17,6 +17,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles/clave-ifood.css" />
+  <script>
+    // Captura o prompt nativo de instalação o mais cedo possível para nunca perder o evento
+    window.__clvDeferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__clvDeferredPrompt = e;
+      window.dispatchEvent(new Event('clv-install-ready'));
+    });
+  </script>
   <script src="./vendor/lucide.min.js"></script>
   <script src="./vendor/supabase.min.js"></script>
 </head>
@@ -24,17 +33,24 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Faixa discreta de instalação PWA no celular -->
+  <!-- Smart App Banner estilo iFood (visível até instalar no celular) -->
   <div id="installStrip" class="install-strip">
-    <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-      <div class="brand-badge" style="width:28px;height:28px;font-size:10px;">CLV</div>
-      <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Instale o app CLV · Clave no celular</span>
-    </div>
-    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-      <button type="button" class="btn btn-gold btn-sm" style="padding:6px 11px;" onclick="triggerInstallApp()">Instalar</button>
-      <button type="button" aria-label="Fechar aviso" style="border:none;background:none;color:rgba(255,255,255,0.7);cursor:pointer;padding:4px;" onclick="dismissInstallStrip()">
-        <i data-lucide="x" style="width:16px;height:16px;"></i>
-      </button>
+    <div class="install-strip-inner">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div class="brand-badge" style="width:32px;height:32px;font-size:11px;flex-shrink:0;">CLV</div>
+        <div style="min-width:0;">
+          <strong style="display:block;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">App CLV · Clave</strong>
+          <span id="installStripSub" style="display:block;font-size:11px;opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Baixe para usar em tela cheia</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button id="btnStripInstall" type="button" class="btn btn-gold btn-sm" style="padding:7px 13px;font-size:12.5px;" onclick="triggerInstallApp()">
+          <i data-lucide="download" style="width:14px;height:14px;"></i> Baixar
+        </button>
+        <button type="button" aria-label="Fechar aviso" style="border:none;background:none;color:rgba(255,255,255,0.72);cursor:pointer;padding:4px;" onclick="dismissInstallStrip()">
+          <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -69,6 +85,10 @@
         </button>
 
         <div class="topbar-right">
+          <button id="btnTopInstall" type="button" class="topbar-install-btn hidden" onclick="triggerInstallApp()" title="Baixar App CLV Clave">
+            <i data-lucide="download" style="width:14px;height:14px;"></i>
+            <span>Baixar</span>
+          </button>
           <button type="button" class="icon-circle-btn" onclick="openNotificationsOrOrders()" aria-label="Notificações e pedidos" title="Pedidos e avisos">
             <i data-lucide="bell"></i>
             <span id="notifDot" class="notif-dot"></span>
@@ -364,12 +384,12 @@
               <i data-lucide="chevron-right" style="color:var(--muted);"></i>
             </button>
 
-            <button type="button" class="profile-row" onclick="openInstallModal()">
+            <button type="button" class="profile-row" onclick="triggerInstallApp()">
               <span class="profile-row-left">
-                <i data-lucide="smartphone" class="profile-row-ico" style="color:var(--brand);"></i>
+                <i data-lucide="download" class="profile-row-ico" style="color:var(--brand);"></i>
                 <span>
-                  <strong style="display:block;font-size:14.5px;">Instalar App no celular</strong>
-                  <span style="font-size:12px;color:var(--muted);">Android e iPhone em tela cheia</span>
+                  <strong style="display:block;font-size:14.5px;">Baixar App no celular</strong>
+                  <span id="profileInstallSub" style="font-size:12px;color:var(--muted);">Instalação rápida em tela cheia (Android e iPhone)</span>
                 </span>
               </span>
               <i data-lucide="chevron-right" style="color:var(--muted);"></i>
@@ -696,31 +716,19 @@
     </div>
   </div>
 
-  <!-- 9. Instalar App no Celular (Android + iPhone) -->
-  <div id="modalInstall" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Instalar aplicativo" onclick="if(event.target===this) closeSheet('modalInstall')">
+  <!-- 9. Baixar App no Celular (inteligente por dispositivo: Android / iPhone / WebView) -->
+  <div id="modalInstall" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Baixar aplicativo" onclick="if(event.target===this) closeSheet('modalInstall')">
     <div class="sheet">
       <div class="sheet-grabber"></div>
       <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalInstall')"><i data-lucide="x"></i></button>
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-right:34px;">
         <div class="brand-badge" style="width:44px;height:44px;font-size:14px;">CLV</div>
         <div>
-          <h3 style="font-size:18px;font-weight:800;">Usar CLV · Clave como App</h3>
-          <p style="font-size:12.5px;color:var(--muted);">Abre em tela cheia com ícone na tela inicial do celular.</p>
+          <h3 style="font-size:18px;font-weight:800;">Baixar App CLV · Clave</h3>
+          <p id="installModalSubtitle" style="font-size:12.5px;color:var(--muted);">Ícone na tela inicial e abertura em tela cheia.</p>
         </div>
       </div>
-
-      <button id="btnNativeInstall" type="button" class="btn btn-primary" style="width:100%;margin-bottom:14px;display:none;" onclick="triggerInstallApp()">
-        <i data-lucide="download" style="width:16px;height:16px;"></i> Instalar agora no celular
-      </button>
-
-      <div style="background:var(--surface-subtle);border-radius:14px;padding:14px;margin-bottom:10px;font-size:13px;">
-        <strong style="display:block;margin-bottom:4px;">📱 No Android (Chrome)</strong>
-        <span style="color:var(--text-sec);">Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito → <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</span>
-      </div>
-      <div style="background:var(--surface-subtle);border-radius:14px;padding:14px;font-size:13px;">
-        <strong style="display:block;margin-bottom:4px;">🍎 No iPhone (Safari)</strong>
-        <span style="color:var(--text-sec);">Toque no botão <strong>Compartilhar (□↑)</strong> na barra inferior → <strong>Adicionar à Tela de Início</strong> → <strong>Adicionar</strong>.</span>
-      </div>
+      <div id="installModalBody"></div>
     </div>
   </div>
 
@@ -953,10 +961,6 @@
 
     function openLocationModal() { syncRadiusUI(); openSheet('modalLocation'); }
     function openHowItWorksModal() { openSheet('modalHowItWorks'); }
-    function openInstallModal() {
-      document.getElementById('btnNativeInstall').style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
-      openSheet('modalInstall');
-    }
 
     function openAuthModal(after = null) {
       pendingAfterAuth = after;
@@ -997,35 +1001,210 @@
     }
 
     /* ======================================================================
-       PWA — INSTALAÇÃO NO CELULAR (ANDROID + IPHONE)
+       PWA — BOTÃO BAIXAR DIRETO E FUNCIONAL (ANDROID, IPHONE E WEBVIEW)
        ====================================================================== */
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      if (!sessionStorage.getItem('clv_hide_install')) {
-        document.getElementById('installStrip').classList.add('visible');
+    let appInstalledInSession = false;
+
+    function isRunningAsInstalledApp() {
+      return appInstalledInSession
+        || window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true
+        || document.referrer.includes('android-app://');
+    }
+
+    function detectInstallEnv() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isInAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|Line|MicroMessenger|TikTok|;\s*wv\)/i.test(ua);
+      const isSafariIOS = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+      return { isIOS, isAndroid, isInAppBrowser, isSafariIOS };
+    }
+
+    function getNativeInstallPrompt() {
+      return deferredInstallPrompt || window.__clvDeferredPrompt || null;
+    }
+
+    function syncInstallUI() {
+      const installed = isRunningAsInstalledApp();
+      const promptReady = Boolean(getNativeInstallPrompt());
+      const topBtn = document.getElementById('btnTopInstall');
+      const strip = document.getElementById('installStrip');
+      const stripSub = document.getElementById('installStripSub');
+      const profSub = document.getElementById('profileInstallSub');
+
+      if (installed) {
+        topBtn?.classList.add('hidden');
+        strip?.classList.remove('visible');
+        if (profSub) profSub.textContent = 'App já instalado e rodando em tela cheia ✓';
+        return;
+      }
+
+      const dismissed = sessionStorage.getItem('clv_hide_install') === '1';
+      if (!dismissed) {
+        strip?.classList.add('visible');
+        topBtn?.classList.add('hidden');
+      } else {
+        strip?.classList.remove('visible');
+        topBtn?.classList.remove('hidden');
+      }
+
+      const env = detectInstallEnv();
+      if (promptReady) {
+        if (stripSub) stripSub.textContent = 'Pronto! Instale em 1 toque no seu aparelho';
+        if (profSub) profSub.textContent = 'Pronto para instalar em 1 toque';
+      } else if (env.isInAppBrowser) {
+        if (stripSub) stripSub.textContent = 'Abra no Chrome/Safari para baixar o app';
+        if (profSub) profSub.textContent = 'Abra no Chrome ou Safari para instalar';
+      } else if (env.isIOS) {
+        if (stripSub) stripSub.textContent = 'Adicione à tela inicial do iPhone';
+        if (profSub) profSub.textContent = 'Guia rápido em 2 toques no Safari';
+      } else {
+        if (stripSub) stripSub.textContent = 'Use em tela cheia como aplicativo';
+        if (profSub) profSub.textContent = 'Instalação rápida em tela cheia';
       }
       refreshIcons();
+    }
+
+    window.addEventListener('clv-install-ready', () => {
+      deferredInstallPrompt = window.__clvDeferredPrompt;
+      syncInstallUI();
     });
 
-    async function triggerInstallApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          showToast('CLV · Clave instalado no celular!');
-          document.getElementById('installStrip').classList.remove('visible');
-          closeSheet('modalInstall');
-        }
-        deferredInstallPrompt = null;
+    window.addEventListener('appinstalled', () => {
+      appInstalledInSession = true;
+      deferredInstallPrompt = null;
+      window.__clvDeferredPrompt = null;
+      closeSheet('modalInstall');
+      showToast('CLV · Clave instalado! Já está na tela inicial do seu celular.');
+      syncInstallUI();
+    });
+
+    function copyAppUrl() {
+      const url = window.location.origin + '/';
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => showToast('Link do app copiado! Cole no Chrome ou Safari.')).catch(() => showToast(url));
       } else {
-        openInstallModal();
+        showToast(url);
       }
+    }
+
+    function openInAndroidChrome() {
+      const cleanHost = window.location.host + window.location.pathname;
+      window.location.href = `intent://${cleanHost}#Intent;scheme=https;package=com.android.chrome;end`;
+    }
+
+    function openInstallModal() {
+      const env = detectInstallEnv();
+      const promptReady = Boolean(getNativeInstallPrompt());
+      const body = document.getElementById('installModalBody');
+      const sub = document.getElementById('installModalSubtitle');
+
+      if (promptReady) {
+        sub.textContent = 'Instalação direta liberada pelo seu navegador.';
+        body.innerHTML = `
+          <button type="button" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px;" onclick="triggerInstallApp()">
+            <i data-lucide="download" style="width:18px;height:18px;"></i> Instalar App agora
+          </button>
+        `;
+      } else if (env.isInAppBrowser) {
+        sub.textContent = 'Este navegador interno (WhatsApp/Instagram) bloqueia a instalação direta.';
+        body.innerHTML = `
+          ${env.isAndroid ? `
+            <button type="button" class="btn btn-primary" style="width:100%;padding:14px;margin-bottom:10px;" onclick="openInAndroidChrome()">
+              <i data-lucide="external-link" style="width:17px;height:17px;"></i> Abrir no Google Chrome para baixar
+            </button>
+          ` : ''}
+          <button type="button" class="btn btn-soft" style="width:100%;padding:13px;margin-bottom:12px;" onclick="copyAppUrl()">
+            <i data-lucide="copy" style="width:16px;height:16px;"></i> Copiar link do app
+          </button>
+          <div class="install-step-item">
+            <span class="install-step-num">1</span>
+            <div>Toque no menu do canto superior e escolha <strong>Abrir no navegador</strong> (Chrome ou Safari).</div>
+          </div>
+          <div class="install-step-item">
+            <span class="install-step-num">2</span>
+            <div>No navegador principal, toque em <strong>Baixar</strong> novamente para instalar em 1 toque.</div>
+          </div>
+        `;
+      } else if (env.isIOS) {
+        sub.textContent = env.isSafariIOS
+          ? 'No iPhone, basta adicionar à Tela de Início pelo Safari:'
+          : 'No iPhone, abra este link no Safari para baixar o app:';
+        body.innerHTML = `
+          ${!env.isSafariIOS ? `
+            <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:12px;" onclick="copyAppUrl()">
+              <i data-lucide="copy" style="width:16px;height:16px;"></i> Copiar link para abrir no Safari
+            </button>
+          ` : ''}
+          <div class="install-step-item">
+            <span class="install-step-num">1</span>
+            <div>Toque no ícone <strong>Compartilhar</strong> (<span style="font-weight:800;">□↑</span>) na barra inferior do Safari.</div>
+          </div>
+          <div class="install-step-item">
+            <span class="install-step-num">2</span>
+            <div>Role e toque em <strong>Adicionar à Tela de Início</strong>.</div>
+          </div>
+          <div class="install-step-item">
+            <span class="install-step-num">3</span>
+            <div>Toque em <strong>Adicionar</strong> no canto superior direito — o ícone <strong>CLV</strong> aparecerá junto aos seus apps!</div>
+          </div>
+          ${env.isSafariIOS ? `<div class="ios-pointer-box"><span>Toque em Compartilhar aqui embaixo</span><span class="ios-pointer-arrow">↓</span></div>` : ''}
+        `;
+      } else {
+        sub.textContent = 'Finalize a instalação em 2 toques no menu do navegador:';
+        body.innerHTML = `
+          <div class="install-step-item">
+            <span class="install-step-num">1</span>
+            <div>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do navegador (ou no ícone de instalar na barra de endereço).</div>
+          </div>
+          <div class="install-step-item">
+            <span class="install-step-num">2</span>
+            <div>Selecione <strong>Instalar aplicativo</strong> (ou <strong>Adicionar à tela inicial</strong>) e confirme.</div>
+          </div>
+          <button type="button" class="btn btn-soft" style="width:100%;margin-top:6px;" onclick="copyAppUrl()">
+            <i data-lucide="copy" style="width:15px;height:15px;"></i> Copiar link do app
+          </button>
+        `;
+      }
+
+      openSheet('modalInstall');
+    }
+
+    async function triggerInstallApp() {
+      if (isRunningAsInstalledApp()) {
+        showToast('Você já está usando o App CLV · Clave instalado!');
+        syncInstallUI();
+        return;
+      }
+
+      const promptEvt = getNativeInstallPrompt();
+      if (promptEvt) {
+        try {
+          await promptEvt.prompt();
+          const choice = await promptEvt.userChoice;
+          if (choice.outcome === 'accepted') {
+            appInstalledInSession = true;
+            showToast('Instalando CLV · Clave no seu aparelho...');
+            closeSheet('modalInstall');
+          }
+        } catch (err) {
+          console.error('Erro no prompt de instalação:', err);
+          openInstallModal();
+        } finally {
+          deferredInstallPrompt = null;
+          window.__clvDeferredPrompt = null;
+          syncInstallUI();
+        }
+        return;
+      }
+
+      openInstallModal();
     }
 
     function dismissInstallStrip() {
       sessionStorage.setItem('clv_hide_install', '1');
-      document.getElementById('installStrip').classList.remove('visible');
+      syncInstallUI();
     }
 
     /* ======================================================================
@@ -2553,8 +2732,10 @@
     });
 
     async function initApp() {
+      deferredInstallPrompt = window.__clvDeferredPrompt || null;
       updateLocationUI();
       renderProfile();
+      syncInstallUI();
       refreshIcons();
 
       const initialTab = new URLSearchParams(window.location.search).get('tab');
