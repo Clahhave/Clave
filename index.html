@@ -26,6 +26,7 @@
       window.dispatchEvent(new Event('clv-install-ready'));
     });
   </script>
+  <script src="./store-config.js"></script>
   <script src="./vendor/lucide.min.js"></script>
   <script src="./vendor/supabase.min.js"></script>
 </head>
@@ -416,9 +417,36 @@
               </span>
               <i data-lucide="chevron-right" style="color:var(--muted);"></i>
             </button>
+
+            <a class="profile-row" href="/privacidade.html" style="text-decoration:none;color:inherit;">
+              <span class="profile-row-left">
+                <i data-lucide="file-text" class="profile-row-ico"></i>
+                <span>
+                  <strong style="display:block;font-size:14.5px;">Privacidade & Termos</strong>
+                  <span style="font-size:12px;color:var(--muted);">Política de privacidade, LGPD e regras CLV</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </a>
+
+            <button id="btnDeleteAccountRow" type="button" class="profile-row" style="display:none;" onclick="openDeleteAccountModal()">
+              <span class="profile-row-left">
+                <i data-lucide="trash-2" class="profile-row-ico" style="color:#c62828;"></i>
+                <span>
+                  <strong style="display:block;font-size:14.5px;color:#c62828;">Excluir minha conta</strong>
+                  <span style="font-size:12px;color:var(--muted);">Encerrar conta e apagar seus dados</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
           </div>
 
-          <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:20px;">
+          <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:18px;">
+            <a href="/privacidade.html" style="color:var(--muted);text-decoration:underline;">Privacidade</a> ·
+            <a href="/termos.html" style="color:var(--muted);text-decoration:underline;">Termos</a> ·
+            <a href="/suporte.html" style="color:var(--muted);text-decoration:underline;">Suporte</a>
+          </p>
+          <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px;">
             <strong>© 2026 CLV · CLAVE</strong> — Diga não a instrumentos roubados, cultura não tem espaço para isso.
           </p>
         </div>
@@ -732,6 +760,26 @@
     </div>
   </div>
 
+  <!-- 9b. Excluir Conta (Conformidade App Store / Play Store / LGPD) -->
+  <div id="modalDeleteAccount" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Excluir minha conta" onclick="if(event.target===this) closeSheet('modalDeleteAccount')">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalDeleteAccount')"><i data-lucide="x"></i></button>
+      <h3 style="font-size:18px;font-weight:800;color:#b71c1c;margin-bottom:6px;">Excluir minha conta</h3>
+      <p style="font-size:13.5px;color:var(--text-sec);margin-bottom:14px;">
+        Esta ação é permanente: sua conta, seu perfil de loja e seus anúncios ativos serão removidos. Caso tenha pedidos abertos no CLV Pay, finalize ou cancele antes.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btnConfirmDeleteAccount" type="button" class="btn" style="width:100%;background:#c62828;color:#fff;padding:13px;" onclick="confirmDeleteAccount()">
+          Sim, excluir minha conta permanentemente
+        </button>
+        <button type="button" class="btn btn-soft" style="width:100%;" onclick="closeSheet('modalDeleteAccount')">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 10. Como funciona o CLV Pay -->
   <div id="modalHowItWorks" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Como funciona" onclick="if(event.target===this) closeSheet('modalHowItWorks')">
     <div class="sheet">
@@ -1001,10 +1049,19 @@
     }
 
     /* ======================================================================
-       PWA & APK — DOWNLOAD DIRETO EM 1 CLIQUE (ANDROID, PC E IPHONE)
+       APP STORE, PLAY STORE, PWA & APK — DOWNLOAD DIRETO EM 1 CLIQUE
        ====================================================================== */
-    const CLV_APK_URL = '/downloads/CLV-Clave.apk';
     let appInstalledInSession = false;
+
+    function getStoreLinks() {
+      const cfg = window.CLV_STORE_LINKS || {};
+      const cleanHttps = (v) => (typeof v === 'string' && /^https:\/\//i.test(v.trim()) ? v.trim() : '');
+      return {
+        iosAppStoreUrl: cleanHttps(cfg.iosAppStoreUrl),
+        androidPlayStoreUrl: cleanHttps(cfg.androidPlayStoreUrl),
+        apkFallbackUrl: (typeof cfg.apkFallbackUrl === 'string' && cfg.apkFallbackUrl.trim()) || '/downloads/CLV-Clave.apk'
+      };
+    }
 
     function isRunningAsInstalledApp() {
       const ua = navigator.userAgent || '';
@@ -1032,8 +1089,9 @@
 
     function startDirectApkDownload() {
       const env = detectInstallEnv();
+      const store = getStoreLinks();
       const link = document.createElement('a');
-      link.href = CLV_APK_URL;
+      link.href = store.apkFallbackUrl;
       link.setAttribute('download', 'CLV-Clave.apk');
       link.rel = 'noopener';
       document.body.appendChild(link);
@@ -1050,6 +1108,7 @@
     function syncInstallUI() {
       const installed = isRunningAsInstalledApp();
       const promptReady = Boolean(getNativeInstallPrompt());
+      const store = getStoreLinks();
       const topBtn = document.getElementById('btnTopInstall');
       const strip = document.getElementById('installStrip');
       const stripSub = document.getElementById('installStripSub');
@@ -1072,15 +1131,18 @@
       }
 
       const env = detectInstallEnv();
-      if (promptReady) {
+      if (env.isIOS && store.iosAppStoreUrl) {
+        if (stripSub) stripSub.textContent = 'Baixe na App Store (iPhone)';
+        if (profSub) profSub.textContent = 'Abrir direto na App Store (1 toque)';
+      } else if (env.isAndroid && store.androidPlayStoreUrl) {
+        if (stripSub) stripSub.textContent = 'Baixe na Google Play Store';
+        if (profSub) profSub.textContent = 'Abrir direto na Google Play Store';
+      } else if (promptReady) {
         if (stripSub) stripSub.textContent = 'Instale em 1 toque no celular';
         if (profSub) profSub.textContent = 'Instalação direta em 1 toque';
       } else if (env.isIOS) {
         if (stripSub) stripSub.textContent = 'Adicione à tela inicial do iPhone';
         if (profSub) profSub.textContent = 'Guia rápido em 2 toques no Safari';
-      } else if (env.isAndroid) {
-        if (stripSub) stripSub.textContent = 'Download direto Android (.apk)';
-        if (profSub) profSub.textContent = 'Download direto do app Android (.apk)';
       } else {
         if (stripSub) stripSub.textContent = 'Download direto Android (.apk)';
         if (profSub) profSub.textContent = 'Download direto do app Android (.apk)';
@@ -1123,7 +1185,7 @@
 
       if (env.isIOS) {
         sub.textContent = env.isSafariIOS
-          ? 'A Apple não permite download direto fora da App Store. Adicione à Tela de Início pelo Safari:'
+          ? 'Enquanto o app iOS está em publicação na App Store, adicione pelo Safari:'
           : 'No iPhone, abra este link no Safari para adicionar à Tela de Início:';
         body.innerHTML = `
           ${!env.isSafariIOS ? `
@@ -1165,9 +1227,23 @@
       }
 
       const env = detectInstallEnv();
+      const store = getStoreLinks();
+
+      // 1) Se o link oficial da App Store / TestFlight estiver configurado, abre em 1 toque no iPhone sem Safari
+      if (env.isIOS && store.iosAppStoreUrl) {
+        window.location.href = store.iosAppStoreUrl;
+        return;
+      }
+
+      // 2) Se o link oficial da Google Play Store estiver configurado, abre direto no Android
+      if (env.isAndroid && store.androidPlayStoreUrl) {
+        window.location.href = store.androidPlayStoreUrl;
+        return;
+      }
+
       const promptEvt = getNativeInstallPrompt();
 
-      // 1) Se o navegador já liberou o instalador nativo (Chrome/Edge/Samsung), instala em 1 toque sem passos extras
+      // 3) Se o navegador liberou o instalador nativo (Chrome/Edge/Samsung), instala em 1 toque
       if (promptEvt) {
         try {
           await promptEvt.prompt();
@@ -1189,13 +1265,13 @@
         return;
       }
 
-      // 2) No Android ou Desktop: inicia o download direto do CLV-Clave.apk imediatamente, sem abrir modal de passos
+      // 4) No Android ou Desktop: inicia o download direto do CLV-Clave.apk imediatamente
       if (!env.isIOS) {
         startDirectApkDownload();
         return;
       }
 
-      // 3) No iPhone/iPad (iOS): a Apple bloqueia downloads diretos de apps fora da App Store
+      // 5) No iPhone sem App Store configurada ainda: guia rápido do Safari
       openInstallModal();
     }
 
@@ -2385,7 +2461,50 @@
           </div>
         `;
       }
+      const delRow = document.getElementById('btnDeleteAccountRow');
+      if (delRow) delRow.style.display = currentUser ? 'flex' : 'none';
+
       refreshIcons();
+    }
+
+    function openDeleteAccountModal() {
+      if (!currentUser) { openAuthModal('perfil'); return; }
+      openSheet('modalDeleteAccount');
+    }
+
+    async function confirmDeleteAccount() {
+      if (!currentUser || !sb) return;
+      const btn = document.getElementById('btnConfirmDeleteAccount');
+      if (btn) { btn.disabled = true; btn.textContent = 'Processando exclusão...'; }
+      try {
+        const { error } = await sb.rpc('excluir_minha_conta');
+        if (error) {
+          // Se a função SQL ainda não foi executada no Supabase, registra o pedido no SAC/feedbacks e encerra sessão
+          if (/excluir_minha_conta/i.test(error.message || '') && /could not find|does not exist/i.test(error.message || '')) {
+            await sb.from('feedbacks').insert({
+              tipo: 'exclusao_conta',
+              mensagem: `Solicitação de exclusão imediata de conta via app: ${currentUser.email} (${currentUser.id})`
+            }).catch(() => {});
+            await sb.auth.signOut().catch(() => {});
+            currentUser = null;
+            closeSheet('modalDeleteAccount');
+            renderProfile();
+            showToast('Solicitação de exclusão registrada e sessão encerrada. Sua conta será removida em até 24h.');
+            return;
+          }
+          throw error;
+        }
+        await sb.auth.signOut().catch(() => {});
+        currentUser = null;
+        closeSheet('modalDeleteAccount');
+        renderProfile();
+        loadCatalogData();
+        showToast('Sua conta e seus dados foram excluídos com sucesso.');
+      } catch (err) {
+        showToast(err?.message || 'Não foi possível excluir a conta agora. Tente novamente.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Sim, excluir minha conta permanentemente'; }
+      }
     }
 
     function toggleFav(id, ev) {

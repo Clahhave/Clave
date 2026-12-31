@@ -1,37 +1,27 @@
 # CLV · Clave — App Mobile (Android & iOS)
 
-Você pode usar o **CLV · Clave** no celular de **duas formas**:
+Você pode distribuir e instalar o **CLV · Clave** no celular de **três formas**:
 
-## Opção 1 — Instalar direto hoje pelo navegador (PWA — Zero loja)
-1. Abra `https://clv-deploy.vercel.app/` no navegador do celular.
-2. **Android (Chrome):** toque em **Instalar** no banner do topo (ou `⋮` → **Instalar aplicativo**).
-3. **iPhone (Safari):** toque em **Compartilhar (`□↑`)** → **Adicionar à Tela de Início**.
+1. **Android — Download direto (`.apk`) já no ar:** `https://clv-deploy.vercel.app/downloads/CLV-Clave.apk` (acionado automaticamente pelo botão **Baixar** no site).
+2. **Publicação Oficial — Apple App Store (iPhone / TestFlight) e Google Play Store (Android):**
+   - Siga o guia completo passo a passo em **[PUBLICACAO_LOJAS.md](./PUBLICACAO_LOJAS.md)**.
+   - Inclui automação pronta em [`../codemagic.yaml`](../codemagic.yaml) para compilar e subir o app de iPhone para o **TestFlight / App Store** sem precisar de Mac.
+   - Assim que publicar, preencha as URLs das lojas em [`../store-config.js`](../store-config.js) para o botão **Baixar** abrir direto a App Store (iPhone) e a Google Play Store (Android) em 1 clique.
+3. **Instalação via Navegador (PWA):** basta abrir `https://clv-deploy.vercel.app/` no celular.
 
-O app abre em tela cheia (`standalone`), com ícone próprio, GPS nativo e fallback offline.
-
----
-
-## Opção 2 — Gerar APK / App Nativo para Play Store e App Store (Capacitor)
-No seu computador com **Node.js 20+** e **Android Studio** (ou **Xcode** no Mac):
+## Comandos locais (Capacitor 7)
 
 ```bash
 cd mobile
 npm install
 
-# Android (gera projeto nativo e abre no Android Studio para gerar APK/AAB)
-npm run android:add
-npm run android:open
+# Android (.apk ou .aab para Google Play)
+npm run android:aab   # gera Android App Bundle (.aab)
+npm run android:apk   # gera APK direto
+npm run android:open  # abre no Android Studio com ícones e permissões aplicadas
 
-# iOS (somente macOS com Xcode)
+# iOS (macOS com Xcode — ou use codemagic.yaml sem Mac)
 npm run ios:add
+npm run ios:brand
 npm run ios:open
 ```
-
-Sempre que alterar `index.html` ou `styles/clave-ifood.css` na raiz, rode:
-
-```bash
-cd mobile
-npm run cap:sync
-```
-
-> **Permissão de GPS no Android (`AndroidManifest.xml`):** ao gerar o projeto Android, confirme que as permissões `ACCESS_COARSE_LOCATION` e `ACCESS_FINE_LOCATION` estão presentes para o botão **"Usar minha localização atual (GPS)"** funcionar nativamente.
