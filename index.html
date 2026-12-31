@@ -385,7 +385,7 @@
               <i data-lucide="chevron-right" style="color:var(--muted);"></i>
             </button>
 
-            <button type="button" class="profile-row" onclick="triggerInstallApp()">
+            <button id="profileInstallRow" type="button" class="profile-row" onclick="triggerInstallApp()">
               <span class="profile-row-left">
                 <i data-lucide="download" class="profile-row-ico" style="color:var(--brand);"></i>
                 <span>
@@ -1114,12 +1114,15 @@
       const stripSub = document.getElementById('installStripSub');
       const profSub = document.getElementById('profileInstallSub');
 
+      const profRow = document.getElementById('profileInstallRow');
+
       if (installed) {
         topBtn?.classList.add('hidden');
         strip?.classList.remove('visible');
-        if (profSub) profSub.textContent = 'App já instalado e rodando em tela cheia ✓';
+        if (profRow) profRow.style.display = 'none';
         return;
       }
+      if (profRow) profRow.style.display = '';
 
       const dismissed = sessionStorage.getItem('clv_hide_install') === '1';
       if (!dismissed) {
