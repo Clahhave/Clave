@@ -3,1067 +3,589 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#14532d" />
+  <meta name="description" content="CLV · Clave — O marketplace musical por proximidade com vídeo de sonoridade, ofertas diretas e custódia Escrow com PIN de 4 dígitos na entrega." />
+  <meta name="theme-color" content="#0f472a" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <title>CLV · Clave — Marketplace Musical com Custódia Escrow</title>
+  <title>CLV · Clave — Instrumentos Musicais perto de você com Escrow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/clave-ifood.css" />
   <script src="./vendor/lucide.min.js"></script>
   <script src="./vendor/supabase.min.js"></script>
-  <style>
-    :root {
-      --green-950: #092917;
-      --green-900: #14532d;
-      --green-800: #166534;
-      --green-700: #15803d;
-      --green-100: #dcfce7;
-      --green-50: #f0fdf4;
-      --yellow-400: #facc15;
-      --yellow-500: #eab308;
-      --yellow-100: #fef9c3;
-      --yellow-50: #fefce8;
-      --yellow-grid: rgba(20, 83, 45, 0.08);
-      --dark: #0b120e;
-      --bg: #f6f8f7;
-      --dot: #dde5e0;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f2;
-      --text: #0f172a;
-      --text-sec: #475569;
-      --muted: #64748b;
-      --border: #e4ebe7;
-      --border-strong: #cdd9d2;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --rail-w: 78px;
-      --radius-xl: 20px;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-sm: 0 4px 14px rgba(20, 83, 45, 0.06);
-      --shadow-md: 0 12px 30px rgba(20, 83, 45, 0.10);
-      --shadow-lg: 0 24px 56px rgba(9, 41, 23, 0.20);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--surface);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    svg.lucide { width: 18px; height: 18px; stroke-width: 1.9; flex-shrink: 0; }
-
-    /* Views */
-    .view { display: none; min-height: 100vh; }
-    .view.active { display: block; }
-
-    /* ============================================================
-       VIEW 1: LANDING PAGE ESTILO MANYCHAT (VERDE & AMARELO)
-       ============================================================ */
-    .lp-header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
-    }
-    .lp-brand {
-      display: flex; align-items: center; gap: 9px;
-      font-weight: 900; font-size: 19px; letter-spacing: -0.6px;
-      color: var(--green-950); cursor: pointer;
-    }
-    .lp-logo-box {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(145deg, var(--green-950), var(--green-700));
-      color: var(--yellow-400);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 900; position: relative;
-    }
-    .lp-logo-box::after {
-      content: ""; position: absolute; bottom: 4px; right: 4px;
-      width: 5px; height: 5px; border-radius: 50%; background: var(--yellow-400);
-    }
-    .lp-pill-cta {
-      border: none; background: var(--yellow-400); color: var(--green-950);
-      font-family: inherit; font-weight: 800; font-size: 12px; letter-spacing: 0.4px;
-      padding: 10px 18px; border-radius: 999px; cursor: pointer; text-transform: uppercase;
-    }
-    .lp-pill-cta:hover { background: var(--yellow-500); }
-
-    .lp-hero {
-      min-height: 82vh;
-      background:
-        linear-gradient(180deg, rgba(9, 41, 23, 0.84) 0%, rgba(9, 41, 23, 0.58) 50%, rgba(9, 41, 23, 0.94) 100%),
-        url('https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
-      color: #fff; padding: 44px 20px 34px;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .lp-hero-inner { max-width: 960px; margin: 0 auto; width: 100%; }
-    .lp-hero h1 {
-      font-size: clamp(36px, 9vw, 62px); font-weight: 900;
-      line-height: 1.02; letter-spacing: -1.8px; margin-bottom: 16px; max-width: 640px;
-    }
-    .lp-hero p {
-      font-size: 15.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.9);
-      max-width: 520px; margin-bottom: 24px;
-    }
-    .lp-hero-cta {
-      border: none; background: var(--yellow-400); color: var(--green-950);
-      font-family: inherit; font-weight: 900; font-size: 14px; letter-spacing: 0.5px;
-      padding: 16px 30px; border-radius: 999px; cursor: pointer; text-transform: uppercase;
-      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.35);
-      display: inline-flex; align-items: center; gap: 8px;
-    }
-    .lp-float-stack { margin-top: 32px; display: flex; flex-direction: column; gap: 10px; max-width: 350px; }
-    .lp-float-card {
-      background: rgba(20, 83, 45, 0.94); border: 1px solid rgba(250, 204, 21, 0.45);
-      backdrop-filter: blur(10px); border-radius: 18px; padding: 16px; color: #fff;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
-    }
-    .lp-float-card strong { color: var(--yellow-400); }
-    .lp-float-btn {
-      margin-top: 10px; width: 100%; border: none; background: var(--yellow-400);
-      color: var(--green-950); font-weight: 800; font-size: 12.5px; padding: 10px;
-      border-radius: 10px; cursor: pointer;
-    }
-    .lp-float-reply {
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px; padding: 11px 14px; font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.92); display: flex; align-items: center; gap: 8px;
-    }
-    .lp-trust-row {
-      max-width: 960px; margin: 28px auto 0; width: 100%; padding-top: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; font-weight: 700;
-    }
-    .lp-trust-row span { display: inline-flex; align-items: center; gap: 6px; }
-
-    .lp-proof { padding: 44px 20px; text-align: center; background: var(--surface); }
-    .lp-proof h2 {
-      font-size: clamp(26px, 6.5vw, 40px); font-weight: 900; letter-spacing: -1.2px;
-      line-height: 1.08; margin: 10px auto 12px; max-width: 640px; color: var(--green-950);
-    }
-    .lp-proof p { font-size: 14.5px; color: var(--muted); max-width: 520px; margin: 0 auto; line-height: 1.5; }
-
-    .lp-yellow-grid {
-      background-color: var(--yellow-400);
-      background-image:
-        linear-gradient(to right, var(--yellow-grid) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--yellow-grid) 1px, transparent 1px);
-      background-size: 42px 42px;
-      padding: 50px 20px; color: var(--green-950);
-    }
-    .lp-container { max-width: 960px; margin: 0 auto; }
-    .lp-yellow-grid h2 {
-      font-size: clamp(30px, 7.5vw, 46px); font-weight: 900; letter-spacing: -1.4px;
-      line-height: 1.04; text-align: center; margin-bottom: 12px;
-    }
-    .lp-yellow-sub {
-      text-align: center; font-size: 15px; font-weight: 500;
-      max-width: 540px; margin: 0 auto 28px; line-height: 1.5;
-    }
-    .lp-cards-stack {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px; margin-bottom: 26px;
-    }
-    .lp-white-card {
-      background: var(--surface); border-radius: 18px; padding: 22px;
-      box-shadow: 0 8px 20px rgba(9, 41, 23, 0.08);
-    }
-    .lp-white-card-head {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 16.5px; font-weight: 800; margin-bottom: 8px; color: var(--green-950);
-    }
-    .lp-white-card p { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
-    .lp-card-link {
-      font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--green-900);
-      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
-      background: none; border: none; font-family: inherit;
-    }
-    .lp-dark-cta {
-      display: block; width: 100%; max-width: 360px; margin: 0 auto; border: none;
-      background: var(--green-950); color: #fff; font-family: inherit;
-      font-weight: 800; font-size: 13.5px; letter-spacing: 0.6px; text-transform: uppercase;
-      padding: 16px 24px; border-radius: 999px; cursor: pointer;
-    }
-
-    .lp-green-wrap { padding: 44px 20px; background: var(--surface); }
-    .lp-green-card {
-      max-width: 720px; margin: 0 auto; background: var(--green-900); color: #fff;
-      border-radius: 24px; padding: 36px 24px; box-shadow: 0 18px 40px rgba(20, 83, 45, 0.22);
-    }
-    .lp-green-eyebrow { text-align: center; font-size: 13px; font-weight: 600; color: var(--yellow-400); margin-bottom: 8px; }
-    .lp-green-card h2 {
-      text-align: center; font-size: clamp(28px, 7vw, 40px); font-weight: 900;
-      letter-spacing: -1px; line-height: 1.08; margin-bottom: 26px;
-    }
-    .lp-check-list { display: flex; flex-direction: column; gap: 15px; margin-bottom: 28px; }
-    .lp-check-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      font-size: 13px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
-      padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .lp-check-box {
-      width: 22px; height: 22px; border-radius: 6px; background: #fff; color: var(--green-900);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .lp-white-cta {
-      width: 100%; border: none; background: #fff; color: var(--green-950);
-      font-family: inherit; font-weight: 900; font-size: 13.5px; letter-spacing: 0.6px;
-      text-transform: uppercase; padding: 16px; border-radius: 999px; cursor: pointer;
-    }
-
-    .lp-steps { padding: 46px 20px; background: var(--bg); }
-    .lp-steps h2 {
-      text-align: center; font-size: clamp(28px, 7vw, 42px); font-weight: 900;
-      letter-spacing: -1.2px; line-height: 1.06; color: var(--green-950); margin-bottom: 10px;
-    }
-    .lp-steps-sub { text-align: center; font-size: 14.5px; color: var(--muted); margin-bottom: 28px; }
-    .lp-steps-grid {
-      max-width: 900px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
-    }
-    .lp-step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
-    .lp-step-num {
-      display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
-      color: var(--green-900); background: var(--green-100); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
-    }
-    .lp-step-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .lp-step-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-    .lp-faq { background: var(--dark); color: #fff; padding: 54px 20px 42px; }
-    .lp-faq h2 { text-align: center; font-size: clamp(28px, 7vw, 40px); font-weight: 900; margin-bottom: 26px; }
-    .faq-list { max-width: 720px; margin: 0 auto 34px; }
-    .faq-item { border-bottom: 1px solid rgba(255, 255, 255, 0.14); padding: 15px 0; }
-    .faq-q {
-      width: 100%; background: none; border: none; color: #fff; font-family: inherit;
-      font-size: 15px; font-weight: 700; text-align: left;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer;
-    }
-    .faq-a { display: none; padding-top: 10px; font-size: 13.5px; color: rgba(255, 255, 255, 0.76); line-height: 1.55; }
-    .faq-item.open .faq-a { display: block; }
-    .lp-footer { text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.55); display: flex; flex-direction: column; gap: 8px; }
-
-    /* ============================================================
-       VIEW 2: TELA DE LOGIN DEDICADA
-       ============================================================ */
-    #view-login {
-      background:
-        radial-gradient(circle at top right, rgba(250, 204, 21, 0.2), transparent 45%),
-        var(--bg);
-      padding: 24px 18px;
-    }
-    #view-login.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .login-card {
-      width: 100%; max-width: 420px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 22px; padding: 28px 24px;
-      box-shadow: var(--shadow-md);
-    }
-    .login-back {
-      background: none; border: none; color: var(--muted); font-family: inherit;
-      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center;
-      gap: 6px; cursor: pointer; margin-bottom: 18px;
-    }
-
-    /* ============================================================
-       VIEW 3: APP CLV · CLAVE (VISÃO CLIENTE LIMPA)
-       ============================================================ */
-    #view-app {
-      background-color: var(--bg);
-      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-
-    /* Slim Icon Rail */
-    .mc-rail {
-      position: fixed; top: 0; left: 0; bottom: 0; width: var(--rail-w);
-      background: var(--surface); border-right: 1px solid var(--border);
-      z-index: 45; display: none; flex-direction: column; align-items: center;
-      padding: 14px 8px; gap: 6px;
-    }
-    .rail-btn {
-      width: 60px; border: none; background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 10px; font-weight: 600;
-      padding: 9px 4px; border-radius: 12px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
-      text-decoration: none; transition: all 0.16s ease;
-    }
-    .rail-ico-wrap {
-      width: 34px; height: 34px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      background: transparent; transition: all 0.16s;
-    }
-    .rail-btn:hover .rail-ico-wrap { background: var(--surface-subtle); color: var(--green-900); }
-    .rail-btn.active { color: var(--green-900); font-weight: 700; }
-    .rail-btn.active .rail-ico-wrap {
-      background: linear-gradient(135deg, var(--green-50), var(--green-100));
-      color: var(--green-800); box-shadow: inset 0 0 0 1px rgba(21, 128, 61, 0.2);
-    }
-    .rail-divider { width: 32px; height: 1px; background: var(--border); margin: 4px 0; }
-    .rail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-
-    .workspace { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 88px; }
-
-    /* Topbar */
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 10px; }
-    .page-title { font-size: 16px; font-weight: 800; color: var(--green-950); letter-spacing: -0.3px; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
-    .user-badge {
-      display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
-      color: var(--text-sec); background: var(--surface-subtle);
-      padding: 6px 11px; border-radius: 999px; max-width: 170px;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-
-    /* Buttons */
-    .btn {
-      border: none; font-family: inherit; font-weight: 600; font-size: 13px;
-      padding: 9px 15px; border-radius: var(--radius-md); cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--green-900); color: #fff; box-shadow: 0 2px 8px rgba(20, 83, 45, 0.18); }
-    .btn-primary:hover { background: var(--green-800); }
-    .btn-gold { background: linear-gradient(135deg, var(--yellow-400), var(--yellow-500)); color: var(--green-950); font-weight: 700; }
-    .btn-soft { background: var(--green-50); color: var(--green-900); border: 1px solid var(--green-100); }
-    .btn-soft:hover { background: var(--green-100); }
-    .btn-outline { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
-    .btn-outline:hover { background: var(--surface-subtle); }
-    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.15); }
-    .btn-icon { width: 36px; height: 36px; padding: 0; }
-
-    /* App Main */
-    .app-main { max-width: 1180px; width: 100%; margin: 0 auto; padding: 20px; }
-
-    /* Refined Duotone Icon Box */
-    .ico-box {
-      width: 38px; height: 38px; border-radius: 11px;
-      display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, var(--green-50), var(--green-100));
-      color: var(--green-800); border: 1px solid rgba(21, 128, 61, 0.14);
-      flex-shrink: 0;
-    }
-    .ico-box.yellow {
-      background: linear-gradient(135deg, var(--yellow-50), var(--yellow-100));
-      color: #a16207; border-color: rgba(234, 179, 8, 0.24);
-    }
-
-    /* Notice Strip */
-    .mc-notice {
-      background: var(--surface); border: 1px solid var(--border);
-      border-left: 4px solid var(--green-800); border-radius: var(--radius-lg);
-      padding: 14px 18px; margin-bottom: 16px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: var(--shadow-xs);
-    }
-
-    /* KPIs */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px; margin-bottom: 18px;
-    }
-    .kpi-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      box-shadow: var(--shadow-xs);
-    }
-    .kpi-val { font-size: 20px; font-weight: 800; color: var(--green-950); line-height: 1.1; }
-    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 3px; }
-
-    /* REFINED SEARCH + GEOLOCATION BAR */
-    .search-shell {
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 8px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      transition: border-color 0.16s, box-shadow 0.16s;
-    }
-    .search-shell:focus-within {
-      border-color: var(--green-700);
-      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.1);
-    }
-    .search-field {
-      flex: 1; min-width: 220px;
-      display: flex; align-items: center; gap: 10px; padding: 6px 10px;
-    }
-    .search-field input {
-      border: none; outline: none; background: transparent; width: 100%;
-      font-family: inherit; font-size: 14px; color: var(--text); font-weight: 500;
-    }
-    .search-clear {
-      border: none; background: var(--surface-subtle); color: var(--muted);
-      width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
-      display: none; align-items: center; justify-content: center;
-    }
-    .search-divider { width: 1px; height: 28px; background: var(--border); display: none; }
-    .geo-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .geo-btn {
-      border: 1px solid var(--green-100); background: var(--green-50); color: var(--green-900);
-      font-family: inherit; font-size: 12.5px; font-weight: 700;
-      padding: 8px 12px; border-radius: 10px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
-    }
-    .geo-btn:hover { background: var(--green-100); }
-    .geo-btn.active { background: var(--green-900); color: #fff; border-color: var(--green-900); }
-    .radius-select {
-      border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 600;
-      padding: 8px 10px; border-radius: 10px; outline: none; cursor: pointer;
-    }
-
-    .subbar-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 16px;
-    }
-    .chips-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .chips-row::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text-sec);
-      font-family: inherit; font-size: 12px; font-weight: 600;
-      padding: 7px 13px; border-radius: 999px; white-space: nowrap; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .chip:hover { border-color: var(--green-700); color: var(--green-900); }
-    .chip.active { background: var(--green-900); border-color: var(--green-900); color: #fff; }
-
-    /* Cards Grid */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-xs);
-      display: flex; flex-direction: column;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
-    .card-media { position: relative; height: 210px; background: var(--surface-subtle); overflow: hidden; cursor: pointer; }
-    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .badge-cat {
-      position: absolute; top: 10px; left: 10px;
-      background: rgba(255, 255, 255, 0.94); color: var(--green-950);
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: capitalize;
-    }
-    .fav-btn {
-      position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 10px;
-      border: none; background: rgba(255, 255, 255, 0.94); color: var(--muted);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .fav-btn.saved { color: #e11d48; background: #fff1f2; }
-    .badge-sound {
-      position: absolute; bottom: 10px; left: 10px;
-      background: var(--yellow-400); color: var(--green-950);
-      font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px;
-      display: inline-flex; align-items: center; gap: 4px; cursor: pointer; border: none;
-    }
-    .badge-dist {
-      position: absolute; bottom: 10px; right: 10px;
-      background: rgba(9, 41, 23, 0.86); color: #fff;
-      font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 8px;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .card-body { padding: 15px; display: flex; flex-direction: column; flex: 1; }
-    .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; cursor: pointer; }
-    .card-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
-    .specs-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .spec-tag {
-      font-size: 10.5px; font-weight: 600; color: var(--text-sec);
-      background: var(--surface-subtle); padding: 3px 7px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 3px;
-    }
-    .spec-tag.verified { background: var(--green-50); color: var(--green-800); border: 1px solid var(--green-100); }
-    .spec-tag.deal { background: var(--yellow-50); color: #854d0e; border: 1px solid var(--yellow-100); }
-    .card-desc {
-      font-size: 12.5px; color: var(--muted); line-height: 1.48; margin-bottom: 12px;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .price-box {
-      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
-    }
-    .price { font-size: 19px; font-weight: 800; color: var(--green-950); letter-spacing: -0.4px; }
-    .escrow-hint {
-      font-size: 11px; font-weight: 600; color: #a16207; background: var(--yellow-50);
-      border: 1px solid var(--yellow-100); padding: 3px 8px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .card-actions { display: flex; gap: 6px; }
-    .card-actions .btn-gold { flex: 1; }
-
-    /* Video Grid */
-    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-    .video-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; }
-    .video-frame { width: 100%; aspect-ratio: 16 / 10; background: #0f172a; display: flex; align-items: center; justify-content: center; }
-    .video-frame iframe, .video-frame video { width: 100%; height: 100%; border: none; object-fit: cover; }
-
-    /* Forms & Panels */
-    .panel-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
-      padding: 24px; box-shadow: var(--shadow-xs); max-width: 760px; margin: 0 auto;
-    }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-    .form-group.full { grid-column: 1 / -1; }
-    label { font-size: 12px; font-weight: 600; color: var(--text); }
-    input[type="text"], input[type="email"], input[type="password"],
-    input[type="number"], input[type="url"], input[type="file"], select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong); background: var(--surface);
-      font-family: inherit; font-size: 13.5px; color: var(--text); outline: none;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--green-700); box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
-    }
-    textarea { min-height: 86px; resize: vertical; }
-    .photo-preview-box { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); max-height: 200px; }
-    .photo-preview-box img { width: 100%; height: 200px; object-fit: cover; display: block; }
-    .escrow-calc-box {
-      background: var(--green-50); border: 1px solid var(--green-100); border-radius: var(--radius-md);
-      padding: 12px 14px; display: flex; justify-content: space-between; flex-wrap: wrap;
-      gap: 10px; font-size: 12.5px; margin-bottom: 14px;
-    }
-    .checkbox-ethics {
-      display: flex; align-items: flex-start; gap: 9px; background: var(--yellow-50);
-      border: 1px solid #fde047; padding: 12px 14px; border-radius: var(--radius-md);
-      font-size: 12px; line-height: 1.45; color: #713f12; margin-bottom: 16px; cursor: pointer;
-    }
-    .checkbox-ethics input { margin-top: 2px; width: auto; accent-color: var(--green-900); }
-
-    /* Orders */
-    .subtabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .order-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 15px 18px; margin-bottom: 10px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .pin-wrap {
-      display: inline-flex; align-items: center; gap: 6px; background: var(--yellow-50);
-      border: 1px dashed var(--yellow-500); padding: 4px 10px; border-radius: 8px;
-    }
-    .pin-code { color: #713f12; font-weight: 800; font-size: 15px; letter-spacing: 2px; }
-    .status-pill { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
-    .status-custodia { background: var(--yellow-100); color: #854d0e; }
-    .status-concluido { background: var(--green-100); color: var(--green-900); }
-    .status-cancelado { background: #fee2e2; color: var(--danger); }
-    .status-neutro { background: var(--surface-subtle); color: var(--text-sec); }
-    .geo-hint-bar {
-      background: var(--yellow-50); border: 1px solid var(--yellow-100); border-radius: var(--radius-md);
-      padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; color: #713f12;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-
-    /* Bottom Nav Mobile */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-    }
-    .bottom-nav button {
-      border: none; background: transparent; color: var(--muted); font-family: inherit;
-      font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column;
-      align-items: center; gap: 4px; padding: 4px; cursor: pointer;
-    }
-    .bottom-nav button.active { color: var(--green-900); font-weight: 800; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);
-      z-index: 65; display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); border-radius: var(--radius-xl); width: 100%; max-width: 460px;
-      padding: 24px; box-shadow: var(--shadow-lg); position: relative; max-height: 92vh; overflow-y: auto;
-    }
-    .modal-lg { max-width: 680px; }
-    .modal-close {
-      position: absolute; top: 14px; right: 14px; border: none; background: var(--surface-subtle);
-      width: 32px; height: 32px; border-radius: 8px; cursor: pointer; color: var(--text-sec);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .detail-hero-img { width: 100%; height: 260px; object-fit: cover; border-radius: var(--radius-lg); margin-bottom: 14px; }
-
-    #toast {
-      position: fixed; top: 70px; right: 16px; z-index: 95;
-      background: var(--green-950); color: #fff; padding: 11px 16px;
-      border-radius: 10px; font-size: 13px; font-weight: 600;
-      border-left: 4px solid var(--yellow-400); box-shadow: var(--shadow-lg);
-      display: none; max-width: 350px;
-    }
-    #toast.error { background: var(--danger); border-left-color: #fecaca; }
-
-    .section { display: none; }
-    .section.active { display: block; }
-    .empty-state {
-      text-align: center; padding: 44px 18px; background: var(--surface);
-      border: 1px dashed var(--border-strong); border-radius: var(--radius-xl);
-      color: var(--muted); font-size: 13.5px;
-    }
-
-    @media (min-width: 860px) {
-      .mc-rail { display: flex; }
-      .workspace { margin-left: var(--rail-w); padding-bottom: 32px; }
-      .bottom-nav { display: none; }
-      .user-badge { display: flex; }
-      .search-divider { display: block; }
-    }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-  </style>
 </head>
 <body>
 
-  <div id="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- ============================================================
-       TELA 1: LANDING PAGE ESTILO MANYCHAT
-       ============================================================ -->
-  <div id="view-landing" class="view active">
-    <header class="lp-header">
-      <div class="lp-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-        <div class="lp-logo-box">CLV</div>
-        <span>Clave</span>
+  <div class="app-shell">
+    <!-- ============================================================
+         HEADER ESTILO IFOOD (LOCALIZAÇÃO + BUSCA + NAVEGAÇÃO WEB)
+         ============================================================ -->
+    <header class="ifood-header">
+      <div class="header-inner">
+        <div class="header-top-row">
+          <button type="button" class="brand-link" onclick="switchTab('explorar')" aria-label="CLV Clave Início">
+            <div class="brand-mark">CLV</div>
+            <div class="brand-text-wrap">
+              <span class="brand-name">Clave</span>
+              <span class="brand-tag">Escrow Musical</span>
+            </div>
+          </button>
+
+          <nav class="header-desktop-nav" aria-label="Navegação principal">
+            <button id="dnav-explorar" type="button" class="dnav-btn active" onclick="switchTab('explorar')">Início</button>
+            <button id="dnav-sonoridade" type="button" class="dnav-btn" onclick="switchTab('sonoridade')">Sonoridade</button>
+            <button id="dnav-acervo" type="button" class="dnav-btn" onclick="switchTab('acervo')">Pedidos</button>
+            <button id="dnav-criar" type="button" class="dnav-btn" onclick="switchTab('criar')">Anunciar</button>
+          </nav>
+
+          <!-- Seletor de Localização estilo iFood -->
+          <button id="btnLocationPill" type="button" class="location-pill" onclick="openLocationModal()" title="Definir localização e raio de busca">
+            <i data-lucide="map-pin" class="location-pill-pin"></i>
+            <span class="location-pill-text">
+              <span class="location-pill-eyebrow">Buscar perto de</span>
+              <span class="location-pill-value">
+                <span id="locationPillLabel">Todo Brasil</span>
+                <i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--brand-800);"></i>
+              </span>
+            </span>
+          </button>
+
+          <div class="header-actions">
+            <button type="button" class="header-icon-btn" onclick="toggleQuickFilter('favoritos')" title="Meus favoritos" aria-label="Meus favoritos">
+              <i data-lucide="heart"></i>
+              <span id="headerFavCount" class="header-badge-count">0</span>
+            </button>
+
+            <button id="btnHeaderAccount" type="button" class="header-account-btn" onclick="onHeaderAccountClick()">
+              <i data-lucide="user" style="width:16px;height:16px;"></i>
+              <span id="headerAccountLabel" class="header-account-label">Entrar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Busca estilo iFood -->
+        <div class="ifood-search-bar" role="search">
+          <i data-lucide="search" class="search-ico"></i>
+          <input id="searchInput" type="text" placeholder="Buscar cavaquinho, 7 cordas, luthier, madeira..." aria-label="Buscar instrumentos musicais" oninput="onSearchInput()" />
+          <button id="btnClearSearch" type="button" class="search-clear-btn" aria-label="Limpar busca" onclick="clearSearch()">
+            <i data-lucide="x" style="width:13px;height:13px;"></i>
+          </button>
+        </div>
       </div>
-      <button class="lp-pill-cta" onclick="goToLogin()">Comece já</button>
     </header>
 
-    <section class="lp-hero">
-      <div class="lp-hero-inner">
-        <h1>Faça cada acorde valer a pena</h1>
-        <p>Compre e venda instrumentos musicais com segurança real. Encontre vendedores próximos por raio GPS, ouça a sonoridade em vídeo e negocie com custódia Escrow de 5%.</p>
-        <button class="lp-hero-cta" onclick="goToLogin()">
-          Comece agora <i data-lucide="arrow-right"></i>
-        </button>
+    <main class="container">
+      <h1 class="sr-only">CLV · Clave — Marketplace Musical com Custódia Escrow</h1>
 
-        <div class="lp-float-stack">
-          <div class="lp-float-card">
-            <div style="font-size:13px; line-height:1.45;">
-              🛡️ <strong>Pagamento em Custódia!</strong><br />
-              Seu dinheiro só é liberado ao vendedor quando você confirmar o <strong>PIN de 4 dígitos</strong> na entrega.
-            </div>
-            <button class="lp-float-btn" onclick="goToLogin()">Entrar no CLV · Clave</button>
-          </div>
-          <div class="lp-float-reply">
-            <i data-lucide="map-pin" style="color:var(--yellow-400); width:16px; height:16px;"></i>
-            <span>Conecte-se a músicos e luthiers próximos para testar o instrumento pessoalmente.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="lp-trust-row">
-        <span><i data-lucide="shield-check" style="color:var(--yellow-400);"></i> Escrow 5% CLV Pay</span>
-        <span><i data-lucide="radar" style="color:var(--yellow-400);"></i> Busca por Raio GPS</span>
-        <span><i data-lucide="play-circle" style="color:var(--yellow-400);"></i> Vídeo de Sonoridade</span>
-      </div>
-    </section>
-
-    <section class="lp-proof">
-      <div style="font-size:13px; font-weight:700; color:var(--green-800);">💚 Feito para músicos, luthiers e colecionadores</div>
-      <h2>Transforme sua vitrine em negócio seguro</h2>
-      <p>Violões, cavaquinhos, 7 cordas, bandolins e percussão em um ambiente limpo, sem golpes e com procedência verificada.</p>
-    </section>
-
-    <section class="lp-yellow-grid">
-      <div class="lp-container">
-        <h2>Ouça o som e teste perto de você</h2>
-        <p class="lp-yellow-sub">Chega de comprar instrumento no escuro. Na Clave você filtra por distância, confere a madeira e o número de série, ouve o timbre e fecha com proteção total.</p>
-
-        <div class="lp-cards-stack">
-          <div class="lp-white-card">
-            <div class="lp-white-card-head"><i data-lucide="radar" style="color:var(--green-800);"></i> Busca por Raio GPS</div>
-            <p>Encontre vendedores a 5 km, 15 km ou 50 km de você para combinar testes presenciais com segurança.</p>
-            <button class="lp-card-link" onclick="goToLogin()">Explorar perto de mim <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></button>
-          </div>
-
-          <div class="lp-white-card">
-            <div class="lp-white-card-head"><i data-lucide="play-circle" style="color:var(--green-800);"></i> Feed de Sonoridade</div>
-            <p>Assista vídeos reais do instrumento sendo tocado para sentir projeção, afinação e madeira antes de reservar.</p>
-            <button class="lp-card-link" onclick="goToLogin()">Ouvir agora <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></button>
-          </div>
-
-          <div class="lp-white-card">
-            <div class="lp-white-card-head"><i data-lucide="lock" style="color:var(--green-800);"></i> Escrow 5% + Ofertas</div>
-            <p>Envie contrapropostas direto ao vendedor e só libere o valor na entrega mediante PIN de 4 dígitos.</p>
-            <button class="lp-card-link" onclick="goToLogin()">Criar conta grátis <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></button>
-          </div>
-        </div>
-
-        <button class="lp-dark-cta" onclick="goToLogin()">Comece agora</button>
-      </div>
-    </section>
-
-    <section class="lp-green-wrap">
-      <div class="lp-green-card">
-        <div class="lp-green-eyebrow">Depois da Clave:</div>
-        <h2>Menos risco e mais negócios</h2>
-        <div class="lp-check-list">
-          <div class="lp-check-item"><span>Pagamento protegido em custódia Escrow</span><span class="lp-check-box"><i data-lucide="check" style="width:14px;height:14px;"></i></span></div>
-          <div class="lp-check-item"><span>Busca por geolocalização e distância real</span><span class="lp-check-box"><i data-lucide="check" style="width:14px;height:14px;"></i></span></div>
-          <div class="lp-check-item"><span>Ficha técnica de luthieria e termômetro de preço</span><span class="lp-check-box"><i data-lucide="check" style="width:14px;height:14px;"></i></span></div>
-          <div class="lp-check-item"><span>Tolerância zero a instrumentos roubados</span><span class="lp-check-box"><i data-lucide="check" style="width:14px;height:14px;"></i></span></div>
-        </div>
-        <button class="lp-white-cta" onclick="goToLogin()">Comece agora</button>
-      </div>
-    </section>
-
-    <section class="lp-steps">
-      <h2>Tudo no ar e rodando em apenas 3 passos</h2>
-      <p class="lp-steps-sub">A gente facilita tudo para você comprar ou anunciar em minutos.</p>
-      <div class="lp-steps-grid">
-        <div class="lp-step-card"><span class="lp-step-num">Passo 1</span><h3>Crie sua conta grátis</h3><p>Entre com seu e-mail em segundos, sem mensalidade.</p></div>
-        <div class="lp-step-card"><span class="lp-step-num">Passo 2</span><h3>Filtre por raio ou anuncie</h3><p>Ative o GPS para achar instrumentos próximos ou publique com foto e vídeo.</p></div>
-        <div class="lp-step-card"><span class="lp-step-num">Passo 3</span><h3>Feche com Escrow + PIN</h3><p>Valor protegido na plataforma até a confirmação do PIN de 4 dígitos.</p></div>
-      </div>
-    </section>
-
-    <section class="lp-faq">
-      <h2>Perguntas frequentes</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Como funciona a custódia Escrow de 5%?<i data-lucide="chevron-down"></i></button>
-          <div class="faq-a">O valor fica protegido na CLV Pay até a entrega. O vendedor recebe 95% assim que o comprador informa o PIN de 4 dígitos.</div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Como funciona a busca por raio e geolocalização?<i data-lucide="chevron-down"></i></button>
-          <div class="faq-a">Ao ativar "Perto de mim", o app calcula a distância exata (em km) entre você e cada anúncio, permitindo filtrar instrumentos em um raio de 5 km até 100 km.</div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Como a Clave combate instrumentos roubados?<i data-lucide="chevron-down"></i></button>
-          <div class="faq-a">Anunciantes informam procedência e número de série opcional, além de haver botão de denúncia direto para nossa equipe de moderação.</div>
-        </div>
-      </div>
-      <div class="lp-footer">
-        <strong>© 2026 CLV · CLAVE</strong>
-        <span>Diga não a instrumentos roubados, cultura não tem espaço para isso.</span>
-      </div>
-    </section>
-  </div>
-
-  <!-- ============================================================
-       TELA 2: LOGIN DEDICADO
-       ============================================================ -->
-  <div id="view-login" class="view">
-    <div class="login-card">
-      <button class="login-back" onclick="showView('landing')">
-        <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Voltar para o início
-      </button>
-      <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
-        <div class="lp-logo-box">CLV</div>
-        <div>
-          <h2 style="font-size:20px; font-weight:900; color:var(--green-950);">Acessar Clave</h2>
-          <p style="font-size:12.5px; color:var(--muted);">Entre para acessar a vitrine, GPS, sonoridade e Escrow.</p>
-        </div>
-      </div>
-      <form id="loginForm" novalidate onsubmit="doLogin(event)">
-        <div class="form-group"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="seu@email.com" /></div>
-        <div class="form-group"><label for="authPass">Senha</label><input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••" /></div>
-        <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:10px;">Entrar no aplicativo</button>
-        <button id="btnSignupSubmit" type="button" class="btn btn-outline" style="width:100%; padding:12px; margin-bottom:8px;" onclick="doSignup()">Criar nova conta</button>
-        <button id="btnForgotPass" type="button" class="btn btn-soft" style="width:100%; padding:10px;" onclick="requestPasswordReset()">Esqueci minha senha</button>
-      </form>
-
-      <form id="resetPassForm" novalidate style="display:none;" onsubmit="saveNewPassword(event)">
-        <p style="font-size:13px; color:var(--text-sec); margin-bottom:14px;">Defina uma nova senha para a sua conta CLV · Clave.</p>
-        <div class="form-group"><label for="newAuthPass">Nova senha (mín. 6 caracteres)</label><input id="newAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
-        <div class="form-group"><label for="confirmAuthPass">Confirmar nova senha</label><input id="confirmAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
-        <button id="btnSaveNewPass" type="submit" class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:8px;">Salvar nova senha</button>
-        <button type="button" class="btn btn-outline" style="width:100%; padding:11px;" onclick="cancelPasswordReset()">Voltar para o login</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       TELA 3: APLICATIVO CLIENTE (SEM ADMIN / SEM DEV)
-       ============================================================ -->
-  <div id="view-app" class="view">
-    <aside class="mc-rail">
-      <div class="lp-logo-box" style="width:42px;height:42px;cursor:pointer;margin-bottom:10px;" onclick="switchTab('explorar')" title="CLV · Clave">CLV</div>
-      <button id="rnav-explorar" class="rail-btn active" onclick="switchTab('explorar')">
-        <span class="rail-ico-wrap"><i data-lucide="compass"></i></span><span>Vitrine</span>
-      </button>
-      <button id="rnav-sonoridade" class="rail-btn" onclick="switchTab('sonoridade')">
-        <span class="rail-ico-wrap"><i data-lucide="audio-lines"></i></span><span>Som</span>
-      </button>
-      <button id="rnav-acervo" class="rail-btn" onclick="switchTab('acervo')">
-        <span class="rail-ico-wrap"><i data-lucide="shield-check"></i></span><span>Escrow</span>
-      </button>
-      <button id="rnav-criar" class="rail-btn" onclick="switchTab('criar')">
-        <span class="rail-ico-wrap"><i data-lucide="plus-circle"></i></span><span>Anunciar</span>
-      </button>
-      <div class="rail-bottom">
-        <button class="rail-btn" onclick="openFeedbackModal()" title="Enviar Feedback ou Reclamação">
-          <span class="rail-ico-wrap"><i data-lucide="message-square-plus"></i></span><span>Suporte</span>
-        </button>
-      </div>
-    </aside>
-
-    <div class="workspace">
-      <header class="topbar">
-        <div class="topbar-left">
-          <div class="lp-logo-box" style="width:30px;height:30px;font-size:11px;cursor:pointer;" onclick="showView('landing')" title="Página inicial">CLV</div>
-          <span class="page-title" id="topbarTitle">Vitrine Musical</span>
-        </div>
-
-        <div class="topbar-right">
-          <div class="user-badge"><i data-lucide="user-check" style="width:14px;height:14px;"></i><span id="userEmailText">Usuário</span></div>
-          <button class="btn btn-outline" onclick="openFeedbackModal()" title="Feedback ou Reclamação">
-            <i data-lucide="message-square-plus" style="width:15px;height:15px;color:var(--green-800);"></i> Feedback
+      <!-- ============================================================
+           ABA 1: INÍCIO / VITRINE (ESTILO IFOOD HOME)
+           ============================================================ -->
+      <section id="sec-explorar" class="section-view active">
+        <!-- Carrossel de Categorias Visuais -->
+        <div class="cat-strip" id="categoryStrip" role="tablist" aria-label="Categorias de instrumentos">
+          <button type="button" class="cat-tile active" data-cat="todos" onclick="setCategory('todos', this)">
+            <span class="cat-tile-art"><i data-lucide="layout-grid"></i></span>
+            <span class="cat-tile-label">Todos</span>
           </button>
-          <button class="btn btn-gold" onclick="switchTab('criar')">
-            <i data-lucide="plus" style="width:15px;height:15px;"></i> Anunciar
+          <button type="button" class="cat-tile" data-cat="cavaquinho" onclick="setCategory('cavaquinho', this)">
+            <span class="cat-tile-art warm"><i data-lucide="music"></i></span>
+            <span class="cat-tile-label">Cavaquinho</span>
           </button>
-          <button class="btn btn-outline btn-icon" onclick="logout()" title="Sair">
-            <i data-lucide="log-out"></i>
+          <button type="button" class="cat-tile" data-cat="violao" onclick="setCategory('violao', this)">
+            <span class="cat-tile-art"><i data-lucide="guitar"></i></span>
+            <span class="cat-tile-label">Violão</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="7 cordas" onclick="setCategory('7 cordas', this)">
+            <span class="cat-tile-art sand"><i data-lucide="music-2"></i></span>
+            <span class="cat-tile-label">7 Cordas</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="bandolim" onclick="setCategory('bandolim', this)">
+            <span class="cat-tile-art mint"><i data-lucide="sparkles"></i></span>
+            <span class="cat-tile-label">Bandolim</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="percussao" onclick="setCategory('percussao', this)">
+            <span class="cat-tile-art warm"><i data-lucide="drum"></i></span>
+            <span class="cat-tile-label">Percussão</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="video" onclick="switchTab('sonoridade')">
+            <span class="cat-tile-art mint"><i data-lucide="play-circle"></i></span>
+            <span class="cat-tile-label">Com Vídeo</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="outros" onclick="setCategory('outros', this)">
+            <span class="cat-tile-art"><i data-lucide="sliders-horizontal"></i></span>
+            <span class="cat-tile-label">Outros</span>
           </button>
         </div>
-      </header>
 
-      <main class="app-main">
-        <!-- Faixa Antifraude -->
-        <div class="mc-notice">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <div class="ico-box yellow"><i data-lucide="shield-check"></i></div>
+        <!-- Carrossel de Banners Promocionais & Diferenciais -->
+        <div class="banners-row" aria-label="Destaques da Clave">
+          <button type="button" class="promo-banner emerald" onclick="openHowItWorksModal()">
             <div>
-              <strong style="font-size:14px; display:block;">Diga não a instrumentos roubados, cultura não tem espaço para isso.</strong>
-              <span style="font-size:12px; color:var(--muted);">Custódia Escrow (5%) + PIN de 4 dígitos na entrega + Busca por proximidade GPS.</span>
+              <div class="promo-eyebrow"><i data-lucide="shield-check" style="width:13px;height:13px;color:var(--gold-400);"></i> CLV Pay · 5% Escrow</div>
+              <div class="promo-title">Compra segura com PIN de entrega</div>
+              <div class="promo-desc">O valor fica protegido até você testar e confirmar o código de 4 dígitos.</div>
             </div>
-          </div>
-          <button class="btn btn-soft" onclick="switchTab('sonoridade')">
-            <i data-lucide="audio-lines" style="width:15px;height:15px;"></i> Feed de Sonoridade
+            <span class="promo-cta" style="color:var(--gold-400);">Entender como funciona <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></span>
+            <span class="promo-watermark"><i data-lucide="shield-check"></i></span>
+          </button>
+
+          <button type="button" class="promo-banner gold" onclick="switchTab('sonoridade')">
+            <div>
+              <div class="promo-eyebrow"><i data-lucide="audio-lines" style="width:13px;height:13px;"></i> Feed de Sonoridade</div>
+              <div class="promo-title">Ouça o timbre antes de reservar</div>
+              <div class="promo-desc">Vídeos reais de músicos e luthiers tocando o instrumento.</div>
+            </div>
+            <span class="promo-cta">Explorar vídeos <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></span>
+            <span class="promo-watermark"><i data-lucide="audio-lines"></i></span>
+          </button>
+
+          <button type="button" class="promo-banner cream" onclick="switchTab('criar')">
+            <div>
+              <div class="promo-eyebrow"><i data-lucide="plus-circle" style="width:13px;height:13px;color:var(--brand-800);"></i> Sem mensalidade</div>
+              <div class="promo-title">Anuncie seu instrumento em 1 min</div>
+              <div class="promo-desc">Receba 95% direto na entrega com foto, vídeo e GPS.</div>
+            </div>
+            <span class="promo-cta" style="color:var(--brand-800);">Publicar agora <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></span>
+            <span class="promo-watermark"><i data-lucide="guitar"></i></span>
+          </button>
+
+          <button type="button" class="promo-banner dark" onclick="toggleQuickFilter('serie')">
+            <div>
+              <div class="promo-eyebrow"><i data-lucide="badge-check" style="width:13px;height:13px;color:var(--gold-400);"></i> Cultura Antifraude</div>
+              <div class="promo-title">Tolerância zero a itens roubados</div>
+              <div class="promo-desc">Selo de nº de série, procedência declarada e denúncia direta.</div>
+            </div>
+            <span class="promo-cta" style="color:var(--gold-400);">Filtrar Série OK <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></span>
+            <span class="promo-watermark"><i data-lucide="badge-check"></i></span>
           </button>
         </div>
 
-        <!-- KPIs -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div><div class="kpi-val" id="kpiAnuncios">0</div><div class="kpi-lbl">Instrumentos ativos</div></div>
-            <div class="ico-box"><i data-lucide="guitar"></i></div>
+        <!-- Barra de Filtros Rápidos estilo iFood -->
+        <div class="filters-bar" aria-label="Filtros rápidos">
+          <div class="filter-pill">
+            <i data-lucide="arrow-up-down" style="width:14px;height:14px;"></i>
+            <select id="sortSelect" aria-label="Ordenar por" onchange="renderVitrine()">
+              <option value="recentes">Ordenar: Recentes</option>
+              <option value="proximo">Mais próximos (GPS)</option>
+              <option value="menor">Menor preço</option>
+              <option value="maior">Maior preço</option>
+            </select>
           </div>
-          <div class="kpi-card">
-            <div><div class="kpi-val" id="kpiProximos">—</div><div class="kpi-lbl">No seu raio GPS</div></div>
-            <div class="ico-box yellow"><i data-lucide="radar"></i></div>
+          <button id="fpGeo" type="button" class="filter-pill" onclick="openLocationModal()">
+            <i data-lucide="navigation" style="width:14px;height:14px;"></i>
+            <span id="fpGeoLabel">Perto de mim</span>
+          </button>
+          <button id="fpVideo" type="button" class="filter-pill" onclick="toggleQuickFilter('video')">
+            <i data-lucide="play" style="width:14px;height:14px;"></i> Com vídeo
+          </button>
+          <button id="fpSerie" type="button" class="filter-pill" onclick="toggleQuickFilter('serie')">
+            <i data-lucide="badge-check" style="width:14px;height:14px;"></i> Série OK
+          </button>
+          <button id="fpDeal" type="button" class="filter-pill" onclick="toggleQuickFilter('deal')">
+            <i data-lucide="tag" style="width:14px;height:14px;"></i> Abaixo da média
+          </button>
+          <button id="fpFavs" type="button" class="filter-pill" onclick="toggleQuickFilter('favoritos')">
+            <i data-lucide="heart" style="width:14px;height:14px;"></i> Favoritos
+          </button>
+          <button id="fpClear" type="button" class="filter-pill" style="display:none;color:var(--danger);border-color:var(--danger-border);" onclick="resetAllFilters()">
+            <i data-lucide="x" style="width:14px;height:14px;"></i> Limpar
+          </button>
+          <button type="button" class="filter-pill" onclick="loadAnuncios()" title="Atualizar vitrine">
+            <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+
+        <div id="geoHintBar" class="geo-hint-bar" style="display:none;"></div>
+
+        <!-- Cabeçalho da Lista -->
+        <div class="section-head">
+          <div>
+            <h2 id="vitrineHeading">Instrumentos disponíveis</h2>
           </div>
-          <div class="kpi-card">
-            <div><div class="kpi-val" id="kpiVideos">0</div><div class="kpi-lbl">Com vídeo de som</div></div>
-            <div class="ico-box"><i data-lucide="video"></i></div>
+          <span id="resultsCount" class="section-sub">Carregando...</span>
+        </div>
+
+        <div id="vitrineGrid" class="catalog-grid"></div>
+      </section>
+
+      <!-- ============================================================
+           ABA 2: SONORIDADE (FEED DE VÍDEOS)
+           ============================================================ -->
+      <section id="sec-sonoridade" class="section-view">
+        <div class="section-head" style="margin-top:4px;">
+          <div>
+            <h2>Feed de Sonoridade</h2>
+            <p style="font-size:13px; color:var(--muted); margin-top:2px;">Ouça o timbre real antes de enviar proposta ou reservar via Escrow.</p>
           </div>
-          <div class="kpi-card">
-            <div><div class="kpi-val" id="kpiFavs">0</div><div class="kpi-lbl">Favoritos salvos</div></div>
-            <div class="ico-box yellow"><i data-lucide="heart"></i></div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('criar')">
+            <i data-lucide="video" style="width:14px;height:14px;"></i> Postar vídeo
+          </button>
+        </div>
+        <div id="sonoridadeGrid" class="video-grid"></div>
+      </section>
+
+      <!-- ============================================================
+           ABA 3: PEDIDOS ESCROW, OFERTAS & MEUS ANÚNCIOS
+           ============================================================ -->
+      <section id="sec-acervo" class="section-view">
+        <div class="section-head" style="margin-top:4px;">
+          <div>
+            <h2>Pedidos & Negociações</h2>
+            <p style="font-size:13px; color:var(--muted); margin-top:2px;">Acompanhe a custódia Escrow, código PIN de entrega e suas ofertas.</p>
           </div>
         </div>
 
-        <!-- ABA 1: VITRINE -->
-        <section id="sec-explorar" class="section active">
-          <div class="search-shell">
-            <div class="search-field">
-              <i data-lucide="search" style="color:var(--green-800); width:19px; height:19px;"></i>
-              <input id="searchInput" type="text" placeholder="Buscar por modelo, luthier, madeira (ex: Cedro, 7 cordas, Do Souto)..." oninput="onSearchInput()" />
-              <button id="btnClearSearch" class="search-clear" onclick="clearSearch()"><i data-lucide="x" style="width:13px;height:13px;"></i></button>
-            </div>
-            <div class="search-divider"></div>
-            <div class="geo-controls">
-              <button id="btnGeoLocate" class="geo-btn" onclick="ativarGeolocalizacao()">
-                <i data-lucide="navigation" style="width:14px;height:14px;"></i>
-                <span id="geoBtnLabel">Perto de mim</span>
-              </button>
-              <select id="radiusSelect" class="radius-select" onchange="renderVitrine()" title="Raio de busca">
-                <option value="all" selected>Todo Brasil</option>
-                <option value="5">Até 5 km</option>
-                <option value="15">Até 15 km</option>
-                <option value="30">Até 30 km</option>
-                <option value="50">Até 50 km</option>
-                <option value="100">Até 100 km</option>
-              </select>
-            </div>
-          </div>
+        <div id="acervoGuestGate" class="empty-state" style="display:none;">
+          <i data-lucide="shield-check" style="width:36px;height:36px;color:var(--brand-800);margin-bottom:10px;"></i>
+          <h3 style="font-size:17px;color:var(--text);margin-bottom:6px;">Acompanhe seus pedidos e ofertas</h3>
+          <p style="max-width:380px;margin:0 auto 16px;">Entre na sua conta para ver seu PIN de entrega Escrow, responder contrapropostas e gerenciar seus anúncios.</p>
+          <button type="button" class="btn btn-primary" onclick="openAuthModal('acervo')">Entrar ou criar conta</button>
+        </div>
 
-          <div id="geoHintBar" class="geo-hint-bar" style="display:none;"></div>
-
-          <div class="subbar-row">
-            <div class="chips-row" id="categoryChips">
-              <button class="chip active" onclick="setCategory('todos', this)">Todos</button>
-              <button class="chip" onclick="setCategory('cavaquinho', this)">Cavaquinho</button>
-              <button class="chip" onclick="setCategory('violao', this)">Violão</button>
-              <button class="chip" onclick="setCategory('7 cordas', this)">7 Cordas</button>
-              <button class="chip" onclick="setCategory('bandolim', this)">Bandolim</button>
-              <button class="chip" onclick="setCategory('percussao', this)">Percussão</button>
-              <button class="chip" onclick="setCategory('outros', this)">Outros</button>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span id="resultsCount" style="font-size:12px; font-weight:600; color:var(--muted);">0 resultados</span>
-              <select id="sortSelect" class="radius-select" onchange="renderVitrine()">
-                <option value="recentes">Mais recentes</option>
-                <option value="proximo">Mais próximos (GPS)</option>
-                <option value="menor">Menor preço</option>
-                <option value="maior">Maior preço</option>
-                <option value="video">Com vídeo de som</option>
-                <option value="favoritos">Favoritos</option>
-              </select>
-              <button class="btn btn-outline btn-icon" onclick="loadAnuncios()" title="Atualizar">
-                <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
-              </button>
-            </div>
-          </div>
-
-          <div id="vitrineGrid" class="grid"></div>
-        </section>
-
-        <!-- ABA 2: SONORIDADE -->
-        <section id="sec-sonoridade" class="section">
-          <div style="margin-bottom:16px;">
-            <h2 style="font-size:20px; font-weight:800; color:var(--green-950);">Feed de Sonoridade</h2>
-            <p style="font-size:13px; color:var(--muted);">Ouça o timbre real dos instrumentos antes de enviar oferta ou reservar com Escrow.</p>
-          </div>
-          <div id="sonoridadeGrid" class="video-grid"></div>
-        </section>
-
-        <!-- ABA 3: ESCROW & ACERVO -->
-        <section id="sec-acervo" class="section">
-          <div class="subtabs">
-            <button id="sub-pedidos" class="btn btn-primary" onclick="switchAcervoSub('pedidos')"><i data-lucide="lock" style="width:15px;height:15px;"></i> Pedidos Escrow</button>
-            <button id="sub-ofertas" class="btn btn-outline" onclick="switchAcervoSub('ofertas')"><i data-lucide="handshake" style="width:15px;height:15px;"></i> Ofertas</button>
-            <button id="sub-meus" class="btn btn-outline" onclick="switchAcervoSub('meus')"><i data-lucide="package" style="width:15px;height:15px;"></i> Meus Anúncios</button>
+        <div id="acervoAuthContent" style="display:none;">
+          <div class="segmented-tabs">
+            <button id="sub-pedidos" type="button" class="seg-btn active" onclick="switchAcervoSub('pedidos')">
+              <i data-lucide="lock" style="width:15px;height:15px;"></i> Pedidos
+            </button>
+            <button id="sub-ofertas" type="button" class="seg-btn" onclick="switchAcervoSub('ofertas')">
+              <i data-lucide="handshake" style="width:15px;height:15px;"></i> Ofertas
+            </button>
+            <button id="sub-meus" type="button" class="seg-btn" onclick="switchAcervoSub('meus')">
+              <i data-lucide="package" style="width:15px;height:15px;"></i> Meus Anúncios
+            </button>
           </div>
           <div id="acervoPedidosWrap"></div>
           <div id="acervoOfertasWrap" style="display:none;"></div>
           <div id="acervoMeusWrap" style="display:none;"></div>
-        </section>
+        </div>
+      </section>
 
-        <!-- ABA 4: ANUNCIAR -->
-        <section id="sec-criar" class="section">
-          <div class="panel-card">
-            <h2 style="font-size:20px; font-weight:800; color:var(--green-950); margin-bottom:4px;">Publicar instrumento</h2>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:18px;">Preencha a ficha técnica musical e ative sua localização para aparecer nas buscas por raio.</p>
+      <!-- ============================================================
+           ABA 4: ANUNCIAR INSTRUMENTO
+           ============================================================ -->
+      <section id="sec-criar" class="section-view">
+        <div id="criarGuestGate" class="empty-state" style="display:none;max-width:560px;margin:10px auto;">
+          <i data-lucide="guitar" style="width:36px;height:36px;color:var(--brand-800);margin-bottom:10px;"></i>
+          <h3 style="font-size:17px;color:var(--text);margin-bottom:6px;">Anuncie seu instrumento grátis</h3>
+          <p style="max-width:400px;margin:0 auto 16px;">Crie sua conta em segundos para publicar com foto, vídeo de sonoridade, busca por raio GPS e proteção CLV Pay.</p>
+          <button type="button" class="btn btn-primary" onclick="openAuthModal('criar')">Entrar para anunciar</button>
+        </div>
 
-            <form id="formAnuncio" onsubmit="publicarAnuncio(event)">
-              <div class="form-grid">
-                <div class="form-group full">
-                  <label>Título do anúncio *</label>
-                  <input id="titulo" type="text" required placeholder="Ex: Cavaquinho Luthier Cedro Rosa" />
-                </div>
-                <div class="form-group">
-                  <label>Categoria *</label>
-                  <select id="categoria" required>
-                    <option value="cavaquinho">Cavaquinho</option>
-                    <option value="violao">Violão</option>
-                    <option value="7 cordas">Violão 7 Cordas</option>
-                    <option value="bandolim">Bandolim</option>
-                    <option value="percussao">Percussão</option>
-                    <option value="outros">Outros</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Condição *</label>
-                  <select id="condicao" required>
-                    <option value="Novo">Novo</option>
-                    <option value="Seminovo" selected>Seminovo</option>
-                    <option value="Luthier / Vintage">Luthier / Vintage</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Marca ou Luthier</label>
-                  <input id="marcaLuthier" type="text" placeholder="Ex: Do Souto, Rozini, Di Giorgio..." />
-                </div>
-                <div class="form-group">
-                  <label>Madeira principal</label>
-                  <input id="madeira" type="text" placeholder="Ex: Tampo Abeto / Faixas Jacarandá" />
-                </div>
-                <div class="form-group">
-                  <label>Preço (R$) *</label>
-                  <input id="preco" type="number" step="0.01" min="10" required placeholder="2000.00" oninput="calcEscrowPreview()" />
-                </div>
-                <div class="form-group">
-                  <label>Número de série (opcional · selo procedência)</label>
-                  <input id="numeroSerie" type="text" placeholder="Ex: SN-2024-8841" />
-                </div>
-                <div class="form-group">
-                  <label>Cidade / Bairro (para busca por raio)</label>
-                  <input id="cidadeInput" type="text" placeholder="Ex: Contagem, MG" />
-                </div>
-                <div class="form-group" style="justify-content:flex-end;">
-                  <button type="button" class="btn btn-soft" onclick="capturarLocalAnuncio()">
-                    <i data-lucide="map-pin" style="width:15px;height:15px;"></i> <span id="btnGeoFormLabel">Usar minha localização GPS</span>
-                  </button>
-                  <input type="hidden" id="formLat" />
-                  <input type="hidden" id="formLng" />
-                </div>
-                <div class="form-group full">
-                  <label>Foto principal (.jpg / .png / .webp) *</label>
-                  <input id="fotoFile" type="file" accept="image/*" required onchange="previewFoto(event)" />
-                </div>
-                <div class="form-group full" id="photoPreviewWrap" style="display:none;">
-                  <div class="photo-preview-box"><img id="photoPreviewImg" src="" alt="Prévia" /></div>
-                </div>
-                <div class="form-group full">
-                  <label>Vídeo de sonoridade (YouTube, Shorts ou MP4)</label>
-                  <input id="videoUrl" type="url" placeholder="https://youtube.com/shorts/..." />
-                </div>
-                <div class="form-group full">
-                  <label>Descrição completa *</label>
-                  <textarea id="descricao" required placeholder="Afinação, altura das cordas, acompanha case/bag, histórico..."></textarea>
-                </div>
+        <div id="criarFormWrap" class="panel-card" style="display:none;">
+          <h2 style="font-size:20px; font-weight:800; color:var(--brand-950); margin-bottom:4px;">Publicar instrumento</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:18px;">Preencha a ficha técnica musical e ative o GPS para aparecer nas buscas por proximidade.</p>
+
+          <form id="formAnuncio" onsubmit="publicarAnuncio(event)">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="titulo">Título do anúncio *</label>
+                <input id="titulo" type="text" required placeholder="Ex: Cavaquinho Luthier Cedro Rosa" />
               </div>
-
-              <div class="escrow-calc-box">
-                <span>Taxa Escrow Clave (5%): <strong id="calcTaxa">R$ 0,00</strong></span>
-                <span>Você recebe na entrega (95%): <strong id="calcLiquido" style="color:var(--green-900);">R$ 0,00</strong></span>
+              <div class="form-group">
+                <label for="categoria">Categoria *</label>
+                <select id="categoria" required>
+                  <option value="cavaquinho">Cavaquinho</option>
+                  <option value="violao">Violão</option>
+                  <option value="7 cordas">Violão 7 Cordas</option>
+                  <option value="bandolim">Bandolim</option>
+                  <option value="percussao">Percussão</option>
+                  <option value="outros">Outros</option>
+                </select>
               </div>
+              <div class="form-group">
+                <label for="condicao">Condição *</label>
+                <select id="condicao" required>
+                  <option value="Novo">Novo</option>
+                  <option value="Seminovo" selected>Seminovo</option>
+                  <option value="Luthier / Vintage">Luthier / Vintage</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="marcaLuthier">Marca ou Luthier</label>
+                <input id="marcaLuthier" type="text" placeholder="Ex: Do Souto, Rozini, Di Giorgio..." />
+              </div>
+              <div class="form-group">
+                <label for="madeira">Madeira principal</label>
+                <input id="madeira" type="text" placeholder="Ex: Tampo Abeto / Faixas Jacarandá" />
+              </div>
+              <div class="form-group">
+                <label for="preco">Preço (R$) *</label>
+                <input id="preco" type="number" step="0.01" min="10" required placeholder="2000.00" oninput="calcEscrowPreview()" />
+              </div>
+              <div class="form-group">
+                <label for="numeroSerie">Número de série (opcional · selo Série OK)</label>
+                <input id="numeroSerie" type="text" placeholder="Ex: SN-2024-8841" />
+              </div>
+              <div class="form-group">
+                <label for="cidadeInput">Cidade / Bairro</label>
+                <input id="cidadeInput" type="text" placeholder="Ex: Contagem, MG" />
+              </div>
+              <div class="form-group" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-soft" onclick="capturarLocalAnuncio()">
+                  <i data-lucide="map-pin" style="width:15px;height:15px;"></i> <span id="btnGeoFormLabel">Usar minha localização GPS</span>
+                </button>
+                <input type="hidden" id="formLat" />
+                <input type="hidden" id="formLng" />
+              </div>
+              <div class="form-group full">
+                <label for="fotoFile">Foto principal (.jpg / .png / .webp · máx 5 MB) *</label>
+                <input id="fotoFile" type="file" accept="image/jpeg,image/png,image/webp" required onchange="previewFoto(event)" />
+              </div>
+              <div class="form-group full" id="photoPreviewWrap" style="display:none;">
+                <div class="photo-preview-box"><img id="photoPreviewImg" src="" alt="Prévia do instrumento" /></div>
+              </div>
+              <div class="form-group full">
+                <label for="videoUrl">Vídeo de sonoridade (YouTube, Shorts ou MP4)</label>
+                <input id="videoUrl" type="url" placeholder="https://youtube.com/shorts/..." />
+              </div>
+              <div class="form-group full">
+                <label for="descricao">Descrição completa *</label>
+                <textarea id="descricao" required placeholder="Afinação, altura das cordas, acompanha case/bag, histórico..."></textarea>
+              </div>
+            </div>
 
-              <label class="checkbox-ethics">
-                <input id="checkEtica" type="checkbox" required />
-                <span>Declaro procedência lícita e concordo com a regra da Clave: <strong>"Diga não a instrumentos roubados, cultura não tem espaço para isso."</strong></span>
-              </label>
+            <div class="escrow-calc-box">
+              <span>Taxa Escrow Clave (5%): <strong id="calcTaxa">R$ 0,00</strong></span>
+              <span>Você recebe na entrega (95%): <strong id="calcLiquido" style="color:var(--brand-900);">R$ 0,00</strong></span>
+            </div>
 
-              <button id="btnPublicar" type="submit" class="btn btn-primary" style="width:100%; padding:13px;">
-                <i data-lucide="upload" style="width:15px;height:15px;"></i> Publicar anúncio na vitrine
-              </button>
-            </form>
+            <label class="checkbox-ethics">
+              <input id="checkEtica" type="checkbox" required />
+              <span>Declaro procedência lícita e concordo com a regra da Clave: <strong>"Diga não a instrumentos roubados, cultura não tem espaço para isso."</strong></span>
+            </label>
+
+            <button id="btnPublicar" type="submit" class="btn btn-primary" style="width:100%; padding:13px;">
+              <i data-lucide="upload" style="width:16px;height:16px;"></i> Publicar anúncio na vitrine
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           ABA 5: PERFIL (MENU ESTILO IFOOD)
+           ============================================================ -->
+      <section id="sec-perfil" class="section-view">
+        <div style="max-width:640px;margin:4px auto 0;">
+          <div class="profile-card" id="profileHeaderCard"></div>
+
+          <div class="profile-menu-list">
+            <button type="button" class="profile-menu-item" onclick="switchTab('explorar'); if(!quickFilters.favoritos) toggleQuickFilter('favoritos');">
+              <span class="profile-menu-left">
+                <span class="profile-ico"><i data-lucide="heart"></i></span>
+                <span>
+                  <strong style="display:block;font-size:14px;">Favoritos salvos</strong>
+                  <span style="font-size:12px;color:var(--muted);" id="profileFavSub">0 instrumentos salvos</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="switchTab('acervo')">
+              <span class="profile-menu-left">
+                <span class="profile-ico"><i data-lucide="shield-check"></i></span>
+                <span>
+                  <strong style="display:block;font-size:14px;">Pedidos Escrow & Ofertas</strong>
+                  <span style="font-size:12px;color:var(--muted);">PIN de entrega, compras e propostas</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openLocationModal()">
+              <span class="profile-menu-left">
+                <span class="profile-ico"><i data-lucide="map-pin"></i></span>
+                <span>
+                  <strong style="display:block;font-size:14px;">Localização e Raio GPS</strong>
+                  <span style="font-size:12px;color:var(--muted);" id="profileLocSub">Todo Brasil</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openHowItWorksModal()">
+              <span class="profile-menu-left">
+                <span class="profile-ico"><i data-lucide="help-circle"></i></span>
+                <span>
+                  <strong style="display:block;font-size:14px;">Como funciona o CLV Pay (Escrow 5%)</strong>
+                  <span style="font-size:12px;color:var(--muted);">Proteção com PIN na entrega e política antifraude</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
+
+            <button type="button" class="profile-menu-item" onclick="openFeedbackModal()">
+              <span class="profile-menu-left">
+                <span class="profile-ico"><i data-lucide="message-square-plus"></i></span>
+                <span>
+                  <strong style="display:block;font-size:14px;">Ajuda, Feedback & SAC</strong>
+                  <span style="font-size:12px;color:var(--muted);">Fale direto com a equipe da Clave</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
           </div>
-        </section>
-      </main>
-    </div>
 
-    <nav class="bottom-nav">
-      <button id="bnav-explorar" class="active" onclick="switchTab('explorar')"><i data-lucide="compass"></i>Vitrine</button>
-      <button id="bnav-sonoridade" onclick="switchTab('sonoridade')"><i data-lucide="audio-lines"></i>Som</button>
-      <button id="bnav-acervo" onclick="switchTab('acervo')"><i data-lucide="shield-check"></i>Escrow</button>
-      <button id="bnav-criar" onclick="switchTab('criar')"><i data-lucide="plus-circle"></i>Anunciar</button>
+          <p style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:18px;">
+            <strong>© 2026 CLV · CLAVE</strong> — Diga não a instrumentos roubados, cultura não tem espaço para isso.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================================================
+         BOTTOM TAB BAR MOBILE (5 ABAS ESTILO IFOOD)
+         ============================================================ -->
+    <nav class="bottom-nav" aria-label="Navegação inferior">
+      <button id="bnav-explorar" type="button" class="bnav-btn active" onclick="switchTab('explorar')">
+        <i data-lucide="home"></i>
+        <span>Início</span>
+      </button>
+      <button id="bnav-sonoridade" type="button" class="bnav-btn" onclick="switchTab('sonoridade')">
+        <i data-lucide="audio-lines"></i>
+        <span>Som</span>
+      </button>
+      <button id="bnav-criar" type="button" class="bnav-btn cta-center" onclick="switchTab('criar')">
+        <span class="bnav-center-pill"><i data-lucide="plus" style="width:17px;height:17px;"></i></span>
+        <span>Anunciar</span>
+      </button>
+      <button id="bnav-acervo" type="button" class="bnav-btn" onclick="switchTab('acervo')">
+        <i data-lucide="receipt-text"></i>
+        <span>Pedidos</span>
+      </button>
+      <button id="bnav-perfil" type="button" class="bnav-btn" onclick="switchTab('perfil')">
+        <i data-lucide="user"></i>
+        <span>Perfil</span>
+      </button>
     </nav>
   </div>
 
-  <!-- MODAIS DO CLIENTE -->
-  <div id="modalDetail" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeDetailModal()">
+  <!-- ============================================================
+       MODAIS / BOTTOM SHEETS
+       ============================================================ -->
+
+  <!-- Sheet de Localização & Raio GPS (estilo iFood) -->
+  <div id="modalLocation" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Definir localização" onclick="if(event.target===this) closeModal('modalLocation')">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalLocation')"><i data-lucide="x"></i></button>
+      <h3 style="font-size:18px;font-weight:800;color:var(--brand-950);margin-bottom:4px;">Onde você quer buscar?</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Ative o GPS para ver a distância real em km e encontrar instrumentos para testar perto de você.</p>
+
+      <button id="btnGeoLocate" type="button" class="btn btn-primary" style="width:100%;padding:13px;margin-bottom:16px;" onclick="ativarGeolocalizacao()">
+        <i data-lucide="navigation" style="width:16px;height:16px;"></i>
+        <span id="geoBtnLabel">Usar minha localização atual (GPS)</span>
+      </button>
+
+      <label style="display:block;margin-bottom:6px;">Raio de distância</label>
+      <div class="radius-grid" id="radiusGrid">
+        <button type="button" class="radius-opt" data-km="5" onclick="selectRadius('5')">Até 5 km</button>
+        <button type="button" class="radius-opt" data-km="15" onclick="selectRadius('15')">Até 15 km</button>
+        <button type="button" class="radius-opt" data-km="30" onclick="selectRadius('30')">Até 30 km</button>
+        <button type="button" class="radius-opt" data-km="50" onclick="selectRadius('50')">Até 50 km</button>
+        <button type="button" class="radius-opt" data-km="100" onclick="selectRadius('100')">Até 100 km</button>
+        <button type="button" class="radius-opt active" data-km="all" onclick="selectRadius('all')">Todo Brasil</button>
+      </div>
+
+      <button type="button" class="btn btn-soft" style="width:100%;padding:11px;" onclick="closeModal('modalLocation')">Ver instrumentos</button>
+    </div>
+  </div>
+
+  <!-- Modal de Autenticação (Login / Cadastro / Esqueci minha senha / Nova senha) -->
+  <div id="modalAuth" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Acessar conta" onclick="if(event.target===this && !isRecoveryMode) closeModal('modalAuth')">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalAuth')"><i data-lucide="x"></i></button>
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:18px;">
+        <div class="brand-mark">CLV</div>
+        <div>
+          <h3 style="font-size:19px;font-weight:800;color:var(--brand-950);">Acessar Clave</h3>
+          <p style="font-size:12.5px;color:var(--muted);">Compre com Escrow 5%, envie ofertas e anuncie grátis.</p>
+        </div>
+      </div>
+
+      <form id="loginForm" novalidate onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label for="authEmail">E-mail</label>
+          <input id="authEmail" type="email" autocomplete="email" required placeholder="seu@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="authPass">Senha</label>
+          <input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%;padding:13px;margin-bottom:8px;">Entrar na Clave</button>
+        <button id="btnSignupSubmit" type="button" class="btn btn-outline" style="width:100%;padding:11px;margin-bottom:8px;" onclick="doSignup()">Criar nova conta</button>
+        <button id="btnForgotPass" type="button" class="btn btn-soft" style="width:100%;padding:10px;" onclick="requestPasswordReset()">Esqueci minha senha</button>
+      </form>
+
+      <form id="resetPassForm" novalidate style="display:none;" onsubmit="saveNewPassword(event)">
+        <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px;">Defina uma nova senha para a sua conta CLV · Clave.</p>
+        <div class="form-group">
+          <label for="newAuthPass">Nova senha (mín. 6 caracteres)</label>
+          <input id="newAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label for="confirmAuthPass">Confirmar nova senha</label>
+          <input id="confirmAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" />
+        </div>
+        <button id="btnSaveNewPass" type="submit" class="btn btn-primary" style="width:100%;padding:13px;margin-bottom:8px;">Salvar nova senha</button>
+        <button type="button" class="btn btn-outline" style="width:100%;padding:11px;" onclick="cancelPasswordReset()">Voltar para o login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Como Funciona o CLV Pay -->
+  <div id="modalHowItWorks" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Como funciona a Clave" onclick="if(event.target===this) closeModal('modalHowItWorks')">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalHowItWorks')"><i data-lucide="x"></i></button>
+      <h3 style="font-size:19px;font-weight:800;color:var(--brand-950);margin-bottom:6px;">Como funciona o CLV Pay</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Segurança inspirada no código de entrega do iFood, pensada para instrumentos musicais.</p>
+
+      <div class="how-step">
+        <span class="how-num">1</span>
+        <div>
+          <strong style="font-size:13.5px;display:block;margin-bottom:2px;">Ouça o som e filtre por proximidade</strong>
+          <span style="font-size:12.5px;color:var(--text-sec);">Assista ao vídeo de sonoridade, confira madeiras e número de série, e veja a distância em km.</span>
+        </div>
+      </div>
+      <div class="how-step">
+        <span class="how-num">2</span>
+        <div>
+          <strong style="font-size:13.5px;display:block;margin-bottom:2px;">Reserve com custódia Escrow (5%)</strong>
+          <span style="font-size:12.5px;color:var(--text-sec);">Ao reservar, o sistema gera um PIN secreto de 4 dígitos exclusivo para você (comprador).</span>
+        </div>
+      </div>
+      <div class="how-step">
+        <span class="how-num">3</span>
+        <div>
+          <strong style="font-size:13.5px;display:block;margin-bottom:2px;">Teste na entrega e informe o PIN</strong>
+          <span style="font-size:12.5px;color:var(--text-sec);">Só depois de conferir o instrumento pessoalmente você informa o PIN ao vendedor para liberar os 95%.</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;padding:12px;" onclick="closeModal('modalHowItWorks')">Entendi, explorar vitrine</button>
+    </div>
+  </div>
+
+  <!-- Modal Detalhes do Instrumento (Sheet com rodapé fixo estilo iFood) -->
+  <div id="modalDetail" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detalhes do instrumento" onclick="if(event.target===this) closeDetailModal()">
     <div class="modal modal-lg">
-      <button class="modal-close" aria-label="Fechar" onclick="closeDetailModal()"><i data-lucide="x"></i></button>
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeDetailModal()"><i data-lucide="x"></i></button>
       <div id="detailModalContent"></div>
     </div>
   </div>
 
-  <div id="modalOferta" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalOferta')">
+  <!-- Modal Fazer Oferta -->
+  <div id="modalOferta" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Fazer oferta" onclick="if(event.target===this) closeModal('modalOferta')">
     <div class="modal">
-      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalOferta')"><i data-lucide="x"></i></button>
-      <h3 style="color:var(--green-950); margin-bottom:4px;">Fazer oferta direta</h3>
-      <p id="ofertaSubtitle" style="font-size:12.5px; color:var(--muted); margin-bottom:14px;"></p>
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalOferta')"><i data-lucide="x"></i></button>
+      <h3 style="color:var(--brand-950);margin-bottom:4px;">Fazer oferta direta</h3>
+      <p id="ofertaSubtitle" style="font-size:12.5px;color:var(--muted);margin-bottom:14px;"></p>
       <input type="hidden" id="ofertaAnuncioId" />
       <div class="form-group">
         <label for="ofertaValor">Sua proposta (R$)</label>
@@ -1073,16 +595,17 @@
         <label for="ofertaMsg">Mensagem ao vendedor (opcional)</label>
         <textarea id="ofertaMsg" placeholder="Ex: Consigo testar pessoalmente hoje e fechar via Escrow..."></textarea>
       </div>
-      <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="enviarOferta()">Enviar proposta com Escrow</button>
+      <button type="button" class="btn btn-gold" style="width:100%;padding:12px;" onclick="enviarOferta()">Enviar proposta com Escrow</button>
     </div>
   </div>
 
-  <!-- Modal Feedback & Reclamação (vai direto para clv-admin.html) -->
-  <div id="modalFeedback" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalFeedback')">
+  <!-- Modal Feedback & SAC -->
+  <div id="modalFeedback" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Fale com a Clave" onclick="if(event.target===this) closeModal('modalFeedback')">
     <div class="modal">
-      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalFeedback')"><i data-lucide="x"></i></button>
-      <h3 style="color:var(--green-950); margin-bottom:4px;">Fale com a Clave</h3>
-      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Envie um feedback, sugestão ou registre uma reclamação para nossa equipe.</p>
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalFeedback')"><i data-lucide="x"></i></button>
+      <h3 style="color:var(--brand-950);margin-bottom:4px;">Fale com a Clave</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Envie um feedback, sugestão ou registre uma reclamação para nossa equipe.</p>
       <div class="form-group">
         <label for="fbTipo">Tipo de mensagem</label>
         <select id="fbTipo">
@@ -1098,54 +621,62 @@
         <label for="fbMensagem">Mensagem *</label>
         <textarea id="fbMensagem" placeholder="Conte os detalhes para que possamos ajudar..."></textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="enviarFeedback()">Enviar para a equipe</button>
+      <button type="button" class="btn btn-primary" style="width:100%;padding:12px;" onclick="enviarFeedback()">Enviar para a equipe</button>
     </div>
   </div>
 
-  <div id="modalPin" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalPin')">
+  <!-- Modal Validar PIN de Entrega -->
+  <div id="modalPin" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Validar PIN de entrega" onclick="if(event.target===this) closeModal('modalPin')">
     <div class="modal">
-      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalPin')"><i data-lucide="x"></i></button>
-      <h3 style="color:var(--green-950); margin-bottom:6px;">Validar PIN de entrega</h3>
-      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Digite o PIN de 4 dígitos fornecido pelo comprador na entrega. A validação é feita diretamente no servidor.</p>
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalPin')"><i data-lucide="x"></i></button>
+      <h3 style="color:var(--brand-950);margin-bottom:6px;">Validar código PIN de entrega</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Digite o código de 4 dígitos informado pelo comprador na entrega. A validação acontece no servidor.</p>
       <form onsubmit="executarValidacaoPin(event)">
         <input type="hidden" id="pinPedidoId" />
         <div class="form-group">
-          <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required placeholder="0000" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:6px;" />
+          <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" required placeholder="0000" style="text-align:center;font-size:24px;font-weight:900;letter-spacing:8px;" />
         </div>
-        <button id="btnValidarPin" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Confirmar e liberar Escrow</button>
+        <button id="btnValidarPin" type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Confirmar e liberar Escrow</button>
       </form>
     </div>
   </div>
 
-  <div id="modalDelete" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalDelete')">
+  <!-- Modal Confirmar Remoção de Anúncio -->
+  <div id="modalDelete" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Remover anúncio" onclick="if(event.target===this) closeModal('modalDelete')">
     <div class="modal">
-      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalDelete')"><i data-lucide="x"></i></button>
-      <h3 style="color:var(--danger); margin-bottom:6px;">Remover anúncio?</h3>
-      <p style="font-size:12.5px; color:var(--muted); margin-bottom:16px;">O instrumento será retirado imediatamente da vitrine.</p>
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalDelete')"><i data-lucide="x"></i></button>
+      <h3 style="color:var(--danger);margin-bottom:6px;">Remover anúncio?</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">O instrumento será retirado imediatamente da vitrine.</p>
       <input type="hidden" id="deleteAnuncioId" />
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modalDelete')">Cancelar</button>
-        <button class="btn btn-danger-soft" style="flex:1;" onclick="executarRemocaoAnuncio()">Remover</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('modalDelete')">Cancelar</button>
+        <button type="button" class="btn btn-danger-soft" style="flex:1;" onclick="executarRemocaoAnuncio()">Remover</button>
       </div>
     </div>
   </div>
 
-  <div id="modalVideo" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeVideoModal()">
+  <!-- Modal Vídeo de Sonoridade -->
+  <div id="modalVideo" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Vídeo de sonoridade" onclick="if(event.target===this) closeVideoModal()">
     <div class="modal modal-lg">
-      <button class="modal-close" aria-label="Fechar" onclick="closeVideoModal()"><i data-lucide="x"></i></button>
-      <h3 id="videoModalTitle" style="color:var(--green-950); margin-bottom:12px;">Sonoridade</h3>
-      <div id="videoModalBody" class="video-frame" style="border-radius:12px; overflow:hidden;"></div>
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeVideoModal()"><i data-lucide="x"></i></button>
+      <h3 id="videoModalTitle" style="color:var(--brand-950);margin-bottom:12px;">Sonoridade</h3>
+      <div id="videoModalBody" class="video-frame" style="border-radius:12px;overflow:hidden;"></div>
     </div>
   </div>
 
-  <div id="modalDenuncia" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modalDenuncia')">
+  <!-- Modal Denúncia Antifraude -->
+  <div id="modalDenuncia" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Denunciar anúncio" onclick="if(event.target===this) closeModal('modalDenuncia')">
     <div class="modal">
-      <button class="modal-close" aria-label="Fechar" onclick="closeModal('modalDenuncia')"><i data-lucide="x"></i></button>
-      <h3 style="color:var(--danger); margin-bottom:6px;">Denunciar anúncio</h3>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Diga não a instrumentos roubados, cultura não tem espaço para isso.</p>
+      <div class="sheet-handle"></div>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('modalDenuncia')"><i data-lucide="x"></i></button>
+      <h3 style="color:var(--danger);margin-bottom:6px;">Denunciar anúncio</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Diga não a instrumentos roubados, cultura não tem espaço para isso.</p>
       <input type="hidden" id="denunciaAnuncioId" />
-      <div class="form-group"><textarea id="denunciaMotivo" placeholder="Descreva o motivo..."></textarea></div>
-      <button class="btn btn-danger-soft" style="width:100%; padding:11px;" onclick="enviarDenuncia()">Enviar denúncia</button>
+      <div class="form-group"><textarea id="denunciaMotivo" placeholder="Descreva o motivo ou suspeita..."></textarea></div>
+      <button type="button" class="btn btn-danger-soft" style="width:100%;padding:12px;" onclick="enviarDenuncia()">Enviar denúncia</button>
     </div>
   </div>
 
@@ -1156,6 +687,7 @@
     const DEFAULT_FOTO_URL = 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=75';
     const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
     const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
     let sb = null;
     try {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
@@ -1167,10 +699,21 @@
 
     let currentUser = null;
     let allAnuncios = [];
+    let activeTab = 'explorar';
     let activeCategory = 'todos';
+    let selectedRadius = 'all';
     let userCoords = null;
     let currentPreviewUrl = null;
+    let pendingAfterAuth = null;
     let isRecoveryMode = window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).get('type') === 'recovery';
+
+    const quickFilters = {
+      video: false,
+      serie: false,
+      deal: false,
+      favoritos: false
+    };
+
     let favIds = new Set();
     try {
       favIds = new Set(JSON.parse(localStorage.getItem('clv_favs') || '[]'));
@@ -1178,16 +721,17 @@
       favIds = new Set();
     }
 
-    const TAB_TITLES = {
-      explorar: 'Vitrine Musical',
-      sonoridade: 'Feed de Sonoridade',
-      acervo: 'Pedidos Escrow & Acervo',
-      criar: 'Anunciar Instrumento'
-    };
+    function refreshIcons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
 
-    function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
-    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-    function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function brl(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
 
     function safeHttpUrl(raw) {
       if (!raw || typeof raw !== 'string') return null;
@@ -1214,22 +758,137 @@
       return err.code === 'PGRST202' || err.code === '42883' || msg.includes('Could not find the function');
     }
 
-    function requireUser() {
-      if (currentUser && currentUser.id) return true;
-      showToast('Sua sessão expirou. Faça login novamente.', true);
-      showView('login');
-      return false;
-    }
-
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.className = isError ? 'error' : '';
       el.style.display = 'block';
       clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = 'none'; }, 4500);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
     }
 
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+    }
+    function closeVideoModal() {
+      document.getElementById('videoModalBody').innerHTML = '';
+      closeModal('modalVideo');
+    }
+    function closeDetailModal() {
+      document.getElementById('detailModalContent').innerHTML = '';
+      closeModal('modalDetail');
+    }
+    function openLocationModal() {
+      syncRadiusUI();
+      document.getElementById('modalLocation').classList.add('open');
+      refreshIcons();
+    }
+    function openHowItWorksModal() {
+      document.getElementById('modalHowItWorks').classList.add('open');
+      refreshIcons();
+    }
+
+    function openAuthModal(afterTabOrAction = null) {
+      pendingAfterAuth = afterTabOrAction;
+      showPasswordResetForm(isRecoveryMode);
+      document.getElementById('modalAuth').classList.add('open');
+      setTimeout(() => {
+        const focusEl = isRecoveryMode ? document.getElementById('newAuthPass') : document.getElementById('authEmail');
+        focusEl?.focus();
+      }, 60);
+    }
+
+    function requireUser(pendingAction = null) {
+      if (currentUser && currentUser.id) return true;
+      showToast('Entre na sua conta para continuar.');
+      openAuthModal(pendingAction);
+      return false;
+    }
+
+    function onHeaderAccountClick() {
+      if (currentUser) {
+        switchTab('perfil');
+      } else {
+        openAuthModal();
+      }
+    }
+
+    function updateAuthUI() {
+      const accBtn = document.getElementById('btnHeaderAccount');
+      const accLabel = document.getElementById('headerAccountLabel');
+      const favBadge = document.getElementById('headerFavCount');
+
+      favBadge.textContent = favIds.size;
+      favBadge.classList.toggle('visible', favIds.size > 0);
+      document.getElementById('profileFavSub').textContent = `${favIds.size} instrumento${favIds.size === 1 ? '' : 's'} salvo${favIds.size === 1 ? '' : 's'}`;
+
+      if (currentUser) {
+        const shortName = (currentUser.email || 'Conta').split('@')[0];
+        accLabel.textContent = shortName;
+        accBtn.classList.add('logged-in');
+      } else {
+        accLabel.textContent = 'Entrar';
+        accBtn.classList.remove('logged-in');
+      }
+
+      // Gates de abas autenticadas
+      document.getElementById('acervoGuestGate').style.display = currentUser ? 'none' : 'block';
+      document.getElementById('acervoAuthContent').style.display = currentUser ? 'block' : 'none';
+      document.getElementById('criarGuestGate').style.display = currentUser ? 'none' : 'block';
+      document.getElementById('criarFormWrap').style.display = currentUser ? 'block' : 'none';
+
+      renderProfileHeader();
+      refreshIcons();
+    }
+
+    function renderProfileHeader() {
+      const box = document.getElementById('profileHeaderCard');
+      if (currentUser) {
+        const meusCount = allAnuncios.filter(a => isListingOwner(a)).length;
+        box.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <div class="brand-mark" style="width:48px;height:48px;font-size:16px;">${esc((currentUser.email || 'U').slice(0, 2).toUpperCase())}</div>
+              <div style="min-width:0;">
+                <h2 style="font-size:17px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;">${esc(currentUser.email)}</h2>
+                <span style="font-size:12.5px;color:var(--muted);">Conta verificada · ${meusCount} anúncio${meusCount === 1 ? '' : 's'} ativo${meusCount === 1 ? '' : 's'}</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="logout()">
+              <i data-lucide="log-out" style="width:14px;height:14px;"></i> Sair
+            </button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <div>
+              <h2 style="font-size:18px;font-weight:800;color:var(--brand-950);margin-bottom:3px;">Bem-vindo à Clave</h2>
+              <p style="font-size:13px;color:var(--muted);">Entre para reservar com Escrow 5%, enviar ofertas ou anunciar instrumentos.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openAuthModal('perfil')">Entrar / Cadastrar</button>
+          </div>
+        `;
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['explorar', 'sonoridade', 'acervo', 'criar', 'perfil'].forEach(t => {
+        document.getElementById(`sec-${t}`)?.classList.toggle('active', t === tab);
+        document.getElementById(`bnav-${t}`)?.classList.toggle('active', t === tab);
+        document.getElementById(`dnav-${t}`)?.classList.toggle('active', t === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'sonoridade') renderSonoridade();
+      if (tab === 'acervo' && currentUser) loadAcervo();
+      if (tab === 'perfil') renderProfileHeader();
+      refreshIcons();
+    }
+
+    /* ======================================================================
+       GEOLOCALIZAÇÃO & RAIO
+       ====================================================================== */
     function calcDistKm(lat1, lon1, lat2, lon2) {
       if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
       const R = 6371;
@@ -1238,6 +897,48 @@
       const a = Math.sin(dLat / 2) ** 2 +
         Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function updateLocationBadges() {
+      const pill = document.getElementById('btnLocationPill');
+      const pillLbl = document.getElementById('locationPillLabel');
+      const fpGeo = document.getElementById('fpGeo');
+      const fpGeoLbl = document.getElementById('fpGeoLabel');
+      const profLoc = document.getElementById('profileLocSub');
+
+      if (userCoords) {
+        const suffix = selectedRadius === 'all' ? 'Todo Brasil' : `até ${selectedRadius} km`;
+        const full = `${userCoords.label} · ${suffix}`;
+        pillLbl.textContent = full;
+        pill.classList.add('gps-active');
+        fpGeo.classList.add('active');
+        fpGeoLbl.textContent = selectedRadius === 'all' ? userCoords.label : `Até ${selectedRadius} km`;
+        profLoc.textContent = full;
+      } else {
+        const text = selectedRadius === 'all' ? 'Todo Brasil' : `Ativar GPS (${selectedRadius} km)`;
+        pillLbl.textContent = text;
+        pill.classList.remove('gps-active');
+        fpGeo.classList.remove('active');
+        fpGeoLbl.textContent = 'Perto de mim';
+        profLoc.textContent = 'Todo Brasil (GPS desligado)';
+      }
+    }
+
+    function syncRadiusUI() {
+      document.querySelectorAll('#radiusGrid .radius-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.km === String(selectedRadius));
+      });
+    }
+
+    function selectRadius(km) {
+      selectedRadius = String(km);
+      syncRadiusUI();
+      if (selectedRadius !== 'all' && !userCoords) {
+        ativarGeolocalizacao();
+        return;
+      }
+      updateLocationBadges();
+      renderVitrine();
     }
 
     function ativarGeolocalizacao() {
@@ -1257,15 +958,15 @@
             }
           } catch (_) {}
           userCoords = { lat, lng, label };
-          document.getElementById('btnGeoLocate').classList.add('active');
-          document.getElementById('geoBtnLabel').textContent = label;
-          const radiusEl = document.getElementById('radiusSelect');
-          if (radiusEl.value === 'all') radiusEl.value = '50';
-          showToast(`Busca por raio ativa em: ${label}`);
+          if (selectedRadius === 'all') selectedRadius = '50';
+          document.getElementById('geoBtnLabel').textContent = `GPS ativo: ${label}`;
+          syncRadiusUI();
+          updateLocationBadges();
+          showToast(`Busca por proximidade ativa em ${label}`);
           renderVitrine();
         },
         () => {
-          document.getElementById('geoBtnLabel').textContent = 'Perto de mim';
+          document.getElementById('geoBtnLabel').textContent = 'Usar minha localização atual (GPS)';
           showToast('Permissão de GPS negada pelo navegador.', true);
         },
         { enableHighAccuracy: true, timeout: 8000 }
@@ -1300,56 +1001,39 @@
       );
     }
 
-    function buildVideoEmbed(url) {
-      const clean = safeHttpUrl(url);
-      if (!clean) return '<div style="color:#cbd5e1;padding:20px;text-align:center;font-size:13px;">URL de vídeo inválida.</div>';
-      const yt = clean.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-      if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(clean)) return `<video src="${esc(clean)}" controls playsinline></video>`;
-      return `<div style="color:#fff;padding:20px;text-align:center;"><a href="${esc(clean)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Abrir vídeo</a></div>`;
+    /* ======================================================================
+       AUTENTICAÇÃO & RECUPERAÇÃO DE SENHA
+       ====================================================================== */
+    function showPasswordResetForm(show) {
+      document.getElementById('loginForm').style.display = show ? 'none' : 'block';
+      document.getElementById('resetPassForm').style.display = show ? 'block' : 'none';
     }
 
-    function showView(name) {
-      ['landing', 'login', 'app'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('active', v === name));
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      refreshIcons();
+    function cancelPasswordReset() {
+      isRecoveryMode = false;
+      showPasswordResetForm(false);
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
+      }
     }
 
-    function enterAppWithUser(user) {
+    function onUserSignedIn(user) {
       currentUser = user;
-      document.getElementById('userEmailText').textContent = currentUser.email || 'Usuário';
-      showView('app');
-      loadAnuncios();
-    }
-
-    async function goToLogin() {
-      if (!sb) {
-        showToast('Erro ao carregar o Supabase. Recarregue a página ou verifique sua conexão.', true);
-        showView('login');
-        return;
+      updateAuthUI();
+      renderVitrine();
+      renderSonoridade();
+      closeModal('modalAuth');
+      if (typeof pendingAfterAuth === 'function') {
+        const fn = pendingAfterAuth;
+        pendingAfterAuth = null;
+        fn();
+      } else if (typeof pendingAfterAuth === 'string') {
+        const target = pendingAfterAuth;
+        pendingAfterAuth = null;
+        switchTab(target);
+      } else if (activeTab === 'acervo') {
+        loadAcervo();
       }
-      try {
-        const { data } = await sb.auth.getUser();
-        if (data?.user) {
-          enterAppWithUser(data.user);
-        } else {
-          showView('login');
-        }
-      } catch (_) {
-        showView('login');
-      }
-    }
-
-    function switchTab(tab) {
-      ['explorar', 'sonoridade', 'acervo', 'criar'].forEach(t => {
-        document.getElementById(`sec-${t}`).classList.toggle('active', t === tab);
-        document.getElementById(`rnav-${t}`)?.classList.toggle('active', t === tab);
-        document.getElementById(`bnav-${t}`)?.classList.toggle('active', t === tab);
-      });
-      document.getElementById('topbarTitle').textContent = TAB_TITLES[tab] || 'Vitrine';
-      if (tab === 'sonoridade') renderSonoridade();
-      if (tab === 'acervo') loadAcervo();
-      refreshIcons();
     }
 
     async function doLogin(e) {
@@ -1359,6 +1043,7 @@
       const password = document.getElementById('authPass').value;
       if (!email || !email.includes('@')) return showToast('Informe um e-mail completo válido.', true);
       if (!password) return showToast('Digite sua senha.', true);
+
       const btn = document.getElementById('btnLoginSubmit');
       btn.disabled = true;
       btn.textContent = 'Entrando...';
@@ -1366,12 +1051,12 @@
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) return showToast(`Erro: ${error.message}`, true);
         showToast('Bem-vindo ao CLV · Clave!');
-        enterAppWithUser(data.user);
+        onUserSignedIn(data.user);
       } catch (err) {
         showToast(`Erro de conexão: ${err?.message || 'não foi possível conectar ao servidor.'}`, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Entrar no aplicativo';
+        btn.textContent = 'Entrar na Clave';
       }
     }
 
@@ -1382,6 +1067,7 @@
       if (!email || !email.includes('@')) return showToast('Informe um e-mail completo válido.', true);
       if (!password) return showToast('Digite sua senha.', true);
       if (password.length < 6) return showToast('A senha deve ter pelo menos 6 caracteres.', true);
+
       const btn = document.getElementById('btnSignupSubmit');
       btn.disabled = true;
       btn.textContent = 'Criando conta...';
@@ -1394,19 +1080,6 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Criar nova conta';
-      }
-    }
-
-    function showPasswordResetForm(show) {
-      document.getElementById('loginForm').style.display = show ? 'none' : 'block';
-      document.getElementById('resetPassForm').style.display = show ? 'block' : 'none';
-    }
-
-    function cancelPasswordReset() {
-      isRecoveryMode = false;
-      showPasswordResetForm(false);
-      if (window.location.hash) {
-        history.replaceState(null, '', window.location.pathname);
       }
     }
 
@@ -1456,9 +1129,8 @@
         }
         showPasswordResetForm(false);
         showToast('Senha atualizada com sucesso!');
-        if (data?.user) {
-          enterAppWithUser(data.user);
-        }
+        if (data?.user) onUserSignedIn(data.user);
+        else closeModal('modalAuth');
       } catch (err) {
         showToast(`Erro de conexão: ${err?.message || 'não foi possível salvar a senha.'}`, true);
       } finally {
@@ -1470,32 +1142,71 @@
     async function logout() {
       if (sb) await sb.auth.signOut().catch(() => {});
       currentUser = null;
+      updateAuthUI();
+      renderVitrine();
+      renderSonoridade();
       showToast('Sessão encerrada.');
-      showView('landing');
+      switchTab('explorar');
     }
 
+    /* ======================================================================
+       VITRINE, FILTROS & SONORIDADE
+       ====================================================================== */
     function onSearchInput() {
       const val = document.getElementById('searchInput').value;
-      document.getElementById('btnClearSearch').style.display = val ? 'flex' : 'none';
+      document.getElementById('btnClearSearch').style.display = val ? 'inline-flex' : 'none';
+      if (activeTab !== 'explorar' && val.trim()) {
+        switchTab('explorar');
+      }
       renderVitrine();
     }
+
     function clearSearch() {
       document.getElementById('searchInput').value = '';
       document.getElementById('btnClearSearch').style.display = 'none';
       renderVitrine();
     }
+
     function setCategory(cat, btn) {
       activeCategory = cat;
-      document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('#categoryStrip .cat-tile').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
       renderVitrine();
     }
 
-    function updateKPIs(proximosCount = null) {
-      document.getElementById('kpiAnuncios').textContent = allAnuncios.length;
-      document.getElementById('kpiVideos').textContent = allAnuncios.filter(a => safeHttpUrl(a.video_url)).length;
-      document.getElementById('kpiFavs').textContent = favIds.size;
-      document.getElementById('kpiProximos').textContent = userCoords ? (proximosCount ?? 0) : 'Ativar GPS';
+    function toggleQuickFilter(key) {
+      quickFilters[key] = !quickFilters[key];
+      if (activeTab !== 'explorar') switchTab('explorar');
+      syncQuickFilterButtons();
+      renderVitrine();
+    }
+
+    function syncQuickFilterButtons() {
+      document.getElementById('fpVideo').classList.toggle('active', quickFilters.video);
+      document.getElementById('fpSerie').classList.toggle('active', quickFilters.serie);
+      document.getElementById('fpDeal').classList.toggle('active', quickFilters.deal);
+      document.getElementById('fpFavs').classList.toggle('active', quickFilters.favoritos);
+      const anyActive = quickFilters.video || quickFilters.serie || quickFilters.deal || quickFilters.favoritos || activeCategory !== 'todos' || Boolean(document.getElementById('searchInput').value.trim());
+      document.getElementById('fpClear').style.display = anyActive ? 'inline-flex' : 'none';
+    }
+
+    function resetAllFilters() {
+      quickFilters.video = false;
+      quickFilters.serie = false;
+      quickFilters.deal = false;
+      quickFilters.favoritos = false;
+      activeCategory = 'todos';
+      selectedRadius = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('btnClearSearch').style.display = 'none';
+      document.getElementById('sortSelect').value = 'recentes';
+      document.querySelectorAll('#categoryStrip .cat-tile').forEach(c => {
+        c.classList.toggle('active', c.dataset.cat === 'todos');
+      });
+      syncRadiusUI();
+      updateLocationBadges();
+      syncQuickFilterButtons();
+      renderVitrine();
     }
 
     function getPriceThermometer(a) {
@@ -1508,7 +1219,35 @@
       return null;
     }
 
+    function buildVideoEmbed(url) {
+      const clean = safeHttpUrl(url);
+      if (!clean) return '<div style="color:#cbd5e1;padding:20px;text-align:center;font-size:13px;">URL de vídeo inválida.</div>';
+      const yt = clean.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(clean)) return `<video src="${esc(clean)}" controls playsinline></video>`;
+      return `<div style="color:#fff;padding:20px;text-align:center;"><a href="${esc(clean)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Abrir vídeo</a></div>`;
+    }
+
+    function renderVitrineSkeleton() {
+      const grid = document.getElementById('vitrineGrid');
+      grid.innerHTML = Array.from({ length: 3 }).map(() => `
+        <div class="skeleton-card">
+          <div class="skeleton-box" style="aspect-ratio:16/10;"></div>
+          <div style="padding:15px;">
+            <div class="skeleton-box" style="height:16px;width:68%;border-radius:6px;margin-bottom:10px;"></div>
+            <div class="skeleton-box" style="height:12px;width:45%;border-radius:6px;margin-bottom:14px;"></div>
+            <div class="skeleton-box" style="height:24px;width:38%;border-radius:6px;"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     async function loadAnuncios() {
+      if (!sb) {
+        document.getElementById('vitrineGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Não foi possível conectar ao catálogo agora. Recarregue a página.</div>`;
+        return;
+      }
+      renderVitrineSkeleton();
       const { data, error } = await sb.from('anuncios').select('*').order('created_at', { ascending: false });
       if (error) {
         document.getElementById('vitrineGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Erro ao carregar vitrine: ${esc(error.message)}</div>`;
@@ -1518,6 +1257,7 @@
       allAnuncios = (data || []).filter(a => !['removido', 'vendido'].includes((a.status || 'ativo').toLowerCase()));
       renderVitrine();
       renderSonoridade();
+      renderProfileHeader();
     }
 
     function renderVitrine() {
@@ -1525,27 +1265,22 @@
       const hintBar = document.getElementById('geoHintBar');
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
       const sort = document.getElementById('sortSelect').value;
-      const radiusVal = document.getElementById('radiusSelect').value;
-      const maxKm = radiusVal === 'all' ? null : Number(radiusVal);
+      const maxKm = selectedRadius === 'all' ? null : Number(selectedRadius);
+
+      syncQuickFilterButtons();
 
       const enriched = allAnuncios.map(a => ({
         ...a,
-        _dist: userCoords ? calcDistKm(userCoords.lat, userCoords.lng, a.latitude, a.longitude) : null
+        _dist: userCoords ? calcDistKm(userCoords.lat, userCoords.lng, a.latitude, a.longitude) : null,
+        _therm: getPriceThermometer(a)
       }));
 
-      const proximosNoRaio = userCoords
-        ? enriched.filter(a => a._dist !== null && (!maxKm || a._dist <= maxKm)).length
-        : null;
-
-      const semGpsCount = userCoords && maxKm
-        ? enriched.filter(a => a._dist === null).length
-        : 0;
-
+      const semGpsCount = userCoords && maxKm ? enriched.filter(a => a._dist === null).length : 0;
       if (userCoords && maxKm && semGpsCount > 0) {
         hintBar.style.display = 'flex';
         hintBar.innerHTML = `
-          <span>Mostrando instrumentos com GPS em até <strong>${maxKm} km</strong> (${semGpsCount} anúncio${semGpsCount === 1 ? '' : 's'} sem coordenadas oculto${semGpsCount === 1 ? '' : 's'}).</span>
-          <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="document.getElementById('radiusSelect').value='all'; renderVitrine();">Ver Todo Brasil</button>
+          <span>Mostrando instrumentos com GPS em até <strong>${maxKm} km</strong> (${semGpsCount} sem coordenadas oculto${semGpsCount === 1 ? '' : 's'}).</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectRadius('all')">Ver Todo Brasil</button>
         `;
       } else {
         hintBar.style.display = 'none';
@@ -1561,24 +1296,36 @@
           (a.marca_luthier || '').toLowerCase().includes(q) ||
           (a.madeira || '').toLowerCase().includes(q) ||
           (a.cidade || '').toLowerCase().includes(q);
-        const matchFav = sort !== 'favoritos' || favIds.has(String(a.id));
-        const matchVid = sort !== 'video' || Boolean(safeHttpUrl(a.video_url));
+        const matchFav = !quickFilters.favoritos || favIds.has(String(a.id));
+        const matchVid = !quickFilters.video || Boolean(safeHttpUrl(a.video_url));
+        const matchSerie = !quickFilters.serie || Boolean(a.numero_serie && String(a.numero_serie).trim());
+        const matchDeal = !quickFilters.deal || a._therm?.cls === 'deal';
         const matchRadius = !userCoords || !maxKm || (a._dist !== null && a._dist <= maxKm);
-        return matchCat && matchText && matchFav && matchVid && matchRadius;
+        return matchCat && matchText && matchFav && matchVid && matchSerie && matchDeal && matchRadius;
       });
 
       if (sort === 'menor') filtrados.sort((a, b) => Number(a.preco || 0) - Number(b.preco || 0));
       if (sort === 'maior') filtrados.sort((a, b) => Number(b.preco || 0) - Number(a.preco || 0));
       if (sort === 'proximo') filtrados.sort((a, b) => (a._dist ?? 99999) - (b._dist ?? 99999));
 
-      document.getElementById('resultsCount').textContent = `${filtrados.length} resultado${filtrados.length === 1 ? '' : 's'}`;
-      updateKPIs(proximosNoRaio);
+      const headingEl = document.getElementById('vitrineHeading');
+      if (quickFilters.favoritos) headingEl.textContent = 'Seus favoritos';
+      else if (activeCategory !== 'todos') headingEl.textContent = `Categoria: ${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}`;
+      else if (userCoords && maxKm) headingEl.textContent = `Perto de ${userCoords.label}`;
+      else headingEl.textContent = 'Instrumentos disponíveis';
+
+      document.getElementById('resultsCount').textContent = `${filtrados.length} instrumento${filtrados.length === 1 ? '' : 's'}`;
 
       if (!filtrados.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
-          <p style="margin-bottom:8px;">Nenhum instrumento encontrado para este filtro${userCoords && maxKm ? ` no raio de ${maxKm} km` : ''}.</p>
-          ${userCoords && maxKm ? `<button class="btn btn-soft" onclick="document.getElementById('radiusSelect').value='all'; renderVitrine();">Expandir para Todo Brasil</button>` : ''}
-        </div>`;
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <p style="margin-bottom:12px;">Nenhum instrumento encontrado para este filtro${userCoords && maxKm ? ` no raio de ${maxKm} km` : ''}.</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft" onclick="resetAllFilters()">Ver todos os instrumentos</button>
+              <button type="button" class="btn btn-primary" onclick="switchTab('criar')">Anunciar instrumento</button>
+            </div>
+          </div>
+        `;
         return;
       }
 
@@ -1589,49 +1336,53 @@
         const isFav = favIds.has(String(a.id));
         const isOwner = isListingOwner(a);
         const isReservado = (a.status || '').toLowerCase() === 'reservado';
-        const therm = getPriceThermometer(a);
+        const therm = a._therm;
         const distBadge = a._dist !== null
-          ? `<span class="badge-dist"><i data-lucide="map-pin" style="width:11px;height:11px;color:var(--yellow-400);"></i> ${a._dist.toFixed(1)} km</span>`
-          : (a.cidade ? `<span class="badge-dist"><i data-lucide="map-pin" style="width:11px;height:11px;"></i> ${esc(a.cidade)}</span>` : '');
+          ? `<span class="dist-float-tag"><i data-lucide="map-pin" style="width:11px;height:11px;color:var(--gold-400);"></i> ${a._dist.toFixed(1)} km</span>`
+          : (a.cidade ? `<span class="dist-float-tag"><i data-lucide="map-pin" style="width:11px;height:11px;"></i> ${esc(a.cidade)}</span>` : '');
 
         const actionsHtml = isOwner
-          ? `<span class="status-pill status-neutro" style="width:100%;text-align:center;padding:9px;">Seu anúncio</span>`
+          ? `<span class="status-pill status-neutro" style="width:100%;justify-content:center;padding:10px;">Seu anúncio</span>`
           : isReservado
-            ? `<span class="status-pill status-custodia" style="width:100%;text-align:center;padding:9px;">Reservado em Escrow</span>`
+            ? `<span class="status-pill status-custodia" style="width:100%;justify-content:center;padding:10px;">Reservado em Escrow</span>`
             : `
-              <button class="btn btn-gold" onclick="reservarEscrow('${idSafe}')"><i data-lucide="lock" style="width:14px;height:14px;"></i> Reservar</button>
-              <button class="btn btn-soft" onclick="openOfertaModal('${idSafe}')" title="Enviar contraproposta">Ofertar</button>
-              <button class="btn btn-outline btn-icon" onclick="openDenunciaModal('${idSafe}')" title="Denunciar"><i data-lucide="flag" style="width:15px;height:15px;color:var(--muted);"></i></button>
+              <button type="button" class="btn btn-primary" onclick="reservarEscrow('${idSafe}')"><i data-lucide="lock" style="width:14px;height:14px;"></i> Reservar</button>
+              <button type="button" class="btn btn-soft" onclick="openOfertaModal('${idSafe}')">Ofertar</button>
+              <button type="button" class="btn btn-outline btn-icon" aria-label="Denunciar" title="Denunciar" onclick="openDenunciaModal('${idSafe}')"><i data-lucide="flag" style="width:15px;height:15px;color:var(--muted);"></i></button>
             `;
 
         return `
-          <article class="card">
-            <div class="card-media" onclick="openDetailModal('${idSafe}')">
+          <article class="inst-card">
+            <div class="inst-media" onclick="openDetailModal('${idSafe}')">
               <img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" loading="lazy" />
-              <span class="badge-cat">${esc(a.categoria || 'Instrumento')}</span>
-              <button class="fav-btn ${isFav ? 'saved' : ''}" aria-label="Favoritar" onclick="toggleFav('${idSafe}', event)">
-                <i data-lucide="heart" style="width:15px;height:15px;${isFav ? 'fill:currentColor;' : ''}"></i>
+              <div class="inst-badges-top">
+                <span class="pill-float">${esc(a.categoria || 'Instrumento')}</span>
+                ${isReservado ? `<span class="pill-float reserved">Em Escrow</span>` : ''}
+                ${therm?.cls === 'deal' ? `<span class="pill-float deal">${therm.label}</span>` : ''}
+              </div>
+              <button type="button" class="fav-float-btn ${isFav ? 'saved' : ''}" aria-label="Favoritar" onclick="toggleFav('${idSafe}', event)">
+                <i data-lucide="heart" style="width:16px;height:16px;${isFav ? 'fill:currentColor;' : ''}"></i>
               </button>
-              ${temVideo ? `<button class="badge-sound" onclick="openVideoModalById('${idSafe}', event)"><i data-lucide="play" style="width:12px;height:12px;"></i> Ouvir som</button>` : ''}
+              ${temVideo ? `<button type="button" class="sound-float-btn" onclick="openVideoModalById('${idSafe}', event)"><i data-lucide="play" style="width:12px;height:12px;"></i> Ouvir som</button>` : ''}
               ${distBadge}
             </div>
-            <div class="card-body">
-              <div class="card-title-row" onclick="openDetailModal('${idSafe}')">
-                <h3 class="card-title">${esc(a.titulo)}</h3>
+            <div class="inst-body">
+              <div class="inst-title-row" onclick="openDetailModal('${idSafe}')">
+                <h3 class="inst-title">${esc(a.titulo)}</h3>
               </div>
-              <div class="specs-row">
-                ${a.marca_luthier ? `<span class="spec-tag">${esc(a.marca_luthier)}</span>` : ''}
-                ${a.madeira ? `<span class="spec-tag">${esc(a.madeira)}</span>` : ''}
-                ${a.numero_serie ? `<span class="spec-tag verified"><i data-lucide="badge-check" style="width:11px;height:11px;"></i> Série OK</span>` : ''}
-                ${isReservado ? `<span class="spec-tag deal">Em Escrow</span>` : ''}
-                ${therm ? `<span class="spec-tag ${therm.cls}">${therm.label}</span>` : ''}
+              <div class="inst-meta-line">
+                ${a.condicao ? `<span class="meta-chip">${esc(a.condicao)}</span>` : ''}
+                ${a.marca_luthier ? `<span class="meta-chip">${esc(a.marca_luthier)}</span>` : ''}
+                ${a.madeira ? `<span class="meta-chip">${esc(a.madeira)}</span>` : ''}
+                ${a.numero_serie ? `<span class="meta-chip verified"><i data-lucide="badge-check" style="width:11px;height:11px;"></i> Série OK</span>` : ''}
+                ${therm?.cls === 'verified' ? `<span class="meta-chip verified">${therm.label}</span>` : ''}
               </div>
-              <p class="card-desc">${esc(a.descricao || 'Instrumento protegido com custódia CLV Pay.')}</p>
-              <div class="price-box">
-                <span class="price">${brl(a.preco)}</span>
-                <span class="escrow-hint"><i data-lucide="shield" style="width:12px;height:12px;"></i> ${brl(taxa)}</span>
+              <p class="inst-desc">${esc(a.descricao || 'Instrumento protegido com custódia CLV Pay e entrega com PIN.')}</p>
+              <div class="inst-price-row">
+                <span class="inst-price">${brl(a.preco)}</span>
+                <span class="escrow-fee-tag" title="Taxa de custódia CLV Pay (5%)"><i data-lucide="shield-check" style="width:12px;height:12px;"></i> Escrow ${brl(taxa)}</span>
               </div>
-              <div class="card-actions">${actionsHtml}</div>
+              <div class="inst-actions">${actionsHtml}</div>
             </div>
           </article>
         `;
@@ -1643,7 +1394,12 @@
       const wrap = document.getElementById('sonoridadeGrid');
       const vids = allAnuncios.filter(a => safeHttpUrl(a.video_url));
       if (!vids.length) {
-        wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p style="margin-bottom:12px;">Nenhum vídeo de sonoridade publicado ainda.</p><button class="btn btn-primary" onclick="switchTab('criar')">Publicar primeiro vídeo</button></div>`;
+        wrap.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <p style="margin-bottom:12px;">Nenhum vídeo de sonoridade publicado ainda.</p>
+            <button type="button" class="btn btn-primary" onclick="switchTab('criar')">Publicar primeiro vídeo</button>
+          </div>
+        `;
         return;
       }
       wrap.innerHTML = vids.map(a => {
@@ -1653,26 +1409,23 @@
         return `
           <article class="video-card">
             <div class="video-frame">${buildVideoEmbed(a.video_url)}</div>
-            <div style="padding:14px;">
-              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
-                <strong>${esc(a.titulo)}</strong><strong style="color:var(--green-950);">${brl(a.preco)}</strong>
+            <div style="padding:15px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;">
+                <strong style="font-size:15px;cursor:pointer;" onclick="openDetailModal('${idSafe}')">${esc(a.titulo)}</strong>
+                <strong style="font-size:17px;color:var(--brand-950);">${brl(a.preco)}</strong>
               </div>
-              <div style="display:flex; gap:8px; margin-top:10px;">
+              <div style="display:flex;gap:8px;">
                 ${isOwner
-                  ? `<span class="status-pill status-neutro" style="width:100%;text-align:center;padding:8px;">Seu anúncio</span>`
+                  ? `<span class="status-pill status-neutro" style="width:100%;justify-content:center;padding:9px;">Seu anúncio</span>`
                   : isReservado
-                    ? `<span class="status-pill status-custodia" style="width:100%;text-align:center;padding:8px;">Reservado em Escrow</span>`
-                    : `<button class="btn btn-gold" style="flex:1;" onclick="reservarEscrow('${idSafe}')">Reservar Escrow</button><button class="btn btn-soft" onclick="openOfertaModal('${idSafe}')">Ofertar</button>`}
+                    ? `<span class="status-pill status-custodia" style="width:100%;justify-content:center;padding:9px;">Reservado em Escrow</span>`
+                    : `<button type="button" class="btn btn-primary" style="flex:1;" onclick="reservarEscrow('${idSafe}')">Reservar Escrow</button><button type="button" class="btn btn-soft" onclick="openOfertaModal('${idSafe}')">Ofertar</button>`}
               </div>
             </div>
           </article>
         `;
       }).join('');
     }
-
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function closeVideoModal() { document.getElementById('videoModalBody').innerHTML = ''; closeModal('modalVideo'); }
-    function closeDetailModal() { document.getElementById('detailModalContent').innerHTML = ''; closeModal('modalDetail'); }
 
     function openVideoModalById(id, ev) {
       if (ev) ev.stopPropagation();
@@ -1690,42 +1443,64 @@
       const isOwner = isListingOwner(a);
       const isReservado = (a.status || '').toLowerCase() === 'reservado';
       const dist = userCoords ? calcDistKm(userCoords.lat, userCoords.lng, a.latitude, a.longitude) : null;
+      const taxa = Number(a.preco || 0) * 0.05;
 
       const footerActions = isOwner
-        ? `<span class="status-pill status-neutro" style="padding:9px 14px;">Este instrumento pertence à sua conta</span>`
+        ? `<span class="status-pill status-neutro" style="width:100%;justify-content:center;padding:11px;">Este instrumento pertence à sua conta</span>`
         : isReservado
-          ? `<span class="status-pill status-custodia" style="padding:9px 14px;">Instrumento reservado em custódia Escrow</span>`
+          ? `<span class="status-pill status-custodia" style="width:100%;justify-content:center;padding:11px;">Instrumento reservado em custódia Escrow</span>`
           : `
-            <button class="btn btn-gold" style="flex:1;" onclick="closeDetailModal(); reservarEscrow('${idSafe}')">Reservar com Escrow</button>
-            <button class="btn btn-soft" onclick="closeDetailModal(); openOfertaModal('${idSafe}')">Fazer Oferta</button>
-            <button class="btn btn-outline" onclick="closeDetailModal(); openDenunciaModal('${idSafe}')">Denunciar</button>
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeDetailModal(); reservarEscrow('${idSafe}')"><i data-lucide="lock" style="width:15px;height:15px;"></i> Reservar com Escrow</button>
+            <button type="button" class="btn btn-soft" onclick="closeDetailModal(); openOfertaModal('${idSafe}')">Ofertar</button>
+            <button type="button" class="btn btn-outline btn-icon" aria-label="Denunciar" title="Denunciar" onclick="closeDetailModal(); openDenunciaModal('${idSafe}')"><i data-lucide="flag" style="width:15px;height:15px;"></i></button>
           `;
 
       document.getElementById('detailModalContent').innerHTML = `
         <img class="detail-hero-img" src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" />
-        <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
           <div>
-            <span class="spec-tag verified" style="margin-bottom:6px;">${esc(a.categoria)} · ${esc(a.condicao || 'Seminovo')}</span>
-            <h2 style="font-size:20px; font-weight:800;">${esc(a.titulo)}</h2>
-            ${a.cidade || dist !== null ? `<div style="font-size:12px; color:var(--muted); margin-top:3px;">📍 ${esc(a.cidade || 'Localização GPS')}${dist !== null ? ` · A ${dist.toFixed(1)} km de você` : ''}</div>` : ''}
+            <span class="meta-chip verified" style="margin-bottom:6px;text-transform:capitalize;">${esc(a.categoria)} · ${esc(a.condicao || 'Seminovo')}</span>
+            <h2 style="font-size:21px;font-weight:800;letter-spacing:-0.4px;">${esc(a.titulo)}</h2>
+            ${a.cidade || dist !== null ? `<div style="font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:4px;"><i data-lucide="map-pin" style="width:13px;height:13px;color:var(--brand-800);"></i> ${esc(a.cidade || 'Localização GPS')}${dist !== null ? ` · A ${dist.toFixed(1)} km de você` : ''}</div>` : ''}
           </div>
-          <div style="text-align:right;"><div class="price">${brl(a.preco)}</div></div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div class="inst-price">${brl(a.preco)}</div>
+            <div style="font-size:11px;color:var(--brand-800);font-weight:700;">Escrow 5%: ${brl(taxa)}</div>
+          </div>
         </div>
-        <div class="specs-row" style="margin-bottom:12px;">
-          ${a.marca_luthier ? `<span class="spec-tag">Luthier/Marca: ${esc(a.marca_luthier)}</span>` : ''}
-          ${a.madeira ? `<span class="spec-tag">Madeira: ${esc(a.madeira)}</span>` : ''}
-          ${a.numero_serie ? `<span class="spec-tag verified">Nº Série: ${esc(a.numero_serie)}</span>` : ''}
+        <div class="inst-meta-line" style="margin-bottom:14px;">
+          ${a.marca_luthier ? `<span class="meta-chip">Luthier/Marca: ${esc(a.marca_luthier)}</span>` : ''}
+          ${a.madeira ? `<span class="meta-chip">Madeira: ${esc(a.madeira)}</span>` : ''}
+          ${a.numero_serie ? `<span class="meta-chip verified"><i data-lucide="badge-check" style="width:12px;height:12px;"></i> Nº Série: ${esc(a.numero_serie)}</span>` : ''}
         </div>
-        <p style="font-size:13.5px; color:var(--text-sec); line-height:1.55; margin-bottom:16px;">${esc(a.descricao || '')}</p>
-        ${safeHttpUrl(a.video_url) ? `<div class="video-frame" style="border-radius:12px; overflow:hidden; margin-bottom:16px;">${buildVideoEmbed(a.video_url)}</div>` : ''}
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">${footerActions}</div>
+        <p style="font-size:14px;color:var(--text-sec);line-height:1.6;margin-bottom:16px;">${esc(a.descricao || 'Instrumento musical disponível com proteção CLV Pay.')}</p>
+        ${safeHttpUrl(a.video_url) ? `<div class="video-frame" style="border-radius:14px;overflow:hidden;margin-bottom:16px;">${buildVideoEmbed(a.video_url)}</div>` : ''}
+        <div class="detail-sticky-footer">${footerActions}</div>
       `;
       document.getElementById('modalDetail').classList.add('open');
       refreshIcons();
     }
 
+    function toggleFav(id, ev) {
+      if (ev) ev.stopPropagation();
+      const k = String(id);
+      if (favIds.has(k)) {
+        favIds.delete(k);
+        showToast('Removido dos favoritos.');
+      } else {
+        favIds.add(k);
+        showToast('Salvo nos favoritos!');
+      }
+      try { localStorage.setItem('clv_favs', JSON.stringify([...favIds])); } catch (_) {}
+      updateAuthUI();
+      renderVitrine();
+    }
+
+    /* ======================================================================
+       OFERTAS, FEEDBACK, DENÚNCIA & PUBLICAÇÃO
+       ====================================================================== */
     function openOfertaModal(id) {
-      if (!requireUser()) return;
+      if (!requireUser(() => openOfertaModal(id))) return;
       const a = allAnuncios.find(x => String(x.id) === String(id));
       if (!a) return;
       if (isListingOwner(a)) return showToast('Você não pode enviar oferta para o seu próprio anúncio.', true);
@@ -1749,7 +1524,7 @@
     }
 
     function openFeedbackModal() {
-      if (!requireUser()) return;
+      if (!requireUser(() => openFeedbackModal())) return;
       document.getElementById('fbAssunto').value = '';
       document.getElementById('fbMensagem').value = '';
       document.getElementById('modalFeedback').classList.add('open');
@@ -1775,13 +1550,22 @@
       showToast('Mensagem enviada com sucesso! Obrigado pelo contato.');
     }
 
-    function toggleFav(id, ev) {
-      if (ev) ev.stopPropagation();
-      const k = String(id);
-      if (favIds.has(k)) { favIds.delete(k); showToast('Removido dos favoritos.'); }
-      else { favIds.add(k); showToast('Salvo nos favoritos!'); }
-      try { localStorage.setItem('clv_favs', JSON.stringify([...favIds])); } catch (_) {}
-      renderVitrine();
+    function openDenunciaModal(id) {
+      if (!requireUser(() => openDenunciaModal(id))) return;
+      document.getElementById('denunciaAnuncioId').value = id;
+      document.getElementById('denunciaMotivo').value = '';
+      document.getElementById('modalDenuncia').classList.add('open');
+    }
+
+    async function enviarDenuncia() {
+      if (!requireUser()) return;
+      const anuncio_id = document.getElementById('denunciaAnuncioId').value;
+      const motivo = document.getElementById('denunciaMotivo').value.trim();
+      if (!motivo) return showToast('Descreva o motivo.', true);
+      const { error } = await sb.from('denuncias').insert([{ anuncio_id, denunciante_id: currentUser.id, motivo }]);
+      if (error) return showToast(`Erro: ${error.message}`, true);
+      closeModal('modalDenuncia');
+      showToast('Denúncia registrada!');
     }
 
     function clearPhotoPreview() {
@@ -1795,12 +1579,8 @@
 
     function validateImageFile(file) {
       if (!file) return 'Selecione uma foto para o anúncio.';
-      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-        return 'Formato inválido. Envie apenas JPG, PNG ou WebP.';
-      }
-      if (file.size > MAX_IMAGE_BYTES) {
-        return 'A foto excede o limite de 5 MB.';
-      }
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return 'Formato inválido. Envie apenas JPG, PNG ou WebP.';
+      if (file.size > MAX_IMAGE_BYTES) return 'A foto excede o limite de 5 MB.';
       return null;
     }
 
@@ -1827,7 +1607,7 @@
 
     async function publicarAnuncio(e) {
       e.preventDefault();
-      if (!requireUser()) return;
+      if (!requireUser('criar')) return;
 
       const file = document.getElementById('fotoFile').files[0];
       const fileErr = validateImageFile(file);
@@ -1835,9 +1615,7 @@
 
       const rawVideoUrl = document.getElementById('videoUrl').value.trim();
       const validVideoUrl = rawVideoUrl ? safeHttpUrl(rawVideoUrl) : null;
-      if (rawVideoUrl && !validVideoUrl) {
-        return showToast('Informe uma URL de vídeo válida (http:// ou https://).', true);
-      }
+      if (rawVideoUrl && !validVideoUrl) return showToast('Informe uma URL de vídeo válida (http:// ou https://).', true);
 
       const btn = document.getElementById('btnPublicar');
       btn.disabled = true;
@@ -1886,20 +1664,23 @@
         document.getElementById('btnGeoFormLabel').textContent = 'Usar minha localização GPS';
         clearPhotoPreview();
         calcEscrowPreview();
-        showToast('Instrumento publicado!');
+        showToast('Instrumento publicado na vitrine!');
         await loadAnuncios();
         switchTab('explorar');
       } catch (err) {
         showToast(`Erro: ${err.message}`, true);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="upload" style="width:15px;height:15px;"></i> Publicar anúncio na vitrine';
+        btn.innerHTML = '<i data-lucide="upload" style="width:16px;height:16px;"></i> Publicar anúncio na vitrine';
         refreshIcons();
       }
     }
 
+    /* ======================================================================
+       PEDIDOS ESCROW (TRACKER IFOOD) & GESTÃO DE OFERTAS
+       ====================================================================== */
     async function reservarEscrow(anuncioId) {
-      if (!requireUser()) return;
+      if (!requireUser(() => reservarEscrow(anuncioId))) return;
       const a = allAnuncios.find(x => String(x.id) === String(anuncioId));
       if (!a) return;
       if (isListingOwner(a)) return showToast('Você não pode reservar seu próprio anúncio.', true);
@@ -1908,41 +1689,46 @@
       const { data, error } = await sb.rpc('criar_pedido_escrow', { p_anuncio_id: String(a.id) });
       if (error) {
         if (isMissingRpcError(error)) {
-          return showToast('Escrow seguro ainda não configurado no banco. Execute supabase/security_and_escrow.sql no Supabase.', true);
+          return showToast('Escrow seguro ainda não configurado no banco. Execute supabase/security_and_escrow.sql.', true);
         }
         return showToast(`Erro ao reservar: ${error.message}`, true);
       }
       const pedido = Array.isArray(data) ? data[0] : data;
       const pin = pedido?.pin_entrega || '';
-      showToast(pin ? `Pedido em custódia! Seu PIN de entrega: ${pin}` : 'Pedido criado em custódia!');
+      showToast(pin ? `Pedido em custódia! Seu código PIN: ${pin}` : 'Pedido criado em custódia!');
       await loadAnuncios();
       switchTab('acervo');
+    }
+
+    function copyPin(pin) {
+      if (!pin) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(String(pin)).then(() => showToast(`PIN ${pin} copiado!`)).catch(() => showToast(`Seu PIN: ${pin}`));
+      } else {
+        showToast(`Seu PIN: ${pin}`);
+      }
     }
 
     function switchAcervoSub(sub) {
       ['pedidos', 'ofertas', 'meus'].forEach(s => {
         const cap = s.charAt(0).toUpperCase() + s.slice(1);
         document.getElementById(`acervo${cap}Wrap`).style.display = sub === s ? 'block' : 'none';
-        document.getElementById(`sub-${s}`).className = sub === s ? 'btn btn-primary' : 'btn btn-outline';
+        document.getElementById(`sub-${s}`).classList.toggle('active', sub === s);
       });
     }
 
     async function loadAcervo() {
-      if (!requireUser()) return;
+      if (!currentUser || !sb) return;
       const pedidosWrap = document.getElementById('acervoPedidosWrap');
       const ofertasWrap = document.getElementById('acervoOfertasWrap');
       const meusWrap = document.getElementById('acervoMeusWrap');
 
-      // 1. Pedidos Escrow (prefere RPC segura que oculta PIN do vendedor no servidor)
       let pedidos = [];
       let pedidosErr = null;
-      let usingLegacyRead = false;
-
       const rpcRes = await sb.rpc('obter_meus_pedidos_escrow');
       if (!rpcRes.error) {
         pedidos = rpcRes.data || [];
       } else if (isMissingRpcError(rpcRes.error)) {
-        usingLegacyRead = true;
         const legacyRes = await sb.from('pedidos_escrow').select('*')
           .or(`comprador_id.eq.${currentUser.id},vendedor_id.eq.${currentUser.id}`)
           .order('created_at', { ascending: false });
@@ -1955,12 +1741,14 @@
       if (pedidosErr) {
         pedidosWrap.innerHTML = `<div class="empty-state">Erro ao carregar pedidos Escrow: ${esc(pedidosErr.message)}</div>`;
       } else if (!pedidos.length) {
-        pedidosWrap.innerHTML = `<div class="empty-state">Nenhum pedido em custódia ainda.</div>`;
+        pedidosWrap.innerHTML = `
+          <div class="empty-state">
+            <p style="margin-bottom:12px;">Você ainda não possui pedidos em custódia Escrow.</p>
+            <button type="button" class="btn btn-primary" onclick="switchTab('explorar')">Explorar instrumentos</button>
+          </div>
+        `;
       } else {
-        const legacyNotice = usingLegacyRead
-          ? `<div class="geo-hint-bar"><span>Aviso técnico: execute <strong>supabase/security_and_escrow.sql</strong> no Supabase para ativar validação de PIN no servidor.</span></div>`
-          : '';
-        pedidosWrap.innerHTML = legacyNotice + pedidos.map(p => {
+        pedidosWrap.innerHTML = pedidos.map(p => {
           const a = allAnuncios.find(x => String(x.id) === String(p.anuncio_id));
           const titulo = a ? a.titulo : `Instrumento #${String(p.anuncio_id || '').slice(0, 6)}`;
           const st = (p.status || 'em_escrow').toLowerCase();
@@ -1968,43 +1756,75 @@
           const isVendedor = p.vendedor_id === currentUser.id && !isComprador;
           const val = Number(p.valor_total || p.valor_instrumento || 0);
           const taxa = Number(p.taxa_chave || p.taxa_escrow || (val * 0.05));
+
           const pill = st === 'concluido'
             ? '<span class="status-pill status-concluido">Liberado</span>'
             : st === 'cancelado'
               ? '<span class="status-pill status-cancelado">Estornado</span>'
               : '<span class="status-pill status-custodia">Em Custódia</span>';
+
           const rolePill = isComprador
             ? '<span class="status-pill status-neutro">Compra</span>'
             : '<span class="status-pill status-neutro">Venda</span>';
 
-          const pinHtml = isComprador && p.pin_entrega
-            ? `<div class="pin-wrap" title="Informe este PIN ao vendedor somente ao receber o instrumento"><span style="font-size:11px;color:#713f12;font-weight:600;">Seu PIN:</span><span class="pin-code">${esc(p.pin_entrega)}</span></div>`
+          const step1 = st === 'cancelado' ? 'cancelled' : 'done';
+          const step2 = st === 'cancelado' ? '' : (st === 'concluido' ? 'done' : 'current');
+          const step3 = st === 'concluido' ? 'done' : '';
+
+          const pinTicketHtml = isComprador && p.pin_entrega && st === 'em_escrow'
+            ? `
+              <div class="pin-ticket">
+                <div>
+                  <span style="display:block;font-size:11px;font-weight:700;color:var(--warning-text);text-transform:uppercase;">Código PIN de entrega (só informe ao receber)</span>
+                  <span class="pin-ticket-code">${esc(p.pin_entrega)}</span>
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" onclick="copyPin('${esc(p.pin_entrega)}')">
+                  <i data-lucide="copy" style="width:14px;height:14px;"></i> Copiar PIN
+                </button>
+              </div>
+            `
             : '';
-          const validateBtn = isVendedor && st === 'em_escrow'
-            ? `<button class="btn btn-primary" onclick="openPinModal('${esc(p.id)}')">Validar PIN</button>`
+
+          const sellerActionHtml = isVendedor && st === 'em_escrow'
+            ? `<div style="margin-top:12px;"><button type="button" class="btn btn-primary" style="width:100%;" onclick="openPinModal('${esc(p.id)}')"><i data-lucide="key-round" style="width:15px;height:15px;"></i> Informar PIN de entrega e liberar</button></div>`
             : '';
 
           return `
-            <div class="order-card">
-              <div>
-                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px;">
-                  <strong>${esc(titulo)}</strong>
-                  ${rolePill}
-                  ${pill}
+            <div class="order-track-card">
+              <div class="order-top">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                    ${rolePill}
+                    ${pill}
+                  </div>
+                  <strong style="font-size:16px;display:block;">${esc(titulo)}</strong>
+                  <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Total: <strong style="color:var(--text);">${brl(val)}</strong> · Taxa 5%: ${brl(taxa)}</div>
                 </div>
-                <div style="font-size:12.5px; color:var(--muted);">Valor: <strong>${brl(val)}</strong> · Taxa 5%: ${brl(taxa)}</div>
-                ${isComprador && st === 'em_escrow' ? '<div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Forneça o PIN ao vendedor apenas após conferir o instrumento pessoalmente.</div>' : ''}
               </div>
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                ${pinHtml}
-                ${validateBtn}
+
+              <div class="order-stepper" aria-label="Progresso do pedido">
+                <div class="step-node ${step1}">
+                  <div class="step-bar"></div>
+                  <span class="step-label">1. Custódia</span>
+                </div>
+                <div class="step-node ${step2}">
+                  <div class="step-bar"></div>
+                  <span class="step-label">2. Teste na entrega</span>
+                </div>
+                <div class="step-node ${step3}">
+                  <div class="step-bar"></div>
+                  <span class="step-label">3. PIN liberado</span>
+                </div>
               </div>
+
+              ${pinTicketHtml}
+              ${sellerActionHtml}
             </div>
           `;
         }).join('');
       }
 
-      // 2. Ofertas (recebidas nos anúncios do vendedor + enviadas pelo comprador)
+      // Ofertas
       const meus = allAnuncios.filter(a => isListingOwner(a));
       const meusIds = new Set(meus.map(a => String(a.id)));
       const { data: ofertasData, error: ofertasErr } = await sb.from('ofertas').select('*').order('created_at', { ascending: false });
@@ -2029,38 +1849,40 @@
               ? '<span class="status-pill status-neutro">Recebida</span>'
               : '<span class="status-pill status-neutro">Enviada</span>';
             return `
-              <div class="order-card">
-                <div>
-                  <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px;">
-                    <strong>${esc(titulo)}</strong>
-                    ${rolePill}
-                    ${pill}
+              <div class="order-track-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                      ${rolePill}
+                      ${pill}
+                    </div>
+                    <strong style="font-size:15.5px;display:block;">${esc(titulo)}</strong>
+                    <div style="font-size:14px;color:var(--brand-900);font-weight:800;margin-top:3px;">Proposta: ${brl(o.valor_oferta)}</div>
+                    ${o.mensagem ? `<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">"${esc(o.mensagem)}"</div>` : ''}
                   </div>
-                  <div style="font-size:13px; color:var(--green-900); font-weight:700;">Proposta: ${brl(o.valor_oferta)}</div>
-                  ${o.mensagem ? `<div style="font-size:12.5px; color:var(--muted); margin-top:4px;">"${esc(o.mensagem)}"</div>` : ''}
+                  ${souVendedor && st === 'pendente' ? `
+                    <div style="display:flex;gap:8px;">
+                      <button type="button" class="btn btn-primary btn-sm" onclick="responderOferta('${esc(o.id)}','aceita')">Aceitar</button>
+                      <button type="button" class="btn btn-danger-soft btn-sm" onclick="responderOferta('${esc(o.id)}','recusada')">Recusar</button>
+                    </div>
+                  ` : ''}
                 </div>
-                ${souVendedor && st === 'pendente' ? `
-                  <div style="display:flex; gap:8px;">
-                    <button class="btn btn-primary" onclick="responderOferta('${esc(o.id)}','aceita')">Aceitar</button>
-                    <button class="btn btn-danger-soft" onclick="responderOferta('${esc(o.id)}','recusada')">Recusar</button>
-                  </div>
-                ` : ''}
               </div>
             `;
           }).join('');
         }
       }
 
-      // 3. Meus Anúncios
+      // Meus Anúncios
       meusWrap.innerHTML = !meus.length
-        ? `<div class="empty-state">Você ainda não publicou instrumentos.</div>`
-        : `<div class="grid">${meus.map(a => `
-            <article class="card">
-              <div class="card-media" style="height:155px;"><img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" /></div>
-              <div class="card-body">
-                <strong>${esc(a.titulo)}</strong>
-                <strong style="color:var(--green-950); margin:6px 0 10px;">${brl(a.preco)}</strong>
-                <button class="btn btn-danger-soft" onclick="openDeleteModal('${esc(a.id)}')">Remover anúncio</button>
+        ? `<div class="empty-state"><p style="margin-bottom:12px;">Você ainda não publicou instrumentos.</p><button type="button" class="btn btn-primary" onclick="switchTab('criar')">Publicar anúncio</button></div>`
+        : `<div class="catalog-grid">${meus.map(a => `
+            <article class="inst-card">
+              <div class="inst-media"><img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" /></div>
+              <div class="inst-body">
+                <strong class="inst-title">${esc(a.titulo)}</strong>
+                <div class="inst-price" style="margin:8px 0 12px;">${brl(a.preco)}</div>
+                <button type="button" class="btn btn-danger-soft" onclick="openDeleteModal('${esc(a.id)}')">Remover anúncio</button>
               </div>
             </article>
           `).join('')}</div>`;
@@ -2072,7 +1894,7 @@
       const { error } = await sb.rpc('responder_oferta', { p_oferta_id: ofertaId, p_status: novoStatus });
       if (error) {
         if (isMissingRpcError(error)) {
-          return showToast('Execute supabase/security_and_escrow.sql no Supabase para responder ofertas com segurança.', true);
+          return showToast('Execute supabase/security_and_escrow.sql no Supabase para responder ofertas.', true);
         }
         return showToast(`Erro: ${error.message}`, true);
       }
@@ -2084,7 +1906,7 @@
       document.getElementById('pinPedidoId').value = id;
       document.getElementById('pinInput').value = '';
       document.getElementById('modalPin').classList.add('open');
-      setTimeout(() => document.getElementById('pinInput').focus(), 50);
+      setTimeout(() => document.getElementById('pinInput').focus(), 60);
     }
 
     async function executarValidacaoPin(e) {
@@ -2101,7 +1923,7 @@
         const { error } = await sb.rpc('validar_pin_escrow', { p_pedido_id: id, p_pin: pin });
         if (error) {
           if (isMissingRpcError(error)) {
-            return showToast('Validação segura não instalada no banco. Execute supabase/security_and_escrow.sql no Supabase.', true);
+            return showToast('Validação segura não instalada no banco.', true);
           }
           return showToast(error.message || 'PIN incorreto ou não autorizado.', true);
         }
@@ -2115,7 +1937,11 @@
       }
     }
 
-    function openDeleteModal(id) { document.getElementById('deleteAnuncioId').value = id; document.getElementById('modalDelete').classList.add('open'); }
+    function openDeleteModal(id) {
+      document.getElementById('deleteAnuncioId').value = id;
+      document.getElementById('modalDelete').classList.add('open');
+    }
+
     async function executarRemocaoAnuncio() {
       if (!requireUser()) return;
       const id = document.getElementById('deleteAnuncioId').value;
@@ -2127,64 +1953,61 @@
       loadAcervo();
     }
 
-    function openDenunciaModal(id) {
-      if (!requireUser()) return;
-      document.getElementById('denunciaAnuncioId').value = id;
-      document.getElementById('denunciaMotivo').value = '';
-      document.getElementById('modalDenuncia').classList.add('open');
-    }
-    async function enviarDenuncia() {
-      if (!requireUser()) return;
-      const anuncio_id = document.getElementById('denunciaAnuncioId').value;
-      const motivo = document.getElementById('denunciaMotivo').value.trim();
-      if (!motivo) return showToast('Descreva o motivo.', true);
-      const { error } = await sb.from('denuncias').insert([{ anuncio_id, denunciante_id: currentUser.id, motivo }]);
-      if (error) return showToast(`Erro: ${error.message}`, true);
-      closeModal('modalDenuncia');
-      showToast('Denúncia registrada!');
-    }
-
-    // Fechar qualquer modal aberto com a tecla Escape
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       closeVideoModal();
       closeDetailModal();
-      ['modalOferta', 'modalFeedback', 'modalPin', 'modalDelete', 'modalDenuncia'].forEach(closeModal);
+      ['modalLocation', 'modalHowItWorks', 'modalOferta', 'modalFeedback', 'modalPin', 'modalDelete', 'modalDenuncia'].forEach(closeModal);
+      if (!isRecoveryMode) closeModal('modalAuth');
     });
 
     async function initApp() {
+      updateLocationBadges();
+      updateAuthUI();
       refreshIcons();
+
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/service-worker.js').catch(() => {});
       }
-      if (!sb) return;
 
+      // Vitrine abre imediatamente (Guest-First estilo iFood)
+      loadAnuncios();
+
+      if (!sb) return;
       try {
         sb.auth.onAuthStateChange((event, session) => {
           if (event === 'PASSWORD_RECOVERY') {
             isRecoveryMode = true;
-            showView('login');
+            openAuthModal();
             showPasswordResetForm(true);
             return;
           }
           if (event === 'SIGNED_OUT') {
             currentUser = null;
             showPasswordResetForm(false);
-            showView('landing');
+            updateAuthUI();
+            renderVitrine();
+            renderSonoridade();
           } else if (session?.user && !currentUser && !isRecoveryMode) {
-            enterAppWithUser(session.user);
+            currentUser = session.user;
+            updateAuthUI();
+            renderVitrine();
+            renderSonoridade();
           }
         });
 
         if (isRecoveryMode) {
-          showView('login');
+          openAuthModal();
           showPasswordResetForm(true);
           return;
         }
 
         const { data } = await sb.auth.getUser();
         if (data?.user && !isRecoveryMode) {
-          enterAppWithUser(data.user);
+          currentUser = data.user;
+          updateAuthUI();
+          renderVitrine();
+          renderSonoridade();
         }
       } catch (err) {
         console.error('Erro ao inicializar sessão:', err);
