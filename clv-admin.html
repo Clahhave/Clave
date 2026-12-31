@@ -845,10 +845,17 @@
         const taxa = Number(p.taxa_chave || p.taxa_escrow || (val * 0.05));
         const st = (p.status || 'em_escrow').toLowerCase();
         const idSafe = esc(p.id);
-        const pill = st === 'concluido' ? '<span class="status-pill st-green">Liberado</span>' :
-                     st === 'cancelado' ? '<span class="status-pill st-red">Estornado</span>' :
-                     '<span class="status-pill st-yellow">Em Custódia</span>';
-        const actions = st === 'em_escrow'
+        const isAtivo = !['concluido', 'cancelado'].includes(st);
+        const pillMap = {
+          aguardando_confirmacao: '<span class="status-pill st-yellow">Aguardando Loja</span>',
+          confirmado: '<span class="status-pill st-yellow">Preparando</span>',
+          em_entrega: '<span class="status-pill st-yellow">Pronto / Entrega</span>',
+          em_escrow: '<span class="status-pill st-yellow">Em Custódia</span>',
+          concluido: '<span class="status-pill st-green">Liberado</span>',
+          cancelado: '<span class="status-pill st-red">Estornado</span>'
+        };
+        const pill = pillMap[st] || '<span class="status-pill st-yellow">Em Custódia</span>';
+        const actions = isAtivo
           ? `<button class="btn btn-primary" onclick="confirmarPedido('${idSafe}','concluido')">Liberar</button>
              <button class="btn btn-danger-soft" onclick="confirmarPedido('${idSafe}','cancelado')">Estornar</button>`
           : '<span style="font-size:12px; color:var(--muted);">Finalizado</span>';

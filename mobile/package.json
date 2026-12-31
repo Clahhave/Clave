@@ -1,0 +1,22 @@
+{
+  "name": "clv-clave-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Empacotamento nativo Android e iOS (Capacitor) do aplicativo CLV · Clave",
+  "scripts": {
+    "sync-web": "node sync-web.mjs",
+    "cap:sync": "npm run sync-web && npx cap sync",
+    "android:add": "npm run sync-web && npx cap add android",
+    "android:open": "npm run cap:sync && npx cap open android",
+    "ios:add": "npm run sync-web && npx cap add ios",
+    "ios:open": "npm run cap:sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  }
+}
