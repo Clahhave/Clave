@@ -1,8 +1,9 @@
-const CACHE_NAME = 'clv-clave-v9';
+const CACHE_NAME = 'clv-clave-v10';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.json',
   '/store-config.js',
+  '/scripts/ifood-plus.js',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/styles/clave-ifood.css',

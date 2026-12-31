@@ -330,6 +330,10 @@
           <span class="side-nav-left"><i data-lucide="guitar"></i> Anúncios & Ofertas</span>
           <span class="nav-badge" id="bAnuncios">0</span>
         </button>
+        <button id="snav-cupons" onclick="switchTab('cupons')">
+          <span class="side-nav-left"><i data-lucide="ticket"></i> Cupons & Clube</span>
+          <span class="nav-badge" id="bCupons">0</span>
+        </button>
       </nav>
 
       <span class="nav-label">Sistema</span>
@@ -442,7 +446,46 @@
           </div>
         </section>
 
-        <!-- ABA 5: DEV & DIAGNÓSTICO -->
+        <!-- ABA 5: CUPONS & CLUBE CLV -->
+        <section id="sec-cupons" class="section">
+          <div class="panel" style="padding:20px;margin-bottom:16px;">
+            <h2 style="font-size:16px;font-weight:800;color:var(--green-950);margin-bottom:10px;">Criar Cupom Promocional (estilo iFood)</h2>
+            <form id="formCreateCoupon" onsubmit="criarCupomAdmin(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;">
+              <div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Código *</label><input id="cpCodigo" type="text" required placeholder="Ex: SAMBA20" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;text-transform:uppercase;" /></div>
+              <div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Título *</label><input id="cpTitulo" type="text" required placeholder="Ex: R$ 20 OFF" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;" /></div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Tipo</label>
+                <select id="cpTipo" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;">
+                  <option value="fixo">Valor fixo (R$)</option>
+                  <option value="percentual">Percentual (%)</option>
+                  <option value="frete_gratis">Frete Grátis</option>
+                </select>
+              </div>
+              <div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Valor (R$ ou %)</label><input id="cpValor" type="number" step="0.01" min="0" value="50" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;" /></div>
+              <div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Pedido mínimo (R$)</label><input id="cpMinimo" type="number" step="0.01" min="0" value="0" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;" /></div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Público</label>
+                <select id="cpClube" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;">
+                  <option value="false">Todos os usuários</option>
+                  <option value="true">Somente Clube CLV</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-gold" style="height:38px;">+ Criar Cupom</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>Cupons Cadastrados</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Código</th><th>Título / Regra</th><th>Público</th><th>Status</th><th style="text-align:right;">Ação</th></tr></thead>
+                <tbody id="tbodyCupons"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 6: DEV & DIAGNÓSTICO -->
         <section id="sec-dev" class="section">
           <div class="panel" style="padding:20px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
@@ -463,6 +506,7 @@
       <button id="bnav-feedbacks" onclick="switchTab('feedbacks')"><i data-lucide="message-square-warning"></i>SAC</button>
       <button id="bnav-denuncias" onclick="switchTab('denuncias')"><i data-lucide="shield-alert"></i>Fraude</button>
       <button id="bnav-anuncios" onclick="switchTab('anuncios')"><i data-lucide="guitar"></i>Vitrine</button>
+      <button id="bnav-cupons" onclick="switchTab('cupons')"><i data-lucide="ticket"></i>Cupons</button>
       <button id="bnav-dev" onclick="switchTab('dev')"><i data-lucide="terminal"></i>Dev</button>
     </nav>
   </div>
@@ -493,7 +537,7 @@
       console.error('Erro ao iniciar cliente Supabase:', initErr);
     }
 
-    let pedidos = [], anuncios = [], denuncias = [], feedbacks = [], ofertas = [];
+    let pedidos = [], anuncios = [], denuncias = [], feedbacks = [], ofertas = [], cupons = [];
     let pendingConfirmAction = null;
 
     const TITLES = {
@@ -501,6 +545,7 @@
       feedbacks: 'Feedbacks & Reclamações',
       denuncias: 'Denúncias Antifraude',
       anuncios: 'Moderação de Anúncios & Ofertas',
+      cupons: 'Cupons Promocionais & Clube CLV',
       dev: 'Ambiente do Desenvolvedor'
     };
 
@@ -760,22 +805,23 @@
     }
 
     function switchTab(tab) {
-      ['financeiro', 'feedbacks', 'denuncias', 'anuncios', 'dev'].forEach(t => {
-        document.getElementById(`sec-${t}`).classList.toggle('active', t === tab);
+      ['financeiro', 'feedbacks', 'denuncias', 'anuncios', 'cupons', 'dev'].forEach(t => {
+        document.getElementById(`sec-${t}`)?.classList.toggle('active', t === tab);
         document.getElementById(`snav-${t}`)?.classList.toggle('active', t === tab);
         document.getElementById(`bnav-${t}`)?.classList.toggle('active', t === tab);
       });
-      document.getElementById('pageTitle').textContent = TITLES[tab];
+      document.getElementById('pageTitle').textContent = TITLES[tab] || 'Painel Admin';
       refreshIcons();
     }
 
     async function loadAll() {
-      const [pRes, aRes, dRes, fRes, oRes] = await Promise.all([
+      const [pRes, aRes, dRes, fRes, oRes, cRes] = await Promise.all([
         sb.from('pedidos_escrow').select('*').order('created_at', { ascending: false }),
         sb.from('anuncios').select('*').order('created_at', { ascending: false }),
         sb.from('denuncias').select('*').order('created_at', { ascending: false }),
         sb.from('feedbacks').select('*').order('created_at', { ascending: false }),
-        sb.from('ofertas').select('*').order('created_at', { ascending: false })
+        sb.from('ofertas').select('*').order('created_at', { ascending: false }),
+        sb.from('cupons').select('*').order('created_at', { ascending: false })
       ]);
 
       const errors = [
@@ -795,6 +841,7 @@
       denuncias = dRes.data || [];
       feedbacks = fRes.data || [];
       ofertas = oRes.data || [];
+      cupons = (!cRes.error && cRes.data) ? cRes.data : [];
 
       renderKPIs();
       renderPedidos();
@@ -802,7 +849,70 @@
       renderDenuncias();
       renderAnuncios();
       renderOfertas();
+      renderCupons(cRes.error);
       refreshIcons();
+    }
+
+    function renderCupons(tableErr) {
+      const badge = document.getElementById('bCupons');
+      if (badge) badge.textContent = cupons.filter(c => c.ativo).length;
+      const tb = document.getElementById('tbodyCupons');
+      if (!tb) return;
+      if (tableErr) {
+        tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Execute <strong>supabase/ifood_completo.sql</strong> no Supabase para habilitar a gestão de cupons.</td></tr>`;
+        return;
+      }
+      if (!cupons.length) {
+        tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Nenhum cupom cadastrado ainda.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = cupons.map(c => {
+        const desc = c.tipo === 'frete_gratis' ? 'Frete grátis' : (c.tipo === 'percentual' ? `${c.valor}% OFF` : `${brl(c.valor)} OFF`);
+        const minTxt = Number(c.valor_minimo || 0) > 0 ? ` · Mín. ${brl(c.valor_minimo)}` : '';
+        return `
+          <tr>
+            <td><strong>${esc(c.codigo)}</strong></td>
+            <td><div>${esc(c.titulo)}</div><small style="color:var(--muted);">${esc(desc + minTxt)}</small></td>
+            <td>${c.somente_clube ? '★ Clube CLV' : 'Todos'}</td>
+            <td><span class="badge ${c.ativo ? 'badge-ok' : 'badge-err'}">${c.ativo ? 'Ativo' : 'Pausado'}</span></td>
+            <td style="text-align:right;">
+              <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="toggleCupomAdmin('${esc(c.codigo)}', ${!c.ativo})">
+                ${c.ativo ? 'Pausar' : 'Ativar'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function criarCupomAdmin(e) {
+      e.preventDefault();
+      const codigo = document.getElementById('cpCodigo').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const titulo = document.getElementById('cpTitulo').value.trim();
+      const tipo = document.getElementById('cpTipo').value;
+      const valor = Number(document.getElementById('cpValor').value || 0);
+      const valor_minimo = Number(document.getElementById('cpMinimo').value || 0);
+      const somente_clube = document.getElementById('cpClube').value === 'true';
+      if (!codigo || !titulo) return showToast('Preencha código e título.', true);
+      const { error } = await sb.from('cupons').upsert({
+        codigo, titulo, tipo,
+        valor: tipo === 'frete_gratis' ? 0 : valor,
+        valor_minimo,
+        max_desconto: tipo === 'percentual' ? 200 : valor,
+        somente_clube,
+        ativo: true
+      });
+      if (error) return showToast(`Erro ao criar cupom: ${error.message}`, true);
+      document.getElementById('formCreateCoupon').reset();
+      showToast(`Cupom ${codigo} criado e ativo!`);
+      loadAll();
+    }
+
+    async function toggleCupomAdmin(codigo, novoAtivo) {
+      const { error } = await sb.from('cupons').update({ ativo: novoAtivo }).eq('codigo', codigo);
+      if (error) return showToast(`Erro: ${error.message}`, true);
+      showToast(novoAtivo ? `Cupom ${codigo} reativado!` : `Cupom ${codigo} pausado.`);
+      loadAll();
     }
 
     function renderKPIs() {

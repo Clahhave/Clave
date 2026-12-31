@@ -90,9 +90,10 @@
             <i data-lucide="download" style="width:14px;height:14px;"></i>
             <span>Baixar</span>
           </button>
-          <button type="button" class="icon-circle-btn" onclick="openNotificationsOrOrders()" aria-label="Notificações e pedidos" title="Pedidos e avisos">
+          <button type="button" class="icon-circle-btn" onclick="openNotificationsOrOrders()" aria-label="Notificações e pedidos" title="Notificações e avisos">
             <i data-lucide="bell"></i>
             <span id="notifDot" class="notif-dot"></span>
+            <span id="notifCountBadge" class="notif-badge-count"></span>
           </button>
         </div>
       </div>
@@ -161,6 +162,15 @@
             <span class="ifood-banner-wm"><i data-lucide="audio-lines"></i></span>
           </button>
 
+          <button type="button" class="ifood-banner b-dark" onclick="openCouponsModal()">
+            <div>
+              <div class="ifood-banner-tag" style="color:var(--gold-bright);"><i data-lucide="ticket" style="width:12px;height:12px;"></i> Cupons CLV</div>
+              <div class="ifood-banner-title">Cupons de até R$ 100 OFF</div>
+              <div class="ifood-banner-sub">Use CLAVE50, BEMVINDO10 ou FRETEGRATIS direto na sacola.</div>
+            </div>
+            <span class="ifood-banner-wm"><i data-lucide="ticket"></i></span>
+          </button>
+
           <button type="button" class="ifood-banner b-dark" onclick="openCreateListingModal()">
             <div>
               <div class="ifood-banner-tag" style="color:var(--gold-bright);"><i data-lucide="store" style="width:12px;height:12px;"></i> Parceiro Clave</div>
@@ -169,6 +179,25 @@
             </div>
             <span class="ifood-banner-wm"><i data-lucide="store"></i></span>
           </button>
+        </div>
+
+        <!-- Clube CLV (equivalente ao Clube iFood) -->
+        <div id="clubeHomeBanner" class="clube-home-card" role="button" tabindex="0" onclick="openClubeModal()">
+          <div style="min-width:0;">
+            <span class="clube-pill-gold">★ Clube CLV</span>
+            <strong id="clubeHomeTitle" style="display:block;font-size:14.5px;margin-top:4px;line-height:1.25;">Entrega Protegida grátis + R$ 100 OFF</strong>
+            <span id="clubeHomeSub" style="display:block;font-size:11.5px;opacity:0.86;margin-top:2px;">Ative o Clube CLV com 30 dias grátis agora</span>
+          </div>
+          <span id="clubeHomeCta" class="btn btn-gold btn-sm" style="flex-shrink:0;padding:7px 12px;font-size:12px;">Testar grátis</span>
+        </div>
+
+        <!-- Vistos recentemente (estilo Últimas lojas do iFood) -->
+        <div class="home-section" id="recentSection" style="display:none;margin-bottom:4px;">
+          <div class="sec-title-row">
+            <h2>Vistos recentemente</h2>
+            <button type="button" class="sec-action-link" onclick="openCouponsModal()">Cupons</button>
+          </div>
+          <div id="recentStrip" class="recent-scroll"></div>
         </div>
 
         <div class="thick-divider"></div>
@@ -330,6 +359,39 @@
           <div id="profileTopBox" style="padding:4px 0 16px;border-bottom:1px solid var(--divider);"></div>
 
           <div class="profile-list">
+            <button type="button" class="profile-row" onclick="openClubeModal()">
+              <span class="profile-row-left">
+                <i data-lucide="crown" class="profile-row-ico" style="color:#b8860b;"></i>
+                <span>
+                  <strong style="display:block;font-size:14.5px;">Clube CLV</strong>
+                  <span id="profileClubeSub" style="font-size:12px;color:var(--muted);">30 dias grátis · Frete grátis e cupons exclusivos</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
+
+            <button type="button" class="profile-row" onclick="openCouponsModal()">
+              <span class="profile-row-left">
+                <i data-lucide="ticket" class="profile-row-ico" style="color:var(--brand);"></i>
+                <span>
+                  <strong style="display:block;font-size:14.5px;">Cupons</strong>
+                  <span style="font-size:12px;color:var(--muted);">CLAVE50, BEMVINDO10, FRETEGRATIS e Clube</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
+
+            <button type="button" class="profile-row" onclick="openNotificationsModal()">
+              <span class="profile-row-left">
+                <i data-lucide="bell" class="profile-row-ico"></i>
+                <span>
+                  <strong style="display:block;font-size:14.5px;">Notificações</strong>
+                  <span style="font-size:12px;color:var(--muted);">Status dos pedidos, mensagens do chat e ofertas</span>
+                </span>
+              </span>
+              <i data-lucide="chevron-right" style="color:var(--muted);"></i>
+            </button>
+
             <button type="button" class="profile-row" onclick="openMyStoreModal()">
               <span class="profile-row-left">
                 <i data-lucide="store" class="profile-row-ico" style="color:var(--brand);"></i>
@@ -686,20 +748,46 @@
     </div>
   </div>
 
-  <!-- 7. Localização & Raio -->
+  <!-- 7. Localização, Endereços Salvos & Raio (estilo iFood) -->
   <div id="modalLocation" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Endereço e raio GPS" onclick="if(event.target===this) closeSheet('modalLocation')">
     <div class="sheet">
       <div class="sheet-grabber"></div>
       <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalLocation')"><i data-lucide="x"></i></button>
-      <h3 style="font-size:18px;font-weight:800;margin-bottom:4px;">Onde você está?</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Ative o GPS para calcular a distância real em km dos instrumentos e luthiers.</p>
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:4px;">Onde você quer receber?</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Salve Casa, Estúdio ou Trabalho e ative o GPS para encontrar instrumentos perto de você.</p>
 
       <button id="btnGeoLocate" type="button" class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="ativarGeolocalizacao()">
         <i data-lucide="navigation" style="width:16px;height:16px;"></i>
         <span id="geoBtnLabel">Usar minha localização atual (GPS)</span>
       </button>
 
-      <label style="display:block;margin-bottom:6px;">Raio de distância</label>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <label style="margin:0;">Meus endereços salvos</label>
+        <button type="button" style="border:none;background:none;color:var(--brand);font-size:12.5px;font-weight:800;cursor:pointer;" onclick="toggleAddAddressForm(true)">+ Novo endereço</button>
+      </div>
+      <div id="savedAddressesList"></div>
+
+      <form id="formNewAddress" style="display:none;background:var(--surface-subtle);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;" onsubmit="saveNewAddress(event)">
+        <div class="addr-tag-row">
+          <button type="button" class="addr-tag-chip active" onclick="selectAddrTag('Casa', this)">🏠 Casa</button>
+          <button type="button" class="addr-tag-chip" onclick="selectAddrTag('Estúdio', this)">🎸 Estúdio</button>
+          <button type="button" class="addr-tag-chip" onclick="selectAddrTag('Trabalho', this)">💼 Trabalho</button>
+        </div>
+        <div class="form-grid" style="gap:8px;">
+          <div class="form-group" style="margin-bottom:6px;"><input id="addrLogradouro" type="text" required placeholder="Rua / Avenida *" /></div>
+          <div class="form-group" style="margin-bottom:6px;"><input id="addrNumero" type="text" placeholder="Número" /></div>
+          <div class="form-group" style="margin-bottom:6px;"><input id="addrBairro" type="text" placeholder="Bairro" /></div>
+          <div class="form-group" style="margin-bottom:6px;"><input id="addrCidade" type="text" required placeholder="Cidade *" /></div>
+          <div class="form-group" style="margin-bottom:6px;"><input id="addrUf" type="text" maxlength="2" placeholder="UF (ex: SP)" /></div>
+          <div class="form-group" style="margin-bottom:6px;"><input id="addrComplemento" type="text" placeholder="Complemento / Apto" /></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">Salvar endereço</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddAddressForm(false)">Cancelar</button>
+        </div>
+      </form>
+
+      <label style="display:block;margin-bottom:6px;">Raio de distância GPS</label>
       <div class="radius-grid" id="radiusGrid">
         <button type="button" class="radius-opt" data-km="5" onclick="selectRadius('5')">Até 5 km</button>
         <button type="button" class="radius-opt" data-km="15" onclick="selectRadius('15')">Até 15 km</button>
@@ -902,6 +990,63 @@
     </div>
   </div>
 
+  <!-- 18. Clube CLV (equivalente Clube iFood) -->
+  <div id="modalClube" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Clube CLV" onclick="if(event.target===this) closeSheet('modalClube')">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalClube')"><i data-lucide="x"></i></button>
+      <div id="clubeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 19. Carteira de Cupons -->
+  <div id="modalCoupons" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Cupons CLV" onclick="if(event.target===this) closeSheet('modalCoupons')">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalCoupons')"><i data-lucide="x"></i></button>
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:4px;">Cupons CLV · Clave</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Toque em Aplicar para usar direto na sua sacola.</p>
+      <div id="couponsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 20. Chat em Tempo Real do Pedido -->
+  <div id="modalOrderChat" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Chat do pedido" onclick="if(event.target===this) closeOrderChatModal()">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeOrderChatModal()"><i data-lucide="x"></i></button>
+      <h3 id="chatModalTitle" style="font-size:17px;font-weight:800;padding-right:34px;margin-bottom:2px;">Chat do pedido</h3>
+      <p id="chatModalSub" style="font-size:12px;color:var(--muted);margin-bottom:10px;">Conversa direta protegida CLV Pay</p>
+      <div id="chatThread" class="chat-thread"></div>
+      <div id="chatQuickReplies" class="chat-quick-replies"></div>
+      <form class="chat-composer" onsubmit="sendChatMessage(event)">
+        <input id="chatInputMsg" type="text" maxlength="1000" placeholder="Digite sua mensagem..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary btn-sm" style="padding:10px 14px;">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 21. Acompanhamento ao Vivo do Pedido (Tracking estilo iFood) -->
+  <div id="modalOrderTrack" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Acompanhar pedido" onclick="if(event.target===this) closeSheet('modalOrderTrack')">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalOrderTrack')"><i data-lucide="x"></i></button>
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:12px;">Acompanhar pedido</h3>
+      <div id="trackModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 22. Central de Notificações -->
+  <div id="modalNotifications" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Notificações" onclick="if(event.target===this) closeSheet('modalNotifications')">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <button type="button" class="sheet-close-btn" aria-label="Fechar" onclick="closeSheet('modalNotifications')"><i data-lucide="x"></i></button>
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:10px;">Notificações</h3>
+      <div id="notificationsModalBody"></div>
+    </div>
+  </div>
+
+  <script src="./scripts/ifood-plus.js"></script>
   <script>
     const SUPABASE_URL = 'https://ydvcnsgmnsuezjxzmngv.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
@@ -1007,7 +1152,7 @@
       closeSheet('modalVideo');
     }
 
-    function openLocationModal() { syncRadiusUI(); openSheet('modalLocation'); }
+    function openLocationModal() { syncRadiusUI(); renderSavedAddressesInModal(); openSheet('modalLocation'); }
     function openHowItWorksModal() { openSheet('modalHowItWorks'); }
 
     function openAuthModal(after = null) {
@@ -1025,8 +1170,7 @@
     }
 
     function openNotificationsOrOrders() {
-      if (!currentUser) return openAuthModal('pedidos');
-      switchTab('pedidos');
+      openNotificationsModal();
     }
 
     /* ======================================================================
@@ -1473,6 +1617,7 @@
       }
 
       renderStoresCarousel();
+      renderRecentlyViewed();
       renderHomeFeed();
       renderSonoridade();
       renderProfile();
@@ -1758,6 +1903,7 @@
     function openProductModal(id) {
       const a = allAnuncios.find(x => String(x.id) === String(id));
       if (!a) return;
+      trackRecentlyViewed(a.id);
       const q = document.getElementById('searchInput').value.trim();
       if (q) saveRecentSearch(q);
 
@@ -1870,51 +2016,37 @@
     }
 
     function addToBag(anuncioId) {
-      const a = allAnuncios.find(x => String(x.id) === String(anuncioId));
-      if (!a) return;
-      const obs = (document.getElementById('productObs')?.value || '').trim();
-      bagItem = {
-        anuncioId: String(a.id),
-        tipoEntrega: productDeliveryDraft,
-        observacoes: obs
-      };
-      closeProductModal();
-      updateFloatingBars();
-      showToast('Adicionado à sacola! Toque em "Ver sacola" para finalizar.');
+      return addToBagMulti(anuncioId);
     }
 
     /* ======================================================================
-       SACOLA & CHECKOUT ESTILO IFOOD
+       SACOLA & CHECKOUT ESTILO IFOOD (MULTI-ITEM + CUPOM + CLUBE + AGENDAMENTO)
        ====================================================================== */
     function updateFloatingBars() {
       const bagBar = document.getElementById('bagFloatingBar');
       const orderBar = document.getElementById('activeOrderBar');
 
-      if (bagItem) {
-        const a = allAnuncios.find(x => String(x.id) === String(bagItem.anuncioId));
-        if (a) {
-          const seller = getSellerDisplay(a);
-          const frete = bagItem.tipoEntrega === 'entrega' ? seller.taxaEntrega : 0;
-          document.getElementById('bagCountPill').textContent = '1';
-          document.getElementById('bagTotalLabel').textContent = brl(Number(a.preco || 0) + frete);
-          bagBar.classList.add('visible');
-        } else {
-          bagItem = null;
-          bagBar.classList.remove('visible');
-        }
+      const { validItems, total } = getBagTotals();
+      if (validItems.length) {
+        document.getElementById('bagCountPill').textContent = String(validItems.length);
+        document.getElementById('bagTotalLabel').textContent = brl(total);
+        bagBar.classList.add('visible');
       } else {
+        bagItems = [];
+        bagItem = null;
         bagBar.classList.remove('visible');
       }
 
       const activeOrder = cachedPedidos.find(p => !['concluido', 'cancelado'].includes((p.status || '').toLowerCase()));
       const notifDot = document.getElementById('notifDot');
-      notifDot.classList.toggle('visible', Boolean(activeOrder));
+      if (notifDot) notifDot.classList.toggle('visible', Boolean(activeOrder) && !cachedNotificacoes.some(n => !n.lida));
 
       if (activeOrder && activeTab !== 'pedidos') {
         const a = allAnuncios.find(x => String(x.id) === String(activeOrder.anuncio_id));
         const stInfo = getOrderStatusInfo(activeOrder.status, activeOrder.tipo_entrega);
         document.getElementById('activeOrderBarTitle').textContent = a ? a.titulo : `Pedido #${String(activeOrder.id).slice(0, 6)}`;
         document.getElementById('activeOrderBarSub').textContent = `${stInfo.label} · Acompanhar`;
+        orderBar.onclick = () => openOrderTrackModal(activeOrder.id);
         orderBar.classList.add('visible');
       } else {
         orderBar.classList.remove('visible');
@@ -1922,144 +2054,18 @@
     }
 
     function openBagModal() {
-      if (!bagItem) return;
-      const a = allAnuncios.find(x => String(x.id) === String(bagItem.anuncioId));
-      if (!a) { bagItem = null; updateFloatingBars(); return; }
-      const seller = getSellerDisplay(a);
-      const preco = Number(a.preco || 0);
-      const frete = bagItem.tipoEntrega === 'entrega' ? seller.taxaEntrega : 0;
-      const total = preco + frete;
-      const taxaEscrow = Number((preco * 0.05).toFixed(2));
-
-      document.getElementById('bagSheetContent').innerHTML = `
-        <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--divider);margin-bottom:14px;">
-          <img src="${esc(getFotoUrl(a))}" alt="${esc(a.titulo)}" style="width:62px;height:62px;border-radius:12px;object-fit:cover;flex-shrink:0;" />
-          <div style="flex:1;min-width:0;">
-            <strong style="font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.titulo)}</strong>
-            <span style="font-size:12px;color:var(--muted);">${esc(seller.name)}</span>
-            <div style="font-size:13.5px;font-weight:800;color:var(--brand-dark);margin-top:2px;">${brl(preco)}</div>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="bagItem=null; updateFloatingBars(); closeSheet('modalBag');">Remover</button>
-        </div>
-
-        <label style="display:block;margin-bottom:8px;">Entrega ou Retirada</label>
-        <div class="radio-option ${bagItem.tipoEntrega === 'retirada' ? 'selected' : ''}" onclick="bagItem.tipoEntrega='retirada'; openBagModal();">
-          <div><strong style="font-size:13px;">Retirar e testar pessoalmente</strong><div style="font-size:11.5px;color:var(--success);font-weight:700;">Grátis</div></div>
-          <span class="radio-dot"></span>
-        </div>
-        ${seller.aceitaEntrega ? `
-          <div class="radio-option ${bagItem.tipoEntrega === 'entrega' ? 'selected' : ''}" onclick="bagItem.tipoEntrega='entrega'; openBagModal();">
-            <div><strong style="font-size:13px;">Entrega Protegida Clave</strong><div style="font-size:11.5px;color:var(--muted);">${seller.taxaEntrega > 0 ? brl(seller.taxaEntrega) : 'Grátis'}</div></div>
-            <span class="radio-dot"></span>
-          </div>
-        ` : ''}
-
-        ${bagItem.tipoEntrega === 'entrega' ? `
-          <div class="form-group" style="margin-top:10px;">
-            <label for="bagAddressInput">Endereço de entrega *</label>
-            <input id="bagAddressInput" type="text" value="${esc(bagAddress)}" placeholder="Rua, número, bairro e cidade" oninput="bagAddress=this.value" />
-          </div>
-        ` : ''}
-
-        <label style="display:block;margin:12px 0 8px;">Pagamento via CLV Pay (em custódia)</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-          <button type="button" class="radius-opt ${bagPaymentMethod === 'pix' ? 'active' : ''}" onclick="bagPaymentMethod='pix'; openBagModal();">⚡ Pix (na hora)</button>
-          <button type="button" class="radius-opt ${bagPaymentMethod === 'cartao' ? 'active' : ''}" onclick="bagPaymentMethod='cartao'; openBagModal();">💳 Cartão</button>
-        </div>
-
-        <div style="background:var(--surface-subtle);border-radius:14px;padding:12px 14px;margin-bottom:16px;">
-          <div class="summary-row"><span>Instrumento</span><span>${brl(preco)}</span></div>
-          <div class="summary-row"><span>Entrega</span><span style="color:${frete === 0 ? 'var(--success)' : 'inherit'};font-weight:700;">${frete === 0 ? 'Grátis' : brl(frete)}</span></div>
-          <div class="summary-row"><span>Proteção CLV Pay (5% retido do vendedor)</span><span>${brl(taxaEscrow)}</span></div>
-          <div class="summary-row total"><span>Total</span><span>${brl(total)}</span></div>
-        </div>
-
-        <button id="btnCheckoutSubmit" type="button" class="btn btn-primary" style="width:100%;padding:14px;" onclick="finalizarPedidoSacola()">
-          Fazer pedido · ${brl(total)}
-        </button>
-      `;
-      openSheet('modalBag');
+      return openBagModalIfood();
     }
 
     async function finalizarPedidoSacola() {
-      if (!bagItem) return;
-      if (!requireUser(() => openBagModal())) return;
-
-      if (bagItem.tipoEntrega === 'entrega' && bagAddress.trim().length < 6) {
-        return showToast('Informe o endereço completo para entrega.', true);
-      }
-
-      const btn = document.getElementById('btnCheckoutSubmit');
-      btn.disabled = true;
-      btn.textContent = 'Enviando pedido...';
-      try {
-        let res = await sb.rpc('criar_pedido_clave', {
-          p_anuncio_id: bagItem.anuncioId,
-          p_tipo_entrega: bagItem.tipoEntrega,
-          p_endereco_entrega: bagItem.tipoEntrega === 'entrega' ? bagAddress.trim() : null,
-          p_metodo_pagamento: bagPaymentMethod,
-          p_observacoes: bagItem.observacoes || null
-        });
-
-        // Fallback gracioso caso o SQL novo ainda não tenha sido rodado
-        if (res.error && isMissingRpcOrTable(res.error)) {
-          res = await sb.rpc('criar_pedido_escrow', { p_anuncio_id: bagItem.anuncioId });
-        }
-
-        if (res.error) {
-          return showToast(res.error.message || 'Não foi possível criar o pedido.', true);
-        }
-
-        const pedido = Array.isArray(res.data) ? res.data[0] : res.data;
-        const pin = pedido?.pin_entrega || '';
-        bagItem = null;
-        closeSheet('modalBag');
-        showToast(pin ? `Pedido enviado! Seu código PIN de entrega: ${pin}` : 'Pedido enviado para a loja!');
-        await loadCatalogData();
-        await loadOrdersAndOffers();
-        switchTab('pedidos');
-        switchPedidosSub('ativos');
-      } catch (err) {
-        showToast(`Erro de conexão: ${err?.message || 'tente novamente.'}`, true);
-      } finally {
-        if (btn) { btn.disabled = false; }
-      }
+      return finalizarPedidoSacolaIfood();
     }
 
     /* ======================================================================
-       LOJA DO VENDEDOR (VISUALIZAR & CONFIGURAR)
+       LOJA DO VENDEDOR (SUPER LUTHIER, FAVORITAR & AVALIAÇÕES PÚBLICAS)
        ====================================================================== */
     function openStoreModal(sellerId) {
-      if (!sellerId) return;
-      const store = storesByUser.get(sellerId);
-      const items = allAnuncios.filter(a => getSellerId(a) === sellerId);
-      const rating = ratingsBySeller.get(sellerId);
-      const name = store?.nome_loja || items[0]?.marca_luthier || 'Acervo Clave';
-      const cidade = store?.cidade || items[0]?.cidade || 'Brasil';
-      const bio = store?.bio || 'Vendedor verificado na CLV · Clave com proteção Escrow 5%.';
-
-      document.getElementById('storeSheetContent').innerHTML = `
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-right:32px;">
-          <div class="store-circle verified" style="width:54px;height:54px;font-size:16px;">${esc(name.slice(0, 2).toUpperCase())}</div>
-          <div>
-            <h3 style="font-size:18px;font-weight:800;">${esc(name)}</h3>
-            <div style="font-size:12.5px;color:var(--text-sec);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="star-score">★ ${esc(rating ? `${rating.avg} (${rating.count})` : 'Novo')}</span>
-              <span>•</span>
-              <span>${esc(store?.tipo_loja || 'Músico Verificado')}</span>
-              <span>•</span>
-              <span>${esc(cidade)}</span>
-            </div>
-          </div>
-        </div>
-        <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px;">${esc(bio)}</p>
-        <div class="thick-divider" style="margin:0 -18px 12px;"></div>
-        <h4 style="font-size:14.5px;font-weight:800;margin-bottom:6px;">Catálogo (${items.length})</h4>
-        <div class="ifood-feed" style="grid-template-columns:1fr;">
-          ${items.length ? items.map(a => renderInstrumentRow(a)).join('') : '<div class="empty-box">Nenhum instrumento ativo no momento.</div>'}
-        </div>
-      `;
-      openSheet('modalStore');
+      return openStoreModalIfood(sellerId);
     }
 
     function openMyStoreModal() {
@@ -2133,7 +2139,10 @@
 
     async function loadOrdersAndOffers() {
       if (!currentUser || !sb) return;
-      let pRes = await sb.rpc('obter_pedidos_clave');
+      let pRes = await sb.rpc('obter_pedidos_ifood');
+      if (pRes.error && isMissingRpcOrTable(pRes.error)) {
+        pRes = await sb.rpc('obter_pedidos_clave');
+      }
       if (pRes.error && isMissingRpcOrTable(pRes.error)) {
         pRes = await sb.rpc('obter_meus_pedidos_escrow');
       }
@@ -2155,6 +2164,8 @@
       const isBuyer = p.comprador_id === currentUser.id;
       const isSeller = p.vendedor_id === currentUser.id && !isBuyer;
       const idSafe = esc(p.id);
+      const unread = Number(p.mensagens_nao_lidas || 0);
+      const sellerIdSafe = esc(p.vendedor_id || (a ? getSellerId(a) : ''));
 
       const stepClass = (n) => {
         if (st === 'cancelado') return n === 1 ? 'err' : '';
@@ -2175,25 +2186,39 @@
         `
         : '';
 
+      const quickBar = `
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="openOrderTrackModal('${idSafe}')">
+            <i data-lucide="map-pin" style="width:14px;height:14px;"></i> Acompanhar
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openOrderChatModal('${idSafe}')">
+            <i data-lucide="message-circle" style="width:14px;height:14px;"></i> Chat ${unread > 0 ? `<span class="unread-chat-pill">${unread}</span>` : ''}
+          </button>
+          ${mode === 'historico' && sellerIdSafe ? `
+            <button type="button" class="btn btn-outline btn-sm" onclick="openStoreModal('${sellerIdSafe}')">Ver loja</button>
+          ` : ''}
+        </div>
+      `;
+
       let actions = '';
       if (mode === 'vendas' && isSeller && !['concluido', 'cancelado'].includes(st)) {
         if (st === 'aguardando_confirmacao') {
           actions = `
-            <div style="display:flex;gap:8px;margin-top:12px;">
+            <div style="display:flex;gap:8px;margin-top:10px;">
               <button type="button" class="btn btn-primary" style="flex:1;" onclick="avancarPedido('${idSafe}','confirmado')">Aceitar pedido</button>
               <button type="button" class="btn btn-danger-soft" onclick="cancelarPedido('${idSafe}')">Recusar</button>
             </div>
           `;
         } else if (st === 'confirmado') {
           actions = `
-            <div style="display:flex;gap:8px;margin-top:12px;">
+            <div style="display:flex;gap:8px;margin-top:10px;">
               <button type="button" class="btn btn-primary" style="flex:1;" onclick="avancarPedido('${idSafe}','em_entrega')">Marcar pronto / Em entrega</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openPinModal('${idSafe}')">PIN</button>
             </div>
           `;
         } else {
           actions = `
-            <div style="margin-top:12px;">
+            <div style="margin-top:10px;">
               <button type="button" class="btn btn-primary" style="width:100%;" onclick="openPinModal('${idSafe}')">
                 <i data-lucide="key-round" style="width:16px;height:16px;"></i> Informar código PIN do comprador
               </button>
@@ -2203,7 +2228,7 @@
       } else if (isBuyer && ['aguardando_confirmacao', 'confirmado'].includes(st)) {
         actions = `<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="cancelarPedido('${idSafe}')">Cancelar pedido</button></div>`;
       } else if (isBuyer && st === 'concluido' && !p.ja_avaliado) {
-        actions = `<div style="margin-top:12px;"><button type="button" class="btn btn-gold" style="width:100%;" onclick="openRateModal('${idSafe}','${esc(titulo)}')">★ Avaliar pedido (1 a 5 estrelas)</button></div>`;
+        actions = `<div style="margin-top:10px;"><button type="button" class="btn btn-gold" style="width:100%;" onclick="openRateModal('${idSafe}','${esc(titulo)}')">★ Avaliar pedido (1 a 5 estrelas)</button></div>`;
       }
 
       return `
@@ -2226,10 +2251,13 @@
 
           <div style="font-size:12px;color:var(--muted);">
             ${p.tipo_entrega === 'entrega' ? `🚚 Entrega: ${esc(p.endereco_entrega || 'A combinar')}` : '🤝 Retirada e teste presencial'}
+            ${p.agendamento_texto ? ` · 📅 ${esc(p.agendamento_texto)}` : ''}
+            ${p.cupom_codigo ? ` · 🎟️ ${esc(p.cupom_codigo)}` : ''}
             ${p.observacoes ? ` · Obs: "${esc(p.observacoes)}"` : ''}
           </div>
 
           ${pinBox}
+          ${quickBar}
           ${actions}
         </div>
       `;
@@ -2742,6 +2770,7 @@
       renderProfile();
       closeSheet('modalAuth');
       await loadOrdersAndOffers();
+      await loadIfoodPlusData();
       if (typeof pendingAfterAuth === 'function') {
         const fn = pendingAfterAuth; pendingAfterAuth = null; fn();
       } else if (typeof pendingAfterAuth === 'string') {
@@ -2838,6 +2867,7 @@
       cachedOfertas = [];
       renderProfile();
       updateFloatingBars();
+      loadIfoodPlusData();
       showToast('Sessão encerrada.');
       switchTab('inicio');
     }
@@ -2846,7 +2876,8 @@
       if (e.key !== 'Escape') return;
       closeProductModal();
       closeVideoModal();
-      ['modalBag', 'modalStore', 'modalMyStore', 'modalCreateListing', 'modalMyListings', 'modalLocation', 'modalInstall', 'modalHowItWorks', 'modalOferta', 'modalPin', 'modalRate', 'modalFeedback', 'modalDenuncia', 'modalDelete'].forEach(closeSheet);
+      closeOrderChatModal();
+      ['modalBag', 'modalStore', 'modalMyStore', 'modalCreateListing', 'modalMyListings', 'modalLocation', 'modalInstall', 'modalDeleteAccount', 'modalHowItWorks', 'modalOferta', 'modalPin', 'modalRate', 'modalFeedback', 'modalDenuncia', 'modalDelete', 'modalClube', 'modalCoupons', 'modalOrderTrack', 'modalNotifications'].forEach(closeSheet);
       if (!isRecoveryMode) closeSheet('modalAuth');
     });
 
@@ -2867,6 +2898,7 @@
       }
 
       loadCatalogData();
+      loadIfoodPlusData();
 
       if (!sb) return;
       try {
@@ -2882,10 +2914,12 @@
             cachedPedidos = [];
             renderProfile();
             updateFloatingBars();
+            loadIfoodPlusData();
           } else if (session?.user && !currentUser && !isRecoveryMode) {
             currentUser = session.user;
             renderProfile();
             loadOrdersAndOffers();
+            loadIfoodPlusData();
           }
         });
 
@@ -2900,6 +2934,7 @@
           currentUser = data.user;
           renderProfile();
           loadOrdersAndOffers();
+          loadIfoodPlusData();
         }
       } catch (err) {
         console.error('Erro ao iniciar sessão:', err);
