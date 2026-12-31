@@ -776,7 +776,16 @@
         <div class="form-group"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="seu@email.com" /></div>
         <div class="form-group"><label for="authPass">Senha</label><input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••" /></div>
         <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:10px;">Entrar no aplicativo</button>
-        <button id="btnSignupSubmit" type="button" class="btn btn-outline" style="width:100%; padding:12px;" onclick="doSignup()">Criar nova conta</button>
+        <button id="btnSignupSubmit" type="button" class="btn btn-outline" style="width:100%; padding:12px; margin-bottom:8px;" onclick="doSignup()">Criar nova conta</button>
+        <button id="btnForgotPass" type="button" class="btn btn-soft" style="width:100%; padding:10px;" onclick="requestPasswordReset()">Esqueci minha senha</button>
+      </form>
+
+      <form id="resetPassForm" novalidate style="display:none;" onsubmit="saveNewPassword(event)">
+        <p style="font-size:13px; color:var(--text-sec); margin-bottom:14px;">Defina uma nova senha para a sua conta CLV · Clave.</p>
+        <div class="form-group"><label for="newAuthPass">Nova senha (mín. 6 caracteres)</label><input id="newAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
+        <div class="form-group"><label for="confirmAuthPass">Confirmar nova senha</label><input id="confirmAuthPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
+        <button id="btnSaveNewPass" type="submit" class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:8px;">Salvar nova senha</button>
+        <button type="button" class="btn btn-outline" style="width:100%; padding:11px;" onclick="cancelPasswordReset()">Voltar para o login</button>
       </form>
     </div>
   </div>
@@ -1161,6 +1170,7 @@
     let activeCategory = 'todos';
     let userCoords = null;
     let currentPreviewUrl = null;
+    let isRecoveryMode = window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).get('type') === 'recovery';
     let favIds = new Set();
     try {
       favIds = new Set(JSON.parse(localStorage.getItem('clv_favs') || '[]'));
@@ -1384,6 +1394,76 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Criar nova conta';
+      }
+    }
+
+    function showPasswordResetForm(show) {
+      document.getElementById('loginForm').style.display = show ? 'none' : 'block';
+      document.getElementById('resetPassForm').style.display = show ? 'block' : 'none';
+    }
+
+    function cancelPasswordReset() {
+      isRecoveryMode = false;
+      showPasswordResetForm(false);
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
+      }
+    }
+
+    async function requestPasswordReset() {
+      if (!sb) return showToast('Cliente Supabase indisponível. Recarregue a página.', true);
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email || !email.includes('@')) {
+        showToast('Digite seu e-mail no campo acima e clique novamente em "Esqueci minha senha".', true);
+        document.getElementById('authEmail').focus();
+        return;
+      }
+      const btn = document.getElementById('btnForgotPass');
+      btn.disabled = true;
+      btn.textContent = 'Enviando link...';
+      try {
+        const redirectTo = `${window.location.origin}${window.location.pathname}`;
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) return showToast(`Erro ao enviar recuperação: ${error.message}`, true);
+        showToast(`Link de recuperação enviado para ${email}! Verifique seu e-mail e spam.`);
+      } catch (err) {
+        showToast(`Erro de conexão: ${err?.message || 'não foi possível enviar o link.'}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Esqueci minha senha';
+      }
+    }
+
+    async function saveNewPassword(e) {
+      if (e) e.preventDefault();
+      if (!sb) return showToast('Cliente Supabase indisponível. Recarregue a página.', true);
+      const p1 = document.getElementById('newAuthPass').value;
+      const p2 = document.getElementById('confirmAuthPass').value;
+      if (!p1 || p1.length < 6) return showToast('A nova senha deve ter pelo menos 6 caracteres.', true);
+      if (p1 !== p2) return showToast('As senhas digitadas não conferem.', true);
+
+      const btn = document.getElementById('btnSaveNewPass');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+      try {
+        const { data, error } = await sb.auth.updateUser({ password: p1 });
+        if (error) return showToast(`Erro ao atualizar senha: ${error.message}`, true);
+        isRecoveryMode = false;
+        document.getElementById('newAuthPass').value = '';
+        document.getElementById('confirmAuthPass').value = '';
+        if (window.location.hash) {
+          history.replaceState(null, '', window.location.pathname);
+        }
+        showPasswordResetForm(false);
+        showToast('Senha atualizada com sucesso!');
+        if (data?.user) {
+          enterAppWithUser(data.user);
+        }
+      } catch (err) {
+        showToast(`Erro de conexão: ${err?.message || 'não foi possível salvar a senha.'}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar nova senha';
       }
     }
 
@@ -2080,19 +2160,32 @@
       if (!sb) return;
 
       try {
-        const { data } = await sb.auth.getUser();
-        if (data?.user) {
-          enterAppWithUser(data.user);
-        }
-
         sb.auth.onAuthStateChange((event, session) => {
+          if (event === 'PASSWORD_RECOVERY') {
+            isRecoveryMode = true;
+            showView('login');
+            showPasswordResetForm(true);
+            return;
+          }
           if (event === 'SIGNED_OUT') {
             currentUser = null;
+            showPasswordResetForm(false);
             showView('landing');
-          } else if (session?.user && !currentUser) {
+          } else if (session?.user && !currentUser && !isRecoveryMode) {
             enterAppWithUser(session.user);
           }
         });
+
+        if (isRecoveryMode) {
+          showView('login');
+          showPasswordResetForm(true);
+          return;
+        }
+
+        const { data } = await sb.auth.getUser();
+        if (data?.user && !isRecoveryMode) {
+          enterAppWithUser(data.user);
+        }
       } catch (err) {
         console.error('Erro ao inicializar sessão:', err);
       }
