@@ -17,6 +17,11 @@
     "appendUserAgent": "CLVClaveApp/1.0",
     "backgroundColor": "#126138"
   },
+  "ios": {
+    "appendUserAgent": "CLVClaveApp/1.0",
+    "contentInset": "automatic",
+    "backgroundColor": "#126138"
+  },
   "plugins": {
     "SplashScreen": {
       "backgroundColor": "#126138",

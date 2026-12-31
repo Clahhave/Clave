@@ -1,0 +1,74 @@
+workflows:
+  ios-appstore:
+    name: CLV Clave — iOS (TestFlight & App Store)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: clv_app_store_connect
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.clave.marketplace
+      vars:
+        BUNDLE_ID: "app.clave.marketplace"
+        APP_STORE_APPLE_ID: 0000000000 # Substitua pelo Apple ID numérico do app no App Store Connect
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Instalar dependências e gerar projeto iOS
+        script: |
+          cd mobile
+          npm ci || npm install
+          npm run sync-web
+          npx cap add ios
+          python3 -m pip install --quiet Pillow || true
+          python3 brand-ios.py
+      - name: Configurar assinatura e número do build no Xcode
+        script: |
+          cd mobile/ios/App
+          xcode-project use-profiles
+          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
+      - name: Compilar IPA assinado para App Store / TestFlight
+        script: |
+          xcode-project build-ipa \
+            --workspace "mobile/ios/App/App.xcworkspace" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
+
+  android-playstore:
+    name: CLV Clave — Android (Google Play .aab)
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      android_signing:
+        - clv_upload_keystore
+      node: 22
+      java: 21
+    scripts:
+      - name: Instalar dependências e gerar projeto Android
+        script: |
+          cd mobile
+          npm ci || npm install
+          npm run sync-web
+          npx cap add android
+          python3 -m pip install --quiet Pillow || true
+          python3 brand-android.py
+      - name: Compilar Android App Bundle (.aab) assinado
+        script: |
+          cd mobile/android
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$CM_KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$CM_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$CM_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$CM_KEY_PASSWORD"
+    artifacts:
+      - mobile/android/app/build/outputs/bundle/release/*.aab
