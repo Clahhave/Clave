@@ -772,7 +772,7 @@
           <p style="font-size:12.5px; color:var(--muted);">Entre para acessar a vitrine, GPS, sonoridade e Escrow.</p>
         </div>
       </div>
-      <form id="loginForm" onsubmit="doLogin(event)">
+      <form id="loginForm" novalidate onsubmit="doLogin(event)">
         <div class="form-group"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="seu@email.com" /></div>
         <div class="form-group"><label for="authPass">Senha</label><input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••" /></div>
         <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:10px;">Entrar no aplicativo</button>
@@ -1147,7 +1147,14 @@
     const DEFAULT_FOTO_URL = 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=75';
     const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
     const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (initErr) {
+      console.error('Erro ao iniciar cliente Supabase:', initErr);
+    }
 
     let currentUser = null;
     let allAnuncios = [];
@@ -1306,10 +1313,19 @@
     }
 
     async function goToLogin() {
-      const { data } = await sb.auth.getUser();
-      if (data?.user) {
-        enterAppWithUser(data.user);
-      } else {
+      if (!sb) {
+        showToast('Erro ao carregar o Supabase. Recarregue a página ou verifique sua conexão.', true);
+        showView('login');
+        return;
+      }
+      try {
+        const { data } = await sb.auth.getUser();
+        if (data?.user) {
+          enterAppWithUser(data.user);
+        } else {
+          showView('login');
+        }
+      } catch (_) {
         showView('login');
       }
     }
@@ -1328,9 +1344,11 @@
 
     async function doLogin(e) {
       if (e) e.preventDefault();
+      if (!sb) return showToast('Cliente Supabase indisponível. Recarregue a página.', true);
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPass').value;
-      if (!email || !password) return showToast('Preencha e-mail e senha.', true);
+      if (!email || !email.includes('@')) return showToast('Informe um e-mail completo válido.', true);
+      if (!password) return showToast('Digite sua senha.', true);
       const btn = document.getElementById('btnLoginSubmit');
       btn.disabled = true;
       btn.textContent = 'Entrando...';
@@ -1339,6 +1357,8 @@
         if (error) return showToast(`Erro: ${error.message}`, true);
         showToast('Bem-vindo ao CLV · Clave!');
         enterAppWithUser(data.user);
+      } catch (err) {
+        showToast(`Erro de conexão: ${err?.message || 'não foi possível conectar ao servidor.'}`, true);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Entrar no aplicativo';
@@ -1346,9 +1366,11 @@
     }
 
     async function doSignup() {
+      if (!sb) return showToast('Cliente Supabase indisponível. Recarregue a página.', true);
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPass').value;
-      if (!email || !password) return showToast('Preencha e-mail e senha.', true);
+      if (!email || !email.includes('@')) return showToast('Informe um e-mail completo válido.', true);
+      if (!password) return showToast('Digite sua senha.', true);
       if (password.length < 6) return showToast('A senha deve ter pelo menos 6 caracteres.', true);
       const btn = document.getElementById('btnSignupSubmit');
       btn.disabled = true;
@@ -1357,6 +1379,8 @@
         const { error } = await sb.auth.signUp({ email, password });
         if (error) return showToast(`Erro: ${error.message}`, true);
         showToast('Conta criada! Verifique seu e-mail para confirmar.');
+      } catch (err) {
+        showToast(`Erro de conexão: ${err?.message || 'não foi possível criar a conta.'}`, true);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Criar nova conta';
@@ -1364,7 +1388,7 @@
     }
 
     async function logout() {
-      await sb.auth.signOut();
+      if (sb) await sb.auth.signOut().catch(() => {});
       currentUser = null;
       showToast('Sessão encerrada.');
       showView('landing');
@@ -2053,20 +2077,25 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/service-worker.js').catch(() => {});
       }
+      if (!sb) return;
 
-      const { data } = await sb.auth.getUser();
-      if (data?.user) {
-        enterAppWithUser(data.user);
-      }
-
-      sb.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT') {
-          currentUser = null;
-          showView('landing');
-        } else if (session?.user && !currentUser) {
-          enterAppWithUser(session.user);
+      try {
+        const { data } = await sb.auth.getUser();
+        if (data?.user) {
+          enterAppWithUser(data.user);
         }
-      });
+
+        sb.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT') {
+            currentUser = null;
+            showView('landing');
+          } else if (session?.user && !currentUser) {
+            enterAppWithUser(session.user);
+          }
+        });
+      } catch (err) {
+        console.error('Erro ao inicializar sessão:', err);
+      }
     }
 
     initApp();

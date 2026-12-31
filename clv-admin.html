@@ -281,8 +281,8 @@
 
       <div id="gateError" style="display:none; background:#fef2f2; color:var(--danger); font-size:12.5px; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:14px;"></div>
 
-      <form id="adminLoginForm" onsubmit="doAdminLogin(event)">
-        <div class="form-group"><label for="adminEmail">E-mail do Administrador</label><input id="adminEmail" type="email" autocomplete="email" required placeholder="admin@clave.app" /></div>
+      <form id="adminLoginForm" novalidate onsubmit="doAdminLogin(event)">
+        <div class="form-group"><label for="adminEmail">E-mail do Administrador</label><input id="adminEmail" type="email" autocomplete="email" required placeholder="seu-email@gmail.com" /></div>
         <div class="form-group"><label for="adminPass">Senha</label><input id="adminPass" type="password" autocomplete="current-password" required placeholder="••••••••" /></div>
         <button id="btnAdminLogin" type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Entrar no Painel Admin</button>
       </form>
@@ -474,7 +474,14 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_-FLE0Qq1QePlyuLN9I_0mA_fJSJ8-cU';
     const BUCKET_FOTOS = 'anuncios-fotos';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (initErr) {
+      console.error('Erro ao iniciar cliente Supabase:', initErr);
+    }
 
     let pedidos = [], anuncios = [], denuncias = [], feedbacks = [], ofertas = [];
     let pendingConfirmAction = null;
@@ -490,6 +497,12 @@
     function refreshIcons() { if (window.lucide) window.lucide.createIcons(); }
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+
+    function showGateError(msg) {
+      const errBox = document.getElementById('gateError');
+      errBox.textContent = msg;
+      errBox.style.display = 'block';
+    }
 
     function isMissingRpcError(err) {
       if (!err) return false;
@@ -539,23 +552,37 @@
       return { allowed: false, message: 'Acesso negado: esta conta não possui privilégios de administrador.' };
     }
 
+    async function openAdminDashboard(user) {
+      document.getElementById('adminGate').style.display = 'none';
+      document.getElementById('adminApp').style.display = 'flex';
+      document.getElementById('loggedAdminEmail').textContent = user?.email || '';
+      await loadAll();
+      refreshIcons();
+    }
+
     async function checkAdminSession() {
       const err = document.getElementById('gateError');
       err.style.display = 'none';
-      const { data } = await sb.auth.getUser();
-      const user = data?.user;
-      if (user) {
-        const check = await verifyAdminOnServer();
-        if (check.allowed) {
-          document.getElementById('adminGate').style.display = 'none';
-          document.getElementById('adminApp').style.display = 'flex';
-          document.getElementById('loggedAdminEmail').textContent = user.email || '';
-          await loadAll();
-          refreshIcons();
-          return;
+      if (!sb) {
+        document.getElementById('adminGate').style.display = 'flex';
+        document.getElementById('adminApp').style.display = 'none';
+        showGateError('Erro ao carregar a biblioteca do Supabase. Verifique sua conexão ou desative bloqueadores de scripts e recarregue a página.');
+        refreshIcons();
+        return;
+      }
+      try {
+        const { data } = await sb.auth.getUser();
+        const user = data?.user;
+        if (user) {
+          const check = await verifyAdminOnServer();
+          if (check.allowed) {
+            await openAdminDashboard(user);
+            return;
+          }
+          showGateError(check.message);
         }
-        err.textContent = check.message;
-        err.style.display = 'block';
+      } catch (e) {
+        showGateError(`Erro ao verificar sessão: ${e?.message || 'falha de conexão com o Supabase.'}`);
       }
       document.getElementById('adminGate').style.display = 'flex';
       document.getElementById('adminApp').style.display = 'none';
@@ -564,29 +591,44 @@
 
     async function doAdminLogin(e) {
       if (e) e.preventDefault();
-      const email = document.getElementById('adminEmail').value.trim();
-      const password = document.getElementById('adminPass').value;
       const errBox = document.getElementById('gateError');
       const btn = document.getElementById('btnAdminLogin');
       errBox.style.display = 'none';
 
+      if (!sb) {
+        showGateError('Cliente Supabase indisponível. Recarregue a página ou verifique sua conexão com a internet.');
+        return;
+      }
+
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPass').value;
+
+      if (!email || !email.includes('@')) {
+        showGateError('Informe um e-mail completo válido (ex: usuario@gmail.com).');
+        return;
+      }
+      if (!password) {
+        showGateError('Digite sua senha.');
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = 'Verificando...';
       try {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) {
-          errBox.textContent = `Erro: ${error.message}`;
-          errBox.style.display = 'block';
+          showGateError(`Erro no login: ${error.message}`);
           return;
         }
         const check = await verifyAdminOnServer();
         if (!check.allowed) {
-          await sb.auth.signOut();
-          errBox.textContent = check.message;
-          errBox.style.display = 'block';
+          await sb.auth.signOut().catch(() => {});
+          showGateError(check.message);
           return;
         }
-        await checkAdminSession();
+        await openAdminDashboard(data?.user || { email });
+      } catch (err) {
+        showGateError(`Erro de conexão: ${err?.message || 'não foi possível conectar ao Supabase.'}`);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Entrar no Painel Admin';
@@ -594,7 +636,7 @@
     }
 
     async function logoutAdmin() {
-      await sb.auth.signOut();
+      if (sb) await sb.auth.signOut().catch(() => {});
       checkAdminSession();
     }
 
