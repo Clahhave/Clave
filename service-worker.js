@@ -1,9 +1,11 @@
-const CACHE_NAME = 'clv-clave-v3';
+const CACHE_NAME = 'clv-clave-v4';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.json',
   '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-512.png',
+  '/vendor/lucide.min.js',
+  '/vendor/supabase.min.js'
 ];
 
 self.addEventListener('install', (event) => {
