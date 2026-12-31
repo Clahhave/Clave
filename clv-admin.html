@@ -280,11 +280,21 @@
       </div>
 
       <div id="gateError" style="display:none; background:#fef2f2; color:var(--danger); font-size:12.5px; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:14px;"></div>
+      <div id="gateSuccess" style="display:none; background:var(--green-50); color:var(--green-900); border:1px solid var(--green-100); font-size:12.5px; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:14px;"></div>
 
       <form id="adminLoginForm" novalidate onsubmit="doAdminLogin(event)">
         <div class="form-group"><label for="adminEmail">E-mail do Administrador</label><input id="adminEmail" type="email" autocomplete="email" required placeholder="seu-email@gmail.com" /></div>
         <div class="form-group"><label for="adminPass">Senha</label><input id="adminPass" type="password" autocomplete="current-password" required placeholder="••••••••" /></div>
         <button id="btnAdminLogin" type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Entrar no Painel Admin</button>
+        <button id="btnAdminForgot" type="button" class="btn btn-outline" style="width:100%; margin-top:8px; padding:10px;" onclick="requestAdminPasswordReset()">Esqueci minha senha</button>
+      </form>
+
+      <form id="adminResetForm" novalidate style="display:none;" onsubmit="saveNewAdminPassword(event)">
+        <p style="font-size:13px; color:var(--text-sec); margin-bottom:14px;">Crie uma nova senha para a sua conta de administrador.</p>
+        <div class="form-group"><label for="newAdminPass">Nova senha (mín. 6 caracteres)</label><input id="newAdminPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
+        <div class="form-group"><label for="confirmAdminPass">Confirmar nova senha</label><input id="confirmAdminPass" type="password" autocomplete="new-password" required placeholder="••••••••" /></div>
+        <button id="btnSaveAdminPass" type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Salvar nova senha</button>
+        <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px; padding:10px;" onclick="cancelAdminReset()">Voltar para o login</button>
       </form>
     </div>
   </div>
@@ -498,10 +508,39 @@
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
+    let isRecoveryMode = window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).get('type') === 'recovery';
+
+    function clearGateMessages() {
+      document.getElementById('gateError').style.display = 'none';
+      document.getElementById('gateSuccess').style.display = 'none';
+    }
+
     function showGateError(msg) {
+      document.getElementById('gateSuccess').style.display = 'none';
       const errBox = document.getElementById('gateError');
       errBox.textContent = msg;
       errBox.style.display = 'block';
+    }
+
+    function showGateSuccess(msg) {
+      document.getElementById('gateError').style.display = 'none';
+      const okBox = document.getElementById('gateSuccess');
+      okBox.textContent = msg;
+      okBox.style.display = 'block';
+    }
+
+    function showAdminResetMode(show) {
+      document.getElementById('adminLoginForm').style.display = show ? 'none' : 'block';
+      document.getElementById('adminResetForm').style.display = show ? 'block' : 'none';
+    }
+
+    function cancelAdminReset() {
+      isRecoveryMode = false;
+      clearGateMessages();
+      showAdminResetMode(false);
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
+      }
     }
 
     function isMissingRpcError(err) {
@@ -561,12 +600,18 @@
     }
 
     async function checkAdminSession() {
-      const err = document.getElementById('gateError');
-      err.style.display = 'none';
+      clearGateMessages();
       if (!sb) {
         document.getElementById('adminGate').style.display = 'flex';
         document.getElementById('adminApp').style.display = 'none';
         showGateError('Erro ao carregar a biblioteca do Supabase. Verifique sua conexão ou desative bloqueadores de scripts e recarregue a página.');
+        refreshIcons();
+        return;
+      }
+      if (isRecoveryMode) {
+        document.getElementById('adminGate').style.display = 'flex';
+        document.getElementById('adminApp').style.display = 'none';
+        showAdminResetMode(true);
         refreshIcons();
         return;
       }
@@ -586,14 +631,14 @@
       }
       document.getElementById('adminGate').style.display = 'flex';
       document.getElementById('adminApp').style.display = 'none';
+      showAdminResetMode(false);
       refreshIcons();
     }
 
     async function doAdminLogin(e) {
       if (e) e.preventDefault();
-      const errBox = document.getElementById('gateError');
       const btn = document.getElementById('btnAdminLogin');
-      errBox.style.display = 'none';
+      clearGateMessages();
 
       if (!sb) {
         showGateError('Cliente Supabase indisponível. Recarregue a página ou verifique sua conexão com a internet.');
@@ -632,6 +677,80 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Entrar no Painel Admin';
+      }
+    }
+
+    async function requestAdminPasswordReset() {
+      clearGateMessages();
+      if (!sb) {
+        showGateError('Cliente Supabase indisponível. Recarregue a página.');
+        return;
+      }
+      const email = document.getElementById('adminEmail').value.trim();
+      if (!email || !email.includes('@')) {
+        showGateError('Digite seu e-mail no campo acima e clique novamente em "Esqueci minha senha".');
+        document.getElementById('adminEmail').focus();
+        return;
+      }
+      const btn = document.getElementById('btnAdminForgot');
+      btn.disabled = true;
+      btn.textContent = 'Enviando link...';
+      try {
+        const redirectTo = `${window.location.origin}${window.location.pathname}`;
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) {
+          showGateError(`Erro ao enviar recuperação: ${error.message}`);
+          return;
+        }
+        showGateSuccess(`Link de recuperação enviado para ${email}! Verifique sua caixa de entrada (e o spam) e clique no link para definir uma nova senha.`);
+      } catch (err) {
+        showGateError(`Erro de conexão: ${err?.message || 'não foi possível enviar o e-mail de recuperação.'}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Esqueci minha senha';
+      }
+    }
+
+    async function saveNewAdminPassword(e) {
+      if (e) e.preventDefault();
+      clearGateMessages();
+      if (!sb) {
+        showGateError('Cliente Supabase indisponível. Recarregue a página.');
+        return;
+      }
+      const p1 = document.getElementById('newAdminPass').value;
+      const p2 = document.getElementById('confirmAdminPass').value;
+      if (!p1 || p1.length < 6) {
+        showGateError('A nova senha deve ter pelo menos 6 caracteres.');
+        return;
+      }
+      if (p1 !== p2) {
+        showGateError('As senhas digitadas não conferem.');
+        return;
+      }
+      const btn = document.getElementById('btnSaveAdminPass');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+      try {
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) {
+          showGateError(`Erro ao atualizar senha: ${error.message}`);
+          return;
+        }
+        isRecoveryMode = false;
+        document.getElementById('newAdminPass').value = '';
+        document.getElementById('confirmAdminPass').value = '';
+        if (window.location.hash) {
+          history.replaceState(null, '', window.location.pathname);
+        }
+        showAdminResetMode(false);
+        showGateSuccess('Senha redefinida com sucesso! Verificando acesso ao painel...');
+        await checkAdminSession();
+      } catch (err) {
+        showGateError(`Erro de conexão: ${err?.message || 'não foi possível salvar a nova senha.'}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar nova senha';
       }
     }
 
@@ -899,6 +1018,19 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeConfirmModal();
     });
+
+    if (sb) {
+      sb.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          isRecoveryMode = true;
+          document.getElementById('adminGate').style.display = 'flex';
+          document.getElementById('adminApp').style.display = 'none';
+          clearGateMessages();
+          showAdminResetMode(true);
+          refreshIcons();
+        }
+      });
+    }
 
     checkAdminSession();
   </script>
