@@ -1001,12 +1001,17 @@
     }
 
     /* ======================================================================
-       PWA — BOTÃO BAIXAR DIRETO E FUNCIONAL (ANDROID, IPHONE E WEBVIEW)
+       PWA & APK — DOWNLOAD DIRETO EM 1 CLIQUE (ANDROID, PC E IPHONE)
        ====================================================================== */
+    const CLV_APK_URL = '/downloads/CLV-Clave.apk';
     let appInstalledInSession = false;
 
     function isRunningAsInstalledApp() {
+      const ua = navigator.userAgent || '';
+      const isCapacitorNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
       return appInstalledInSession
+        || /CLVClaveApp/i.test(ua)
+        || isCapacitorNative
         || window.matchMedia('(display-mode: standalone)').matches
         || window.navigator.standalone === true
         || document.referrer.includes('android-app://');
@@ -1023,6 +1028,23 @@
 
     function getNativeInstallPrompt() {
       return deferredInstallPrompt || window.__clvDeferredPrompt || null;
+    }
+
+    function startDirectApkDownload() {
+      const env = detectInstallEnv();
+      const link = document.createElement('a');
+      link.href = CLV_APK_URL;
+      link.setAttribute('download', 'CLV-Clave.apk');
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      showToast(
+        env.isAndroid
+          ? 'Baixando CLV-Clave.apk... Ao terminar, toque no arquivo para instalar!'
+          : 'Download de CLV-Clave.apk iniciado! Abra o arquivo no Android para instalar.'
+      );
     }
 
     function syncInstallUI() {
@@ -1051,17 +1073,17 @@
 
       const env = detectInstallEnv();
       if (promptReady) {
-        if (stripSub) stripSub.textContent = 'Pronto! Instale em 1 toque no seu aparelho';
-        if (profSub) profSub.textContent = 'Pronto para instalar em 1 toque';
-      } else if (env.isInAppBrowser) {
-        if (stripSub) stripSub.textContent = 'Abra no Chrome/Safari para baixar o app';
-        if (profSub) profSub.textContent = 'Abra no Chrome ou Safari para instalar';
+        if (stripSub) stripSub.textContent = 'Instale em 1 toque no celular';
+        if (profSub) profSub.textContent = 'Instalação direta em 1 toque';
       } else if (env.isIOS) {
         if (stripSub) stripSub.textContent = 'Adicione à tela inicial do iPhone';
         if (profSub) profSub.textContent = 'Guia rápido em 2 toques no Safari';
+      } else if (env.isAndroid) {
+        if (stripSub) stripSub.textContent = 'Download direto Android (.apk)';
+        if (profSub) profSub.textContent = 'Download direto do app Android (.apk)';
       } else {
-        if (stripSub) stripSub.textContent = 'Use em tela cheia como aplicativo';
-        if (profSub) profSub.textContent = 'Instalação rápida em tela cheia';
+        if (stripSub) stripSub.textContent = 'Download direto Android (.apk)';
+        if (profSub) profSub.textContent = 'Download direto do app Android (.apk)';
       }
       refreshIcons();
     }
@@ -1083,7 +1105,7 @@
     function copyAppUrl() {
       const url = window.location.origin + '/';
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => showToast('Link do app copiado! Cole no Chrome ou Safari.')).catch(() => showToast(url));
+        navigator.clipboard.writeText(url).then(() => showToast('Link do app copiado! Cole no Safari ou Chrome.')).catch(() => showToast(url));
       } else {
         showToast(url);
       }
@@ -1096,41 +1118,13 @@
 
     function openInstallModal() {
       const env = detectInstallEnv();
-      const promptReady = Boolean(getNativeInstallPrompt());
       const body = document.getElementById('installModalBody');
       const sub = document.getElementById('installModalSubtitle');
 
-      if (promptReady) {
-        sub.textContent = 'Instalação direta liberada pelo seu navegador.';
-        body.innerHTML = `
-          <button type="button" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px;" onclick="triggerInstallApp()">
-            <i data-lucide="download" style="width:18px;height:18px;"></i> Instalar App agora
-          </button>
-        `;
-      } else if (env.isInAppBrowser) {
-        sub.textContent = 'Este navegador interno (WhatsApp/Instagram) bloqueia a instalação direta.';
-        body.innerHTML = `
-          ${env.isAndroid ? `
-            <button type="button" class="btn btn-primary" style="width:100%;padding:14px;margin-bottom:10px;" onclick="openInAndroidChrome()">
-              <i data-lucide="external-link" style="width:17px;height:17px;"></i> Abrir no Google Chrome para baixar
-            </button>
-          ` : ''}
-          <button type="button" class="btn btn-soft" style="width:100%;padding:13px;margin-bottom:12px;" onclick="copyAppUrl()">
-            <i data-lucide="copy" style="width:16px;height:16px;"></i> Copiar link do app
-          </button>
-          <div class="install-step-item">
-            <span class="install-step-num">1</span>
-            <div>Toque no menu do canto superior e escolha <strong>Abrir no navegador</strong> (Chrome ou Safari).</div>
-          </div>
-          <div class="install-step-item">
-            <span class="install-step-num">2</span>
-            <div>No navegador principal, toque em <strong>Baixar</strong> novamente para instalar em 1 toque.</div>
-          </div>
-        `;
-      } else if (env.isIOS) {
+      if (env.isIOS) {
         sub.textContent = env.isSafariIOS
-          ? 'No iPhone, basta adicionar à Tela de Início pelo Safari:'
-          : 'No iPhone, abra este link no Safari para baixar o app:';
+          ? 'A Apple não permite download direto fora da App Store. Adicione à Tela de Início pelo Safari:'
+          : 'No iPhone, abra este link no Safari para adicionar à Tela de Início:';
         body.innerHTML = `
           ${!env.isSafariIOS ? `
             <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:12px;" onclick="copyAppUrl()">
@@ -1152,18 +1146,10 @@
           ${env.isSafariIOS ? `<div class="ios-pointer-box"><span>Toque em Compartilhar aqui embaixo</span><span class="ios-pointer-arrow">↓</span></div>` : ''}
         `;
       } else {
-        sub.textContent = 'Finalize a instalação em 2 toques no menu do navegador:';
+        sub.textContent = 'Toque abaixo para iniciar o download imediato do app Android:';
         body.innerHTML = `
-          <div class="install-step-item">
-            <span class="install-step-num">1</span>
-            <div>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do navegador (ou no ícone de instalar na barra de endereço).</div>
-          </div>
-          <div class="install-step-item">
-            <span class="install-step-num">2</span>
-            <div>Selecione <strong>Instalar aplicativo</strong> (ou <strong>Adicionar à tela inicial</strong>) e confirme.</div>
-          </div>
-          <button type="button" class="btn btn-soft" style="width:100%;margin-top:6px;" onclick="copyAppUrl()">
-            <i data-lucide="copy" style="width:15px;height:15px;"></i> Copiar link do app
+          <button type="button" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px;" onclick="startDirectApkDownload(); closeSheet('modalInstall');">
+            <i data-lucide="download" style="width:18px;height:18px;"></i> Baixar CLV-Clave.apk agora
           </button>
         `;
       }
@@ -1178,7 +1164,10 @@
         return;
       }
 
+      const env = detectInstallEnv();
       const promptEvt = getNativeInstallPrompt();
+
+      // 1) Se o navegador já liberou o instalador nativo (Chrome/Edge/Samsung), instala em 1 toque sem passos extras
       if (promptEvt) {
         try {
           await promptEvt.prompt();
@@ -1189,8 +1178,9 @@
             closeSheet('modalInstall');
           }
         } catch (err) {
-          console.error('Erro no prompt de instalação:', err);
-          openInstallModal();
+          console.error('Erro no prompt nativo de instalação:', err);
+          if (!env.isIOS) startDirectApkDownload();
+          else openInstallModal();
         } finally {
           deferredInstallPrompt = null;
           window.__clvDeferredPrompt = null;
@@ -1199,6 +1189,13 @@
         return;
       }
 
+      // 2) No Android ou Desktop: inicia o download direto do CLV-Clave.apk imediatamente, sem abrir modal de passos
+      if (!env.isIOS) {
+        startDirectApkDownload();
+        return;
+      }
+
+      // 3) No iPhone/iPad (iOS): a Apple bloqueia downloads diretos de apps fora da App Store
       openInstallModal();
     }
 
